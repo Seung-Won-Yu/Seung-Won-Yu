@@ -1,190 +1,165 @@
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/f72f361059fd7eca0e68e5de9abe734173304eec/assets/profile-hero-mobile-dark.svg" />
-  <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/f72f361059fd7eca0e68e5de9abe734173304eec/assets/profile-hero-mobile-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/f72f361059fd7eca0e68e5de9abe734173304eec/assets/profile-hero-dark.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/f72f361059fd7eca0e68e5de9abe734173304eec/assets/profile-hero-light.svg" alt="Seung-Won Yu. AI 도구·웹 제품·게임을 만들고 실제 동작과 검증 기록을 남깁니다. AI: 검수와 전용 모델 학습. Web: 상태 저장과 오프라인. Games: 5분 로그라이트. 네이비·블루와 앰버 포인트의 배너 프레임 밖으로 큰 Ash &amp; Amber 캐릭터가 나와 움직입니다." />
-</picture>
-</p>
+# 저장소로 지은 동네
 
-[대표작](#selected-work) &nbsp;&nbsp; [만드는 방식](#approach) &nbsp;&nbsp; [더 살펴보기](#more-work) &nbsp;&nbsp; [이메일](mailto:a98857283@gmail.com)
+<a href="https://seung-won-yu.github.io/portfolio/" title="유승원 포트폴리오로 가기"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-night-s.avif" width="100%"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-day-s.avif" width="100%"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/town-day.webp" alt="공개 저장소 열다섯 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 항구, 커다란 모니터, 사과나무, 자동차 전시장이 움직인다. 하늘에는 열기구가 떠 있다." width="100%"></picture></a>
 
-## Selected work
+안녕하세요, 유승원입니다. AI 도구와 웹 제품, 브라우저 게임을 만듭니다. 이곳은 공개 저장소 열다섯 개를 건물로 지은 제 놀이터입니다. 낮에는 연을 날리고, 어두운 테마로 보면 밤이 되어 불꽃놀이가 시작됩니다.
 
-### autolabel
+**[포트폴리오](https://seung-won-yu.github.io/portfolio/)** &emsp; **[내 집 짓기](#입주민-거리)** &emsp; **[커밋 농장](#커밋-농장)** &emsp; **[이메일](mailto:a98857283@gmail.com)**
 
-<p>
-<a href="https://seung-won-yu.github.io/autolabel/">
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/autolabel-mobile-dark.svg" />
-    <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/autolabel-mobile-light.svg" />
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/autolabel-dark.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/autolabel-light.svg" alt="autolabel 공개 검수 미리보기. PCB mAP50 0.963, 승인 300장·고정 홀드아웃·M4 Pro/MPS 자체 측정." />
-  </picture>
-</a>
-</p>
+<details>
+<summary><b>숨은 그림 찾기</b> &nbsp;강아지, 빨간 풍선, 고무 오리, 여우, 잠든 고양이. 다 찾았다면 정답 확인</summary>
+<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/find-night.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/find-day.webp" width="100%" alt="강아지, 빨간 풍선, 고무 오리, 여우, 잠든 고양이의 자리를 표시한 정답 그림"></picture>
+</details>
 
-모델이 만든 초안에서 **예외만 검수하고, 승인 데이터로 전용 모델을 학습**하는 로컬 AI 도구입니다.
+<details>
+<summary><b>동네 불 켜고 끄기</b> &nbsp;지금과 반대 시간의 동네 보기</summary>
+<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/switch-day.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/switch-night.webp" width="100%" alt="지금 테마와 반대되는 시간의 동네 모습"></picture>
+</details>
 
-**핵심 결과 — PCB mAP50 0.963.** 승인 300장, 고정 홀드아웃·M4 Pro/MPS 단일 머신의 자체 측정입니다. 후보 모델과 현재 모델을 같은 분할에서 비교합니다.
+## 먼저 들를 여섯 채
 
-<sub>Python · FastAPI · React · SQLite</sub>
+<a href="https://seung-won-yu.github.io/autolabel/" title="AutoLabel 열기"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-night-s.avif" width="410"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-day-s.avif" width="410"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/autolabel-day.webp" alt="회로 기판 위를 스캐너가 오가며 부품에 색 상자를 씌우는 건물" align="right" width="410" height="377"></picture></a>
 
-[제품 소개](https://seung-won-yu.github.io/autolabel/) &nbsp; · &nbsp; [소스](https://github.com/Seung-Won-Yu/autolabel) &nbsp; · &nbsp; [측정 조건과 재현 방법](https://github.com/Seung-Won-Yu/autolabel#얼마나-잘-되나)
+### AutoLabel
 
-<br />
+모델이 초안을 그리면 사람은 헷갈리는 것만 봅니다. 승인한 데이터는 그 일만 하는 전용 모델을 학습하는 데 씁니다. 전부 내 컴퓨터 안에서 돌아갑니다.
 
-### Workroom Portal
+**회로 기판 결함 탐지 점수가 0에서 0.963까지 올랐습니다.** 42장을 승인했을 때 0.571, 300장에서 0.963입니다.
 
-<p>
-<a href="https://github.com/Seung-Won-Yu/workroom-portal-public">
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/workroom-portal-mobile-dark.svg" />
-    <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/workroom-portal-mobile-light.svg" />
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/workroom-portal-dark.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/workroom-portal-light.svg" alt="Workroom Portal 공개판 관리자 대시보드. 명시적 공유와 개인·팀·관리자 접근 경계, 권한·경로·스트리밍 회귀 점검." />
-  </picture>
-</a>
-</p>
+<sub>mAP50 기준. 따로 떼어 둔 평가 데이터로 M4 Pro 한 대에서 직접 쟀습니다.</sub>
 
-리서치·개발·요약 에이전트의 결과를 **개인 작업공간에서 팀 공유와 관리자 점검으로 연결**하는 포털입니다.
+[제품 소개](https://seung-won-yu.github.io/autolabel/) &emsp; [측정 방법](https://github.com/Seung-Won-Yu/autolabel#얼마나-잘-되나) &emsp; [소스](https://github.com/Seung-Won-Yu/autolabel)
 
-**핵심 구현 — 개인·공유·관리자 접근 범위 분리.** 명시적으로 공유한 결과만 팀으로 넘기고, 권한 밖 접근은 사유를 기록합니다. 권한·경로·스트리밍 회귀를 자체 점검에 묶었습니다.
+<br clear="both">
 
-<sub>Python · React · TypeScript · 공개판의 조직·구성원 식별자는 예시 값</sub>
+<a href="https://seung-won-yu.github.io/woodland-survivors/" title="RIFT 열기"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-night-s.avif" width="410"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-day-s.avif" width="410"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rift-day.webp" alt="빨간 모자를 쓴 대원이 항구에서 총을 쏘고, 크레인이 컨테이너를 옮기고, 물 위에 고무 오리가 떠 있는 건물" align="left" width="410" height="411"></picture></a>
 
-[공개판과 실행 방법](https://github.com/Seung-Won-Yu/workroom-portal-public) &nbsp; · &nbsp; [권한 경계와 설계](https://github.com/Seung-Won-Yu/workroom-portal-public#권한-경계) &nbsp; · &nbsp; [점검 방법](https://github.com/Seung-Won-Yu/workroom-portal-public#실행)
+### RIFT
 
-<br />
+해안에서 주운 장비로 버티고, 철도와 항구의 보스를 뚫는 웹 서바이버입니다. 설치 없이 누르면 바로 시작합니다.
+
+**대원은 마르코와 피오 둘, 전장은 해안, 철도, 항구 셋.** 무기를 진화시키고 합치면서 나만의 조합을 만듭니다.
+
+[지금 플레이](https://seung-won-yu.github.io/woodland-survivors/) &emsp; [소스](https://github.com/Seung-Won-Yu/woodland-survivors)
+
+<br clear="both">
+
+<a href="https://seung-won-yu.github.io/pocket-desk-os/" title="PocketDesk OS 열기"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-night-s.avif" width="410"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-day-s.avif" width="410"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pocket-day.webp" alt="커다란 모니터와 키보드, 그 앞에 선 사람이 있는 건물" align="right" width="410" height="413"></picture></a>
 
 ### PocketDesk OS
 
-<p>
-<a href="https://seung-won-yu.github.io/pocket-desk-os/">
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/pocket-desk-os-mobile-dark.svg" />
-    <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/pocket-desk-os-mobile-light.svg" />
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/pocket-desk-os-dark.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/pocket-desk-os-light.svg" alt="PocketDesk OS 실행 화면. 17개 앱과 9단계 QA 게이트, 브라우저·접근성·오프라인 확인." />
-  </picture>
-</a>
+브라우저 탭 하나에서 데스크톱이 켜집니다. 창을 옮기고, 파일을 정리하고, 앱을 실행합니다. 새로고침해도 창 위치와 파일이 그대로 남습니다.
+
+**앱 17개. 검사는 아홉 단계이고, 하나라도 실패하면 멈춥니다.**
+
+[데스크톱 켜기](https://seung-won-yu.github.io/pocket-desk-os/) &emsp; [검사 목록](https://github.com/Seung-Won-Yu/pocket-desk-os#품질-확인) &emsp; [소스](https://github.com/Seung-Won-Yu/pocket-desk-os)
+
+<br clear="both">
+
+<a href="https://seung-won-yu.github.io/claude-agent-kit/" title="Claude Agent Kit 열기"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-night-s.avif" width="410"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-day-s.avif" width="410"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/claude-day.webp" alt="분홍 바닥에 글자 일 모양 조형물이 서 있고 파랗고 빨간 구슬이 도는 건물" align="left" width="410" height="327"></picture></a>
+
+### Claude Agent Kit
+
+제가 매일 쓰는 Claude Code 설정입니다. 요청을 읽고 담당 스킬과 에이전트를 고르며, 위험한 명령은 실행 전에 막습니다.
+
+**요청 28개 중 28개.** 담당 스킬, 에이전트, 허용 범위, 확인 여부까지 모두 기대와 같았습니다.
+
+[구경하기](https://seung-won-yu.github.io/claude-agent-kit/) &emsp; [소스](https://github.com/Seung-Won-Yu/claude-agent-kit)
+
+<br clear="both">
+
+<a href="https://seung-won-yu.github.io/codex-agent-kit/" title="Codex Agent Kit 열기"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-night-s.avif" width="410"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-day-s.avif" width="410"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/codex-day.webp" alt="주황 바닥 위 기계가 작업 티켓을 뽑아 내는 건물" align="right" width="410" height="321"></picture></a>
+
+### Codex Agent Kit
+
+같은 고민을 Codex에서 푼 설정입니다. 스킬 122개 가운데 지금 할 일에 맞는 하나를 고릅니다.
+
+**요청 105개에서 담당 스킬을 모두 맞혔습니다.** 권한이나 안전을 잘못 판단한 경우는 없었습니다.
+
+[작업 티켓 뽑기](https://seung-won-yu.github.io/codex-agent-kit/) &emsp; [소스](https://github.com/Seung-Won-Yu/codex-agent-kit)
+
+<br clear="both">
+
+<a href="https://seung-won-yu.github.io/portfolio/" title="포트폴리오 열기"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-night-s.avif" width="410"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-day-s.avif" width="410"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/portfolio-day.webp" alt="펼친 책 위에서 큰 연필이 그림을 그리는 건물" align="left" width="410" height="352"></picture></a>
+
+### 포트폴리오
+
+무엇이 문제였고 왜 그렇게 고쳤는지, 사례마다 따로 적었습니다.
+
+**관리자 홈 응답 시간을 600ms에서 217ms로 줄인 이야기**부터 보세요.
+
+<sub>로컬 환경에서 잰 값입니다.</sub>
+
+[포트폴리오](https://seung-won-yu.github.io/portfolio/) &emsp; [217ms 이야기](https://seung-won-yu.github.io/portfolio/cases/education/)
+
+<br clear="both">
+
+## 골목 안쪽 아홉 채
+
+<p align="center">
+<a href="https://seung-won-yu.github.io/rune-drift-survivors/" title="한 판 5분, 숲의 보스에 도전하는 2D 서바이버"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/rune-day.webp" alt="Rune Drift. 한 판 5분, 숲의 보스에 도전하는 2D 서바이버" width="270" height="329"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/workroom-portal-public" title="AI 에이전트의 결과를 개인 작업공간에서 팀 공유로 넘기는 포털"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/workroom-day.webp" alt="Workroom Portal. AI 에이전트의 결과를 개인 작업공간에서 팀 공유로 넘기는 포털" width="270" height="329"></picture></a>
+<a href="https://seung-won-yu.github.io/blog-writing/" title="글감 수집부터 휴대폰 화면 검수까지 이어지는 블로그 작업 도구"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/blog-day.webp" alt="하루의 생활연구소. 글감 수집부터 휴대폰 화면 검수까지 이어지는 블로그 작업 도구" width="270" height="329"></picture></a>
+<a href="https://seung-won-yu.github.io/today-coloring/" title="도안 40개를 담은 색칠 놀이"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/coloring-day.webp" alt="오늘의 색칠. 도안 40개를 담은 색칠 놀이" width="270" height="329"></picture></a>
+<a href="https://seung-won-yu.github.io/cart-ocr/" title="장바구니 화면을 구매신청서로 바꾸는 도구"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/cart-day.webp" alt="CartOCR. 장바구니 화면을 구매신청서로 바꾸는 도구" width="270" height="329"></picture></a>
+<a href="https://seung-won-yu.github.io/car-3d-showroom/" title="자동차를 돌려 보는 전시장"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/car-day.webp" alt="3D 쇼룸. 자동차를 돌려 보는 전시장" width="270" height="329"></picture></a>
+<a href="https://seung-won-yu.github.io/apple-burst/" title="합이 10이 되도록 사과를 묶는 퍼즐"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/apple-day.webp" alt="사과 팡팡. 합이 10이 되도록 사과를 묶는 퍼즐" width="270" height="329"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/pangpang-anipang" title="동물 블록을 맞추는 게임"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pang-day.webp" alt="Ani Pang Party. 동물 블록을 맞추는 게임" width="270" height="329"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/crawl" title="기업 정보를 모으고 찾아보는 도구"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-night.webp"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-day.webp"><source type="image/avif" media="(max-width: 767px) and (prefers-color-scheme:dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-night-s.avif" width="148" height="180"><source type="image/avif" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-night.avif"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-night.webp"><source type="image/avif" media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-day-s.avif" width="148" height="180"><source type="image/avif" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-day.avif"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/assets/town/pyxis-day.webp" alt="Pyxis. 기업 정보를 모으고 찾아보는 도구" width="270" height="329"></picture></a>
 </p>
-
-창을 옮기고 파일을 정리하며 앱을 실행하는 **브라우저 안의 데스크톱**입니다. 창·아이콘·테마·가상 파일을 IndexedDB에 보존하고 PWA로 설치할 수 있습니다.
-
-**검증 범위 — 17개 앱 · 9단계 QA 게이트.** 파일·ZIP, 실제 브라우저 흐름, ARIA·포커스, 서비스워커의 오프라인 재실행을 하나의 확인 경로로 묶었습니다.
-
-<sub>React · TypeScript · Vite · IndexedDB · PWA</sub>
-
-[데스크톱 열기](https://seung-won-yu.github.io/pocket-desk-os/) &nbsp; · &nbsp; [소스](https://github.com/Seung-Won-Yu/pocket-desk-os) &nbsp; · &nbsp; [QA 게이트](https://github.com/Seung-Won-Yu/pocket-desk-os#품질-확인)
-
-<br />
-
-### Rune Drift Survivors · Ash &amp; Amber
-
-<p>
-<a href="https://seung-won-yu.github.io/rune-drift-survivors/">
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/rune-drift-survivors-mobile-dark.svg" />
-    <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/rune-drift-survivors-mobile-light.svg" />
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/rune-drift-survivors-dark.svg" />
-    <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/features/rune-drift-survivors-light.svg" alt="Ash & Amber 실제 전투 화면. 전투 모멘텀 패스 unit 75개·browser 20개 검증. 데스크톱 브라우저 3개 viewport 범위." />
-  </picture>
-</a>
-</p>
-
-동료를 고르고 무기를 진화시켜 숲의 보스에 도전하는 **한 판 5분의 2D 브라우저 로그라이트**입니다. 키보드·터치를 지원하고, 전투 연출을 실제 타격·이동 시계에 연결했습니다.
-
-**검증 기록 — unit 75개 · browser 20개.** 전투 모멘텀 패스의 데스크톱 브라우저 3개 viewport에서 p95 프레임 간격 16.7–16.8ms를 기록했습니다. 물리 휴대폰의 성능 측정은 아닙니다.
-
-<sub>Canvas 2D · JavaScript · Vite</sub>
-
-[게임 시작](https://seung-won-yu.github.io/rune-drift-survivors/) &nbsp; · &nbsp; [소스](https://github.com/Seung-Won-Yu/rune-drift-survivors) &nbsp; · &nbsp; [전투·프레임 검증 기록](https://github.com/Seung-Won-Yu/rune-drift-survivors/blob/main/docs/design/survivor-restart/42-COMBAT-MOMENTUM.md#L12-L16)
-
-<br />
-
-## Stack & activity
-
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/811ff9bd8bf6580f64a458ecff31051c137bcc3c/assets/sections/tech-stack-mobile-dark.svg" />
-  <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/811ff9bd8bf6580f64a458ecff31051c137bcc3c/assets/sections/tech-stack-mobile-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/811ff9bd8bf6580f64a458ecff31051c137bcc3c/assets/sections/tech-stack-dark.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/811ff9bd8bf6580f64a458ecff31051c137bcc3c/assets/sections/tech-stack-light.svg" alt="공개 대표작에서 사용한 기술. AI·서버: Python, FastAPI, PyTorch, SQLite. 웹 인터페이스: React, TypeScript, Vite. 브라우저: Canvas 2D, IndexedDB, PWA." />
-</picture>
-</p>
-
-<p>
-<a href="https://github.com/Seung-Won-Yu?tab=overview">
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/refs/heads/profile-stats/assets/activity/activity-mobile-dark.svg" />
-  <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/refs/heads/profile-stats/assets/activity/activity-mobile-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/refs/heads/profile-stats/assets/activity/activity-dark.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/refs/heads/profile-stats/assets/activity/activity-light.svg" alt="GitHub 활동 통계 — 최근 1년 기여, 공개 저장소, 받은 스타. 집계일은 카드에 표시됩니다." />
-</picture>
-</a>
-</p>
-
-<sub>공개 프로젝트에서 사용한 기술과 GitHub 활동을 요약했습니다. 통계는 매일 갱신합니다.</sub>
-
-## Approach
-
-<p>
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/approach-mobile-dark.svg" />
-  <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/approach-mobile-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/approach-dark.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/approach-light.svg" alt="만드는 방식. 흐름을 먼저 봅니다: 입력에서 결과까지 이어지는 경로와 사람이 판단해야 하는 지점을 정리합니다. 실제로 사용해 봅니다: 저장·복원·실패·오프라인 경로도 브라우저에서 확인합니다. 고친 것은 기록합니다: 발견한 결함을 회귀 테스트와 CI에 남기고 측정 조건과 한계를 기록합니다." />
-</picture>
-</p>
-
-## More work
-
-<p>
-<a href="https://seung-won-yu.github.io/codex-agent-kit/">
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/codex-agent-kit-mobile-dark.svg" />
-  <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/codex-agent-kit-mobile-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/codex-agent-kit-dark.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/codex-agent-kit-light.svg" alt="Codex Agent Kit — 요청의 의도를 실행·검증까지 연결하는 개인 Codex 설정과 스킬 구성." />
-</picture>
-</a>
-</p>
-
-[가이드 열기](https://seung-won-yu.github.io/codex-agent-kit/) &nbsp; · &nbsp; [소스](https://github.com/Seung-Won-Yu/codex-agent-kit)
-
-<p>
-<a href="https://github.com/Seung-Won-Yu/blog-writing">
-<picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/blog-writing-mobile-dark.svg" />
-  <source media="(max-width: 1011px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/blog-writing-mobile-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/blog-writing-dark.svg" />
-  <img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/0e70ee5da028e4e31479150b73477a1985ed3147/assets/sections/blog-writing-light.svg" alt="blog-writing — 후보 수집과 중복 제거를 거쳐 티스토리 발행용 초안을 만드는 파이프라인." />
-</picture>
-</a>
-</p>
-
-[저장소 보기](https://github.com/Seung-Won-Yu/blog-writing)
 
 <details>
-<summary>비공개 작업에서 다룬 문제</summary>
+<summary><b>아홉 채가 하는 일</b></summary>
+<br>
 
-소스 대신 공개 가능한 설계 관점을 소개합니다.
-
-- **edgelab** — 미국주식 4전략 모의투자 검증 랩. 판단 기록을 불변 저널로 남기고, 규칙이 바뀌면 평가 표본을 분리하는 구조.
-- **AIVIS** — AI 산업안전 통합 관제. 보호구 착용·낙상 감지, 얼굴 식별과 실시간 대시보드를 연결한 관제 흐름.
-
+- **[Rune Drift](https://seung-won-yu.github.io/rune-drift-survivors/)** 한 판 5분, 숲의 보스에 도전하는 2D 서바이버 ([소스](https://github.com/Seung-Won-Yu/rune-drift-survivors))
+- **[Workroom Portal](https://github.com/Seung-Won-Yu/workroom-portal-public)** AI 에이전트의 결과를 개인 작업공간에서 팀 공유로 넘기는 포털
+- **[하루의 생활연구소](https://seung-won-yu.github.io/blog-writing/)** 글감 수집부터 휴대폰 화면 검수까지 이어지는 블로그 작업 도구 ([소스](https://github.com/Seung-Won-Yu/blog-writing))
+- **[오늘의 색칠](https://seung-won-yu.github.io/today-coloring/)** 도안 40개를 담은 색칠 놀이 ([소스](https://github.com/Seung-Won-Yu/today-coloring))
+- **[CartOCR](https://seung-won-yu.github.io/cart-ocr/)** 장바구니 화면을 구매신청서로 바꾸는 도구 ([소스](https://github.com/Seung-Won-Yu/cart-ocr))
+- **[3D 쇼룸](https://seung-won-yu.github.io/car-3d-showroom/)** 자동차를 돌려 보는 전시장 ([소스](https://github.com/Seung-Won-Yu/car-3d-showroom))
+- **[사과 팡팡](https://seung-won-yu.github.io/apple-burst/)** 합이 10이 되도록 사과를 묶는 퍼즐 ([소스](https://github.com/Seung-Won-Yu/apple-burst))
+- **[Ani Pang Party](https://github.com/Seung-Won-Yu/pangpang-anipang)** 동물 블록을 맞추는 게임
+- **[Pyxis](https://github.com/Seung-Won-Yu/crawl)** 기업 정보를 모으고 찾아보는 도구
 </details>
+
+## 커밋 농장
+
+커밋한 날마다 작물이 자랍니다. 많이 한 날일수록 새싹이 덤불, 열매, 꽃으로 커집니다. 매일 아침 실제 기록으로 다시 그립니다.
+
+<a href="https://github.com/Seung-Won-Yu?tab=overview#gh-light-mode-only"><picture><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/farm-mobile-light.svg"><img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/farm-light.svg" alt="최근 1년 공개 기여를 네 개의 밭에 심은 그림. 날마다 기여한 만큼 작물이 자라 있다."></picture></a><a href="https://github.com/Seung-Won-Yu?tab=overview#gh-dark-mode-only"><picture><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/farm-mobile-dark.svg"><img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/farm-dark.svg" alt="최근 1년 공개 기여를 네 개의 밭에 심은 그림. 날마다 기여한 만큼 작물이 자라 있다."></picture></a>
+
+## 입주민 거리
+
+**이 동네에는 누구나 집을 지을 수 있습니다.** 마음에 드는 집을 누르고 제출하면, 잠시 뒤 아래 거리에 아이디와 함께 세워집니다.
+
+<p align="center">
+<a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues/new?title=%EC%9E%85%EC%A3%BC%20%EC%8B%A0%EC%B2%AD%3A%20%ED%8C%8C%EB%9E%80%20%EC%A7%91&body=%EC%9D%B4%EB%8C%80%EB%A1%9C%20%EC%A0%9C%EC%B6%9C%ED%95%98%EB%A9%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4.%20%EC%A0%9C%EB%AA%A9%EC%9D%80%20%EB%B0%94%EA%BE%B8%EC%A7%80%20%EB%A7%90%EC%95%84%20%EC%A3%BC%EC%84%B8%EC%9A%94." title="파란 집 짓기"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-blue-1.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-blue-0.webp" width="132" alt="파란 집 짓기"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues/new?title=%EC%9E%85%EC%A3%BC%20%EC%8B%A0%EC%B2%AD%3A%20%EC%A3%BC%ED%99%A9%20%EC%9D%B4%EC%B8%B5%EC%A7%91&body=%EC%9D%B4%EB%8C%80%EB%A1%9C%20%EC%A0%9C%EC%B6%9C%ED%95%98%EB%A9%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4.%20%EC%A0%9C%EB%AA%A9%EC%9D%80%20%EB%B0%94%EA%BE%B8%EC%A7%80%20%EB%A7%90%EC%95%84%20%EC%A3%BC%EC%84%B8%EC%9A%94." title="주황 이층집 짓기"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-orange-1.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-orange-0.webp" width="132" alt="주황 이층집 짓기"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues/new?title=%EC%9E%85%EC%A3%BC%20%EC%8B%A0%EC%B2%AD%3A%20%EC%B4%88%EB%A1%9D%20%EC%98%A8%EC%8B%A4&body=%EC%9D%B4%EB%8C%80%EB%A1%9C%20%EC%A0%9C%EC%B6%9C%ED%95%98%EB%A9%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4.%20%EC%A0%9C%EB%AA%A9%EC%9D%80%20%EB%B0%94%EA%BE%B8%EC%A7%80%20%EB%A7%90%EC%95%84%20%EC%A3%BC%EC%84%B8%EC%9A%94." title="초록 온실 짓기"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-green-1.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-green-0.webp" width="132" alt="초록 온실 짓기"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues/new?title=%EC%9E%85%EC%A3%BC%20%EC%8B%A0%EC%B2%AD%3A%20%EB%85%B8%EB%9E%80%20%ED%85%90%ED%8A%B8&body=%EC%9D%B4%EB%8C%80%EB%A1%9C%20%EC%A0%9C%EC%B6%9C%ED%95%98%EB%A9%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4.%20%EC%A0%9C%EB%AA%A9%EC%9D%80%20%EB%B0%94%EA%BE%B8%EC%A7%80%20%EB%A7%90%EC%95%84%20%EC%A3%BC%EC%84%B8%EC%9A%94." title="노란 텐트 짓기"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-yellow-1.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-yellow-0.webp" width="132" alt="노란 텐트 짓기"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues/new?title=%EC%9E%85%EC%A3%BC%20%EC%8B%A0%EC%B2%AD%3A%20%EB%B6%84%ED%99%8D%20%ED%83%91&body=%EC%9D%B4%EB%8C%80%EB%A1%9C%20%EC%A0%9C%EC%B6%9C%ED%95%98%EB%A9%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4.%20%EC%A0%9C%EB%AA%A9%EC%9D%80%20%EB%B0%94%EA%BE%B8%EC%A7%80%20%EB%A7%90%EC%95%84%20%EC%A3%BC%EC%84%B8%EC%9A%94." title="분홍 탑 짓기"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-pink-1.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-pink-0.webp" width="132" alt="분홍 탑 짓기"></picture></a>
+<a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues/new?title=%EC%9E%85%EC%A3%BC%20%EC%8B%A0%EC%B2%AD%3A%20%ED%95%98%EC%96%80%20%EC%9D%B4%EA%B8%80%EB%A3%A8&body=%EC%9D%B4%EB%8C%80%EB%A1%9C%20%EC%A0%9C%EC%B6%9C%ED%95%98%EB%A9%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4.%20%EC%A0%9C%EB%AA%A9%EC%9D%80%20%EB%B0%94%EA%BE%B8%EC%A7%80%20%EB%A7%90%EC%95%84%20%EC%A3%BC%EC%84%B8%EC%9A%94." title="하얀 이글루 짓기"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-white-1.webp"><img src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/main/town/sprites/house-white-0.webp" width="132" alt="하얀 이글루 짓기"></picture></a>
+</p>
+
+<a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues?q=is%3Aissue#gh-light-mode-only"><picture><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/street-mobile-light.svg"><img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/street-light.svg" alt="프로필에 놀러 온 사람들의 집이 늘어선 거리."></picture></a><a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues?q=is%3Aissue#gh-dark-mode-only"><picture><source media="(max-width: 767px)" srcset="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/street-mobile-dark.svg"><img width="100%" src="https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/profile-stats/assets/activity/street-dark.svg" alt="프로필에 놀러 온 사람들의 집이 늘어선 거리."></picture></a>
+
+<sub>GitHub 아이디와 고른 집만 저장합니다. 다시 고르면 집이 바뀌고, <a href="https://github.com/Seung-Won-Yu/Seung-Won-Yu/issues/new?title=%EC%9E%85%EC%A3%BC%20%EC%8B%A0%EC%B2%AD%3A%20%EC%9D%B4%EC%82%AC%20%EB%82%98%EA%B0%80%EA%B8%B0&body=%EC%9D%B4%EB%8C%80%EB%A1%9C%20%EC%A0%9C%EC%B6%9C%ED%95%98%EB%A9%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4.%20%EC%A0%9C%EB%AA%A9%EC%9D%80%20%EB%B0%94%EA%BE%B8%EC%A7%80%20%EB%A7%90%EC%95%84%20%EC%A3%BC%EC%84%B8%EC%9A%94.">이사 나가기</a>를 제출하면 지워집니다.</sub>
+
+## 이 동네를 지은 방법
+
+GitHub 프로필에서는 자바스크립트도 CSS도 쓸 수 없습니다. 그래서 움직임은 전부 그림 안에, 상호작용은 전부 GitHub 기능 위에 올렸습니다.
 
 <details>
-<summary>더 작은 실험들</summary>
+<summary><b>설계도 펼치기</b></summary>
+<br>
 
-- **[Apple Burst](https://seung-won-yu.github.io/apple-burst/)** — 합이 10이 되는 사과를 터뜨리는 캐주얼 게임. [소스](https://github.com/Seung-Won-Yu/apple-burst)
-- **[PangPang Anipang](https://github.com/Seung-Won-Yu/pangpang-anipang)** — React + TypeScript 매치 게임 프로토타입.
-- **[cart-ocr](https://github.com/Seung-Won-Yu/cart-ocr)** — 장바구니 영수증 OCR 실험.
+- **건물** 파이썬으로 작은 정육면체를 쌓았습니다. 한 채가 가로세로 40칸입니다.
+- **빛** 라이브러리 없이 WebGL2로 경로 추적 렌더러를 직접 썼습니다. 낮은 해와 하늘로, 밤은 창문과 가로등, 불꽃에서 나오는 빛으로 계산합니다.
+- **움직임** 한 바퀴를 72~90장으로 그려 배경이 투명한 AVIF로 묶었습니다. 휴대폰에는 작은 그림을 따로 보내고, 움직임을 줄이도록 설정한 기기에는 멈춘 그림을 보여 줍니다.
+- **농장과 거리** GitHub Actions가 기여 기록과 입주 신청을 읽어 SVG를 새로 그립니다.
 
+[렌더러와 모델 코드](https://github.com/Seung-Won-Yu/Seung-Won-Yu/tree/main/town/render) &emsp; [농장과 거리 코드](https://github.com/Seung-Won-Yu/Seung-Won-Yu/blob/main/scripts/update_town.py)
 </details>
-
----
-
-[Email](mailto:a98857283@gmail.com) &nbsp; · &nbsp; [Repositories](https://github.com/Seung-Won-Yu?tab=repositories)
