@@ -20,14 +20,22 @@ def lay(text,gap=2,space=11):
         if c==' ': x+=space;continue
         o.append((c,x));x+=GL[c].shape[1]+gap
     return o,x-gap
-def put(a,c,x,y,z,day=.02,night=1.15):
-    """앞면이 +x를 보는 글자. 앞 한 겹은 밝게 두어 획이 또렷하다."""
-    g=GL[c];h,w=g.shape;m=M(COL[c],day,night,f=.05,r=.3);d=M(SIDE[c],0,.18)
+def put(a,c,x,y,z,day=.02,night=1.15,sq=0):
+    """앞면이 +x를 보는 글자. 앞 한 겹은 밝게 두어 획이 또렷하다. sq는 뛰기 전후로 눌리는 칸 수"""
+    g=GL[c]
+    if sq: g=np.delete(g,[round(g.shape[0]*k) for k in (.3,.6)[:sq]],0)
+    h,w=g.shape;m=M(COL[c],day,night,f=.05,r=.3);d=M(SIDE[c],0,.18)
     for r in range(h):
         for q in np.nonzero(g[r])[0]: a[x-DEP:x-1,y+q,z+h-1-r]=d;a[x-1,y+q,z+h-1-r]=m
-def hop(t,k,n,amp=8):
-    """한 바퀴에 한 번, 앞 글자부터 차례로 뛴다."""
-    p=(t-k/n*.62)%1;return round(amp*math.sin(math.pi*p/.13)) if p<.13 else round(2*math.sin(math.pi*(p-.13)/.05)) if p<.18 else 0
+def hop(p,amp=9,d=.1):
+    """기차가 지나간 뒤 흐른 시간 p(0~1)에 맞춰 (높이, 눌림). 움츠렸다 뛰고, 내려앉아 한 번 작게 튄다."""
+    p%=1
+    if p>.975: return 0,1 if p<.988 else 2
+    if p<d: q=p/d;return round(4*amp*q*(1-q)),0
+    if p<d+.02: return 0,2
+    if p<d+.07: q=(p-d-.02)/.05;return round(8*q*(1-q)),0
+    return 0,0
+def when(y,n,t0): return ((y+12)/(n+90)-t0)%1             # 기차 머리가 y를 지나는 때
 def loco(a,x,u,z=0,lo=0,hi=999):
     """왼쪽 굴에서 나와 오른쪽 굴로 들어가는 기차"""
     def b(y0,y1,z0,z1,m,w=2.5):
@@ -55,12 +63,13 @@ def props(a,t,L,x):
     v=V(a,0,0,0,a.shape[:2]);return v
 def wide(t):
     L,w=lay('저장소로 지은 동네');L=[(c,x+PAD) for c,x in L];n=w+2*PAD;a=np.zeros((58,n,72),np.uint16);bx=24
-    for k,(c,x) in enumerate(L): put(a,c,bx,x,hop(t,k,len(L)))
+    TK={c:when(x+GL[c].shape[1]/2,n,.42) for c,x in L}
+    for c,x in L: h_,sq=hop(t-TK[c]);put(a,c,bx,x,h_,sq=sq)
     at={c:(x,GL[c].shape) for c,x in L}
     v=V(a,0,0,0,a.shape[:2])
     def on(c,dy,k,top,hair,col=None):
-        x,(h,g)=at[c];y=x+dy;col=a[bx-3,min(n-1,y+1)];zs=np.nonzero(col)[0];z=int(zs.max())+1 if len(zs) else 0;a_=1 if S(t,3,k*.2)>.6 else 0
-        v2=V(a,0,0,z+a_,a.shape[:2]);v2.man(bx-5,y,0,top,hair=hair)
+        x,(h,g)=at[c];y=x+dy;z=h-int(np.nonzero(GL[c][:,dy+1])[0].min());z+=max(hop(t-TK[c])[0],hop(t-TK[c]-.012,13,.13)[0])   # 글자보다 높이 떴다가 조금 늦게 내린다
+        v2=V(a,0,0,z,a.shape[:2]);v2.man(bx-5,y,0,top,hair=hair)
     on('저',5,0,'#1f6bf2','#2a2020');on('로',14,3,'#ffc53a','#6b3a1c');on('동',14,6,'#2ea56e','#e8c15a')
     # 선로와 굴
     rx=44;T0=9
@@ -72,12 +81,13 @@ def tall(t):
     L1,w1=lay('저장소로');L2,w2=lay('지은 동네');n=max(w1,w2)+2*PAD;a=np.zeros((58,n,124),np.uint16);bx=24;h2=max(GL[c].shape[0] for c,_ in L2);z1=h2+3
     for k,(c,x) in enumerate(L2): put(a,c,bx,x+(n-w2)//2,0)
     a[bx-DEP-1:bx+1,4:n-4,z1-1:z1+2]=M('#c98a4a');a[bx-DEP-1:bx+1,4:n-4:9,z1-1:z1+2]=M('#b0763b')
-    for k,(c,x) in enumerate(L1): put(a,c,bx,x+(n-w1)//2,z1+2+hop(t,k,6))
+    TK={}
+    for c,x in L1: x+=(n-w1)//2;TK[c]=when(x+GL[c].shape[1]/2,n,.45);h_,sq=hop(t-TK[c],7);put(a,c,bx,x,z1+2+h_,sq=sq)
     rx=44;T0=8
     for w0 in (-2,2): a[rx+w0:rx+w0+1,:,0]=M('#59616f',f=.2,r=.3)
     for y in range(1,n,4): a[rx-4:rx+5,y:y+2,0]=np.where(a[rx-4:rx+5,y:y+2,0]>0,a[rx-4:rx+5,y:y+2,0],M('#a9845a'))
     u=-12+(n+90)*((t+.45)%1);loco(a,rx,u,1,T0-2,n-T0+2);tunnel(a,rx,0,T0,1);tunnel(a,rx,n-T0,n,1);smoke(a,rx,u,t,13,T0,n-T0)
-    v=V(a,0,0,0,a.shape[:2]);x=dict(L1)['저']+(n-w1)//2+6;zs=int(np.nonzero(a[bx-3,x+1])[0].max())+1;V(a,0,0,zs,a.shape[:2]).man(bx-5,x,0,'#1f6bf2',hair='#2a2020')
+    g=GL['저'];x=dict(L1)['저']+(n-w1)//2+6;zs=z1+2+g.shape[0]-int(np.nonzero(g[:,7])[0].min())+max(hop(t-TK['저'],7)[0],hop(t-TK['저']-.012,11,.13)[0]);V(a,0,0,zs,a.shape[:2]).man(bx-5,x,0,'#1f6bf2',hair='#2a2020')
     return a
 if __name__=='__main__':
     kind=sys.argv[1];nts=[int(v) for v in sys.argv[2].split(',')];w,k0,k1,F,P=[int(v) for v in sys.argv[3:8]];out=sys.argv[8];E=17

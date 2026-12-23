@@ -35,7 +35,7 @@ class V:
             k=np.clip(((x-p[0])*d[0]+(y-p[1])*d[1]+(z-p[2])*d[2])/L,0,1)
             return (x-p[0]-k*d[0])**2+(y-p[1]-k*d[1])**2+(z-p[2]-k*d[2])**2<=r*r
         s.f(fn,m,np.minimum(p,q)-r-1,np.maximum(p,q)+r+1)
-    def quad(s,o,u,v,tex,e=(0,0)): s.q.append(dict(o=[a+b for a,b in zip(o,s.o)],u=u,v=v,tex=tex,e=e))
+    def quad(s,o,u,v,tex,e=(0,0),sub=None): s.q.append(dict(o=[a+b for a,b in zip(o,s.o)],u=u,v=v,tex=tex,e=e,sub=sub))
     def ground(s,m,edge=None):
         s.b(0,0,0,s.n[0],s.n[1],1,m)
         if edge:
@@ -48,6 +48,9 @@ class V:
 W='#f5f2ea'; INK='#1b2130'
 S=lambda t,k=1,p=0:math.sin(2*math.pi*(t*k+p))
 def pulse(t,a,b): return a<=t%1<b
+def ease(t,a,b,k=2.):
+    """a에서 b까지 0에서 1로 천천히 출발해 천천히 멈춘다."""
+    p=min(1,max(0,(t-a)/(b-a)));return p**k/(p**k+(1-p)**k)
 def tree(s,x,y,z=1,h=9,r=4,c='#4f9a4a',c2='#66b058'):
     s.b(x,y,z,x+1,y+1,z+h-r,M('#6b4a34'));s.sph(x+.5,y+.5,z+h-1,r,M(c));s.sph(x+1.2,y-.2,z+h+.4,r*.62,M(c2))
 def pine(s,x,y,h,c='#1f5a4a',c2='#2b7159'):
@@ -58,31 +61,42 @@ def pine(s,x,y,h,c='#1f5a4a',c2='#2b7159'):
 def pocket(s,t):
     s.ground(M('#9dbbe6'),M('#84a6d8'))
     d=M('#14171d',f=.05,r=.25);s.b(12,3,1,24,11,2,d);s.b(16,5,2,20,7,11,d);s.b(1,6,9,35,9,31,d)
-    s.quad((34,9.03,10),(-32,0,0),(0,0,19.6),'desk',(1.0,1.6))
-    k=abs(S(t,.5));s.quad((29-10*k,9.25,13.2+2*k),(-13,0,0),(0,0,9.6),'app',(.95,1.7))
-    key=M('#f7f8fa');s.b(9,17,1,31,27,2,M('#8d99ab'))
+    # 창을 끌어다 놓고, 새로고침으로 화면이 깜빡여도 창은 놓은 자리에 그대로 있다
+    k=ease(t,.06,.2)-ease(t,.8,.94);blink=pulse(t,.47,.505);gone=pulse(t,.47,.53)
+    s.quad((34,9.03,10),(-32,0,0),(0,0,19.6),'desk',(1.9,2.8) if blink else (1.0,1.6))
+    if not gone: s.quad((30-13*k,9.25,12.4+4.4*k),(-13,0,0),(0,0,9.6),'app',(.95,1.7))
+    key=M('#f7f8fa');s.b(9,17,1,31,27,2,M('#8d99ab'));typing=pulse(t,.25,.45) or pulse(t,.56,.78)
     for i in range(7):
         for j in range(3):
-            up=not pulse(t*2+i*.37+j*.21,0,.12);s.b(10+i*3,18+j*3,2,12+i*3,20+j*3,3 if up else 2,key if (i,j)!=(0,2) else M('#1f7bff'))
-    mx=3+round(2*S(t,1));s.b(mx-1,18,1,mx+3,24,3,key);s.b(mx+1,18,3,mx+2,20,4,M('#1f7bff'))
-    s.cyl(31.5,31,1,6,2.6,M('#ff8a3c'));s.cyl(31.5,31,5,6,1.8,M('#4a2c1c'));s.man(13,30,1,'#1f7bff')
+            dn=typing and (i*5+j*3+int(t*36))%9==0;s.b(10+i*3,18+j*3,2,12+i*3,20+j*3,2 if dn else 3,key if (i,j)!=(0,2) else M('#1f7bff'))
+            if dn: s.b(10+i*3,18+j*3,1,12+i*3,20+j*3,2,M('#c9d3e2'))
+    mx=3+round(4*(ease(t,.03,.17)-ease(t,.77,.91)));s.b(mx-1,18,1,mx+3,24,3,key);s.b(mx+1,18,3,mx+2,20,4,M('#1f7bff'))
+    s.cyl(31.5,31,1,6,2.6,M('#ff8a3c'));s.cyl(31.5,31,5,6,1.8,M('#4a2c1c'));s.man(13,30,1+(1 if pulse(t,.55,.58) else 0),'#1f7bff')
 def rune(s,t):
     s.ground(M('#2c5b48'),M('#234a3b'))
     for x,y,h in [(5,5,27),(14,4,31),(5,15,24),(4,26,22),(24,4,25),(31,6,20),(12,12,18)]: pine(s,x,y,h)
     st=M('#8a8f98');st2=M('#737985')
     s.b(13,12,1,17,15,18,st);s.b(13,28,1,17,31,18,st);s.b(13,12,17,17,31,21,st2);s.b(12,11,20,18,32,22,st);s.b(17,20,18,18,23,20,M('#ffb13d',.6,6))
     fl=[M('#ffb13d',1.2,9),M('#ff7a2a',1.2,7)]
-    s.cyl(29,8,1,2,3.4,st2);h=5+1.6*S(t,3)+S(t,5);s.cyl(29,8,2,2+h,2.4,fl[1],.3);s.cyl(30,8.6,2,1+h*.7,1.6,fl[0],.2)
-    # 잿빛 검사
-    z=1+(1 if S(t,2)>0 else 0);x,y=25,18;sk=M('#eab58c');hr=M('#d4d0cc');hd=M('#aaa5a3');gr=M('#1c6f69');gd=M('#15544f')
+    s.cyl(29,8,1,2,3.4,st2);h=max(5,6+1.6*S(t,3)+S(t,5));s.cyl(29,8,2,2+h,2.4,fl[1],.3);s.cyl(30,8.6,2,1+h*.7,1.6,fl[0],.2)
+    # 잿빛 검사: 칼을 뒤로 젖혔다가 앞으로 크게 벤다. 한 바퀴에 두 번, 간격은 다르게
+    q=next(((t-a) for a in (.08,.5) if 0<=t-a<.4),None);wind=0 if q is None else ease(q,0,.075)-ease(q,.075,.085);cut=0 if q is None else ease(q,.08,.115)-ease(q,.27,.38)
+    z=1+(1 if q is not None and .085<=q<.12 else 0);x,y=25+(2 if cut>.5 else 0),18;sk=M('#eab58c');hr=M('#d4d0cc');hd=M('#aaa5a3');gr=M('#1c6f69');gd=M('#15544f')
     s.b(x,y+1,1,x+3,y+4,5,M('#4a3a30'));s.b(x,y+6,1,x+3,y+9,5,M('#4a3a30'));s.b(x,y+1,z+4,x+4,y+9,z+9,M('#e2d3b6'));s.b(x,y+1,z+5,x+5,y+9,z+6,M('#7a5330'));s.b(x+4,y+4,z+5,x+5,y+6,z+6,M('#ffc04d',.2,3))
     s.b(x-2,y,z+2,x,y+10,z+10,gd);s.b(x-1,y,z+8,x+4,y+10,z+10,gr);s.b(x+4,y+4,z+8,x+5,y+6,z+10,M('#ffb13d',.4,4))
     s.b(x-1,y,z+10,x+6,y+10,z+18,sk);s.b(x-2,y-1,z+12,x+3,y+11,z+19,hd);s.b(x-1,y-1,z+17,x+7,y+11,z+20,hr);s.b(x+0,y+1,z+20,x+5,y+9,z+21,hr);s.b(x+1,y+3,z+21,x+3,y+6,z+23,hr)
-    for q,l in ((0,4),(1,3),(3,2),(4,3),(5,2),(8,2),(9,4)): s.b(x+6,y+q,z+17-l+1,x+7,y+q+1,z+18,hr)
+    for k,l in ((0,4),(1,3),(3,2),(4,3),(5,2),(8,2),(9,4)): s.b(x+6,y+k,z+17-l+1,x+7,y+k+1,z+18,hr)
     s.b(x+3,y-1,z+12,x+6,y,z+18,hr);s.b(x+3,y+10,z+12,x+6,y+11,z+18,hr)
-    for q in (2,7): s.b(x+6,y+q,z+12,x+7,y+q+1,z+14,M('#8a3a0c'));s.b(x+6,y+q,z+14,x+7,y+q+1,z+15,M('#2a1810'))
+    for k in (2,7): s.b(x+6,y+k,z+12,x+7,y+k+1,z+14,M('#8a3a0c'));s.b(x+6,y+k,z+14,x+7,y+k+1,z+15,M('#2a1810'))
     s.b(x+6,y+4,z+11,x+7,y+6,z+12,M('#c98560'))
-    a=2.2*S(t,1);s.b(x+3,y+9,z+5,x+6,y+12,z+8,sk);s.seg((x+5,y+11,z+7),(x+6,y+13+a*.4,z+17),1.25,M('#ffc04d',.2,3,f=.12,r=.2));s.b(x+4,y+9,z+8,x+6,y+14,z+9,M('#b57a1f'))
+    def aim(c,w): v=np.array([.12,.2,.97])*(1-w)+np.array([-.75,.35,.55])*w;e=np.array([.62,-.72,.12]);v=v*(1-c)+e*c+np.array([.7,.1,.25])*(c*(1-c)*3);return v/np.linalg.norm(v)
+    hand=np.array([x+5,y+11-7*cut,z+7.5]);d=aim(cut,wind);gold=M('#ffc04d',.2,3,f=.12,r=.2)
+    s.b(x+3,y+9,z+5,x+6,y+12,z+8,sk) if cut<.5 else s.b(x+4,y+4,z+6,x+7,y+8,z+8,sk);s.seg(hand,hand+d*11,1.25,gold);p_=np.cross(d,[0,0,1]);p_/=max(np.linalg.norm(p_),1e-6);s.seg(hand+d*1.6-p_*2,hand+d*1.6+p_*2,.8,M('#b57a1f'))
+    if q is not None and .085<=q<.21:                      # 칼이 지나간 자리에 남는 초승달. 보는 쪽으로 당겨 몸에 가리지 않게 한다
+        f=(q-.085)/.125;c0=np.array([x+3,y+5,z+8])+7*np.array([.565,.565,.6]);R0=np.array([-.707,.707,0]);U0=np.array([-.425,-.425,.8])
+        for k in np.linspace(max(0,f*1.35-.35),min(1,f*4),60):
+            g=math.radians(80-235*k);w=2.6*math.sin(math.pi*min(1,.12+k*.88))*(1-f*.55)
+            for r_ in np.arange(12-w,12.01,.7): s.sph(*(c0+r_*(math.cos(g)*R0+math.sin(g)*U0)),.62,M('#fff0b8',1.2,10) if r_>11 else M('#ffc04d',.9,7))
     fox(s,8,30,t)
 def rift(s,t):
     s.ground(M('#c9a873'),M('#b08f5c'))
@@ -97,18 +111,22 @@ def rift(s,t):
         for y in (4,12): s.b(x,y,1,x+2,y+2,20,c)
     s.b(4,4,19,14,14,21,c2);s.b(4,4,10,14,5,11,c);s.b(4,4,10,5,14,11,c);s.b(6,6,21,12,12,27,c);s.b(12,7,23,13,11,26,M('#bfe6ff',.1,4))
     s.b(8,0,27,10,35,28,c);s.b(8,2,31,10,33,32,c2);[s.b(8,q,28,10,q+1,31,c) for q in range(2,35,5)];s.b(8,0,24,10,3,27,M('#4b5160'))
-    y=29+1.5*S(t);z=11+3*S(t,1,.25);s.seg((9,30,27),(9,y,z+5),.55,M('#2b2b30'));s.b(5,y-3,z,13,y+3,z+5,M('#2f6fd0'));s.b(5,y-1,z,13,y,z+5,M('#2458a8'))
+    # 줄이 먼저 움직이고 컨테이너는 조금 늦게 따라온다
+    y=29+1.6*S(t-.03);yr=29+1.6*S(t);z=11+3*S(t,1,.25);s.seg((9,30,27),(9,(y+yr)/2,(z+32)/2),.9,M('#2b2b30'));s.seg((9,(y+yr)/2,(z+32)/2),(9,y,z+5),.9,M('#2b2b30'));s.b(7,y-1,z+5,11,y+1,z+6,M('#4b5160'))
+    s.b(5,y-3,z,13,y+3,z+5,M('#2f6fd0'));s.b(5,y-1,z,13,y,z+5,M('#2458a8'))
     for (x,y,k) in [(16,3,0),(16,8,0),(16,5,5),(4,16,0)]: s.b(x,y,1+k,x+5,y+5,6+k,M('#7c7438'));s.b(x+4,y+2,1+k,x+5,y+3,6+k,M('#ffc53a'))
     s.b(18,8,11,19,9,20,M('#d8d8d8'));w=1 if S(t,2)>0 else 0;s.b(18,9,16,19,13,20,M('#ffc53a'));s.b(18,13,16+w,19,16,19+w,M('#ffc53a'))
     duck(s,17,28,t)
-    # 마르코
-    x,y=27,8;st=S(t,3)>0
+    # 마르코: 달려 나가며 세 발씩 끊어 쏜다
+    x,y=27,8;st=S(t,3)>0;fire=pulse(t*2,.12,.62);kick=1 if fire and pulse(t*18,0,.4) else 0
     s.b(x,y+(0 if st else 1),1,x+3,y+2,5,M('#8b6b3e'));s.b(x,y+(4 if st else 3),1,x+3,y+6,5,M('#8b6b3e'));s.b(x,y,5,x+4,y+6,11,M('#a5281e'));s.b(x+3,y+1,6,x+4,y+5,10,M('#e9b184'))
     s.b(x-1,y,11,x+4,y+6,16,M('#e9b184'));s.b(x-1,y-1,14,x+5,y+6,16,M('#c8202a'));s.b(x-1,y-1,16,x+4,y+6,19,M('#f3c33c'));s.b(x,y-3,14,x+1,y-1,15,M('#c8202a'));s.b(x+4,y+4,12,x+5,y+5,14,M(INK))
-    s.b(x+4,y+3,8,x+6,y+13,10,M('#3a3f48',f=.2,r=.3))
-    for k in range(3):
-        p=(t*3+k/3)%1;yy=y+14+p*14;s.b(x+4,yy,8,x+6,yy+3,9,M('#ffd35a',1.5,10))
-    if S(t,9)>0: s.b(x+3,y+13,7,x+7,y+15,11,M('#ffd35a',1.5,10))
+    s.b(x+4,y+3-kick,8,x+6,y+13-kick,10,M('#3a3f48',f=.2,r=.3))
+    for h_ in (0,.5):
+        for k in range(3):
+            p=((t-h_-.07-k*.075)%1)/.16
+            if 0<=p<1: yy=y+14+p*16;s.b(x+4,yy,8,x+6,yy+3,9,M('#ffd35a',1.5,10))
+            if 0<=p<.12: s.b(x+3,y+13,7,x+7,y+15,11,M('#ffd35a',1.5,10))
 def fox(s,x,y,t):
     o_,w_,k_=M('#f0752a'),M('#fff4e6'),M('#2a1c18');s.b(x,y,1,x+4,y+3,4,o_);s.b(x+3,y,1,x+4,y+3,3,w_);s.b(x+2,y-0,4,x+5,y+3,7,o_);s.b(x+4,y+1,4,x+6,y+2,5,w_)
     for q in (0,2): s.b(x+2,y+q,7,x+3,y+q+1,8,k_);s.b(x+4,y+q,5,x+5,y+q+1,6,k_)
@@ -117,82 +135,103 @@ def duck(s,x,y,t):
     z=1+(1 if S(t,2)>0 else 0);d_=M('#ffd21f',0,.5);s.b(x,y,z-1,x+4,y+5,z+2,d_);s.b(x,y-1,z+1,x+4,y,z+2,d_);s.b(x+1,y+2,z+2,x+4,y+5,z+5,d_);s.b(x+1,y+5,z+2,x+4,y+7,z+3,M('#ff7a1a'));s.b(x+4,y+3,z+3,x+5,y+4,z+4,M('#1b2130'))
 def workroom(s,t):
     s.ground(M('#b9a7ea'),M('#a48fdd'))
-    wall=M('#eef1f6');sl=M('#ffffff')
+    wall=M('#dfe5ee');sl=M('#eef1f6');rf=M('#cdd6e3')
     cols=[('#f2b84b','#ffd88a'),('#3b7bff','#9fc0ff'),('#17a27a','#8fe0c8')]
+    # 승강기: 층마다 섰다가 맨 위에서 상자를 들여보낸다
+    z=2+11*(ease(t,.1,.19)+ease(t,.32,.41)-2*ease(t,.74,.92));z=round(z);send=ease(t,.5,.6);up=pulse(t,.6,.64);nod=[pulse(t,.03,.07),pulse(t,.24,.28),up]
     for i,(c,l) in enumerate(cols):
-        z=1+i*11;s.b(4,3,z,31,24,z+1,sl);s.b(30,3,z,31,24,z+1,M(c,.1,2));s.b(4,23,z,31,24,z+1,M(c,.1,2));s.b(4,3,z+1,5,24,z+11,wall);s.b(4,3,z+1,31,4,z+11,M(c));s.b(30,3,z+1,31,5,z+11,sl);s.b(4,23,z+1,6,24,z+11,sl)
-        for k in range(3): s.b(8+k*8,3,z+4,13+k*8,4,z+8,M(l,.2,5))
-    s.b(4,3,34,31,24,35,sl);s.b(4,3,35,31,4,36,wall);s.b(4,3,35,5,24,36,wall)
+        h=1+i*11;s.b(4,3,h,31,24,h+1,sl);s.b(30,3,h,31,24,h+1,M(c,.1,2));s.b(4,23,h,31,24,h+1,M(c,.1,2));s.b(4,3,h+1,5,24,h+11,wall);s.b(4,3,h+1,31,4,h+11,M(c));s.b(30,3,h+1,31,5,h+11,sl);s.b(4,23,h+1,6,24,h+11,sl)
+        for k in range(3): s.b(8+k*8,3,h+4,13+k*8,4,h+8,M(l,.2,5))
+    s.b(4,3,34,31,24,35,rf);s.b(4,3,35,31,4,37,wall);s.b(4,3,35,5,24,37,wall);s.b(30,3,34,31,24,36,M('#8d9bb0'));s.b(4,23,34,31,24,36,M('#8d9bb0'))
     dk=M('#8a6a4a');lap=M('#cfe3ff',.5,5)
     for k in range(3):
-        s.b(8+k*8,9,2,13+k*8,13,5,dk);s.b(9+k*8,9,5,12+k*8,10,7,lap);s.b(6+k*8,4,2,7+k*8,20,8,M('#f7e3b8'));s.man(9+k*8,15,2,cols[0][0])
-    s.b(9,9,13,26,17,16,dk);s.b(15,12,16,19,14,17,M('#ffffff',.3,2));[s.man(x,y,13,'#3b7bff') for x,y in ((7,19),(17,19),(26,12))]
-    for k in range(3): s.b(8+k*5,6,24,12+k*5,11,32,M('#2a3140'));[s.b(12+k*5-1,7+q,26+q*2,12+k*5,8+q,27+q*2,M('#3dffb0',.8,6)) for q in range(3) if pulse(t*2+k*.3+q*.2,0,.6)]
-    s.man(25,14,24,'#17a27a')
-    z=2+round(22*(.5-.5*math.cos(2*math.pi*t)));s.b(27,25,1,28,26,34,M('#aeb7c4'));s.b(22,25,z,32,31,z+1,M('#aeb7c4'));s.b(24,26,z+1,30,30,z+2,sl);s.b(25,27,z+2,29,29,z+3,M('#3b7bff'))
-    s.b(10,8,35,20,14,38,M('#c0c8d4'));tree(s,8,30,h=8,r=3)
+        s.b(8+k*8,9,2,13+k*8,13,5,dk);s.b(9+k*8,9,5,12+k*8,10,7,lap);s.b(6+k*8,4,2,7+k*8,20,8,M('#f7e3b8'));s.man(9+k*8,15,2+(1 if nod[0] and k==2 else 0),cols[0][0])
+    s.b(9,9,13,26,17,16,dk);s.b(15,12,16,19,14,17,M('#ffffff',.3,2));[s.man(x,y,13+(1 if nod[1] and x==26 else 0),'#3b7bff') for x,y in ((7,19),(17,19),(26,12))]
+    lit=pulse(t,.62,.95)
+    for k in range(3): s.b(8+k*5,6,24,12+k*5,11,32,M('#2a3140'));[s.b(12+k*5-1,7+q,26+q*2,12+k*5,8+q,27+q*2,M('#3dffb0',.8,6)) for q in range(3) if lit or pulse(t*2+k*.3+q*.2,0,.35)]
+    s.man(25,11,24+(2 if up else 0),'#17a27a')
+    s.b(27,25,1,28,26,34,M('#8d9bb0'));s.b(22,25,z,32,31,z+1,M('#8d9bb0'));by=27-10*send;bz=max(z+1,25) if send>0 else z+1
+    if t<.9: s.b(24,by-1,bz,30,by+4,bz+4,M('#3b7bff'));s.b(24,by+1,bz,30,by+2,bz+4,M('#cfe0ff',.1,1))
+    s.b(10,8,35,20,14,38,M('#9fb0c6'));tree(s,8,30,h=8,r=3)
 def autolabel(s,t):
     s.ground(M('#b7c0cc'),M('#a2adbb'));s.b(2,2,1,34,34,4,M('#1c5a45'));s.b(1,1,1,35,35,2,M('#2a303a'))
     s.quad((33,3,4.04),(0,30,0),(-30,0,0),'pcb',(0,.35))
-    k=.5-.5*math.cos(2*math.pi*t);bx=4+27*k
-    al=M('#dfe4ea',f=.25,r=.25);dk=M('#2a303a')
+    k=ease(t,.03,.45)-ease(t,.52,.9);bx=4+27*k
+    al=M('#dfe4ea',f=.25,r=.25);dk=M('#2a303a');back=t>=.49
     s.b(1,0,4,35,2,6,dk);s.b(1,34,4,35,36,6,dk);s.b(bx-1,0,6,bx+3,2,17,al);s.b(bx-1,34,6,bx+3,36,17,al);s.b(bx-1,0,16,bx+3,36,19,al)
-    hy=17+9*S(t,2);s.b(bx-2,hy-3,12,bx+4,hy+3,20,M('#1f7bff'));s.cyl(bx+1,hy,9,12,2,dk);s.b(bx,3,4,bx+1,33,5,M('#38e1ff',1.5,9))
-    for u,v,w,h,c,p in [(.27,.13,.1,.07,'#38b6ff',.0),(.36,.22,.1,.08,'#ff9a2e',.1),(.535,.35,.08,.15,'#2f7bff',.2),(.83,.63,.08,.13,'#ff9a2e',.3),(.31,.6,.13,.09,'#ff3d3d',.38),(.66,.7,.09,.09,'#25c466',.42)]:
-        # 카메라가 지나간 자리에만 라벨이 남는다
-        x=3+v*30;on=(t<.5 and bx>x) or (t>=.5 and t<.94)
-        if not on: continue
-        m=M(c,.9,5);cx,cy=round(3+v*30),round(3+u*30);hx,hy_=max(3,round(h*30)),max(3,round(w*30));x0,x1,y0,y1=cx-hx,cx+hx,cy-hy_,cy+hy_
-        s.b(x0,y0,4,x0+1,y1,5,m);s.b(x1-1,y0,4,x1,y1,5,m);s.b(x0,y0,4,x1,y0+1,5,m);s.b(x0,y1-1,4,x1,y1,5,m);s.b(x0-1,y0,4,x0,y0+4,6,m)
+    hy=17+9*S(t,2);s.b(bx-2,hy-3,12,bx+4,hy+3,20,M('#1f7bff'));s.cyl(bx+1,hy,9,12,2,dk);s.b(bx,3,4,bx+1,33,5,M('#3dff9a' if back else '#38e1ff',1.5,9))
+    # 갈 때는 모델이 초안 상자를 씌우고, 올 때는 지나간 자리부터 초록으로 승인된다
+    for n_,(u,v,w,h,c) in enumerate([(.27,.13,.1,.07,'#38b6ff'),(.36,.22,.1,.08,'#ff9a2e'),(.535,.35,.08,.15,'#2f7bff'),(.83,.63,.08,.13,'#ff9a2e'),(.31,.6,.13,.09,'#ff3d3d'),(.66,.7,.09,.09,'#b06bff')]):
+        x=3+v*30
+        if not (back or bx>x) or t>.93+n_*.01: continue
+        ok=back and bx<x;m=M('#25d06c' if ok else c,.9,5);cx,cy=round(3+v*30),round(3+u*30);hx,hy_=max(3,round(h*30)),max(3,round(w*30));x0,x1,y0,y1=cx-hx,cx+hx,cy-hy_,cy+hy_;q=5+(1 if ok and x-bx<4 else 0)
+        s.b(x0,y0,4,x0+1,y1,q,m);s.b(x1-1,y0,4,x1,y1,q,m);s.b(x0,y0,4,x1,y0+1,q,m);s.b(x0,y1-1,4,x1,y1,q,m);s.b(x0-1,y0,4,x0,y0+4,6,m)
 def blog(s,t):
     s.ground(M('#f3b32c'),M('#dd9d1b'))
     w=M('#f6f1e4');s.b(6,5,1,24,31,8,w);s.b(5,6,2,25,30,7,w)
     for i in range(4): s.b(24,9+i*3,4,26,10+i*3,5,M('#38d267',1.2,8) if pulse(t*2+i*.27,0,.7) else M('#2a6b40'))
-    for y in (8,13): s.b(5,y,8,7,y+2,27,w);s.b(5,y,26,7,y+2,28,M('#e6decb'))
-    k=M('#20222c');k2=M('#343846');br=.35*S(t,2)
-    s.sph(15,22,12+br,7,k,(1,1.15,.78+.03*S(t,2)));s.sph(17,14,11,4.6,k,(1,1,.85));s.b(15,10,14,17,12,17,k);s.b(19,11,14,21,13,17,k);s.b(16,10,14,17,11,16,M('#c98a8a'))
-    s.b(21,13,11,22,15,12,k2);s.b(21,16,11,22,18,12,k2);s.b(21,15,10,23,16,11,M('#e39a9a'));s.seg((20,17,9),(25,15,8.5),1.4,k);s.seg((25,15,8.5),(26,15,5),1.3,k)
-    a=2*S(t,1);s.seg((12,29,10),(16,33,8),1.4,k);s.seg((16,33,8),(22+a,33,5),1.2,k)
+    for y in (26,29): s.b(6,y,8,8,y+2,20,w);s.b(6,y,16,8,y+2,18,M('#e2502e'))
+    # 잠든 고양이: 숨 쉬고, 한 바퀴에 한 번 귀를 턴다
+    k=M('#272a35');k2=M('#3b3f4e');br=.35*S(t,2);tw=1 if pulse(t,.6,.625) or pulse(t,.65,.675) else 0;pk=M('#ff9fb0');mz=M('#f1ece4')
+    s.sph(15,22.5,12+br,7,k,(1,1.15,.78+.03*S(t,2)));s.sph(18,13.5,12,5.4,k,(1,1.05,.9))
+    for y,f in ((9,-tw),(15,0)): s.b(17,y+f,15,20,y+3+f,18,k);s.b(18,y+f+(1 if y<12 else 0),18,20,y+f+(3 if y<12 else 2),20,k);s.b(20,y+f+.6,15,21,y+f+2.4,18,pk)
+    s.b(22,11,9,24,16,12,mz);s.b(24,13,11,25,14,12,pk)                                                            # 밝은 주둥이와 코
+    for y in (10,15): s.b(23,y-1,13,24,y+2,14,M('#e9e2d2',.1,1))                                                 # 감은 눈
+    s.seg((21,18,9.5),(26,15.5,8.5),1.4,k);s.sph(26.5,15.5,8,1.5,mz)
+    a=2*S(t,1);s.seg((12,29,10),(16,33,8),1.4,k);s.seg((16,33,8),(22+a,33,5),1.2,k);s.sph(22.5+a,33,5,1.5,k2)
     r=M('#e2502e');P=[(14,31,2),(20,34,2),(28,33,2),(31,27,2),(28,21,2),(31,14,2),(31,8,2)]
     [s.seg(P[i],P[i+1],1.1,r) for i in range(6)];s.b(29,3,1,34,8,4,M('#cfe0ea',f=.06));s.b(30,2,1,33,3,3,M('#e6b84a'))
-    z=(t%1)
-    for i in range(3):
-        q=(z+i/3)%1
-        if q<.8: s.b(18+q*4,9-q*4,17+q*9,19+q*4+q,10-q*4+q,18+q*9+q,M('#8fa9d8',.2,2))
+    for i in range(3):                                      # 잠꼬대는 올라가며 커진다
+        q=(t+i/3)%1
+        if q<.85: zz(s,20+q*3,7-q*6,19+q*13,4+int(q*3),M('#6f93e8',.35,3))
+def zz(s,x,y,z,n,m):
+    """잠꼬대 글자 Z. n은 한 변의 칸 수"""
+    s.b(x,y,z,x+1,y+n,z+1,m);s.b(x,y,z+n-1,x+1,y+n,z+n,m)
+    for q in range(1,n-1): s.b(x,y+q,z+q,x+1,y+q+(2 if n>5 else 1),z+q+1,m)
 def apple(s,t):
     s.ground(M('#86c04f'),M('#6fa73d'));s.b(12,13,1,17,17,14,M('#7a5236'));s.b(10,14,1,19,16,3,M('#7a5236'))
     g,g2=M('#3f8a3c'),M('#58a64a')
     for x,y,z,r,c in [(14,15,22,10,g),(8,10,20,6,g),(21,20,20,6.5,g2),(16,8,24,6,g2),(9,21,24,6,g),(15,15,29,6,g2)]: s.sph(x,y,z,r,c)
     a=M('#e0242c',f=.05,r=.3);st=M('#4a2f1c')
     for i,(x,y,z) in enumerate([(23,12,19),(25,20,22),(18,25,20),(20,5,22),(22,14,27),(13,26,26),(15,20,33),(26,17,17)]): s.sph(x,y,z,2,a);s.b(x,y,z+2,x+1,y+1,z+3,st)
-    p=(t*1)%1;z=20-19*max(0,min(1,(p-.14)/.36))**2 if p<.5 else 1+5*abs(math.sin((p-.5)*2*math.pi))*(1-p)*2;r=2.2*min(1,p/.14,max(0,1-p)/.14)
-    if r>.5: s.sph(29,24,z+2,r,a)
-    if r>1.6: s.b(29,24,z+4,30,25,z+5,st)
+    # 익어서 툭 떨어지고, 두 번 튀고, 멈추면 10이 반짝인다
+    def drop(p):
+        if p<.2: return 19,min(1,p/.12)
+        for a0,d,h in ((.2,.1,None),(.3,.085,5.5),(.385,.05,2)):
+            if p<a0+d: q=(p-a0)/d;return (19-18*q*q,1) if h is None else (1+4*h*q*(1-q),1)
+        return 1,1-ease(p,.88,.96)
+    z,r=drop(t);r*=2.4
+    if r>.5: s.sph(29.5,19.5,z+2.2,r,a)
+    if r>1.8: s.b(29,19,z+4,30,20,z+6,st);s.b(29,20,z+5,30,22,z+6,g2)
+    if pulse(t,.3,.36): [s.b(29.5+math.cos(q)*3.6,19.5+math.sin(q)*3.6,1,30.5+math.cos(q)*3.6,20.5+math.sin(q)*3.6,2,M('#c9e59a')) for q in np.linspace(0,2*math.pi,8)[:-1]]
     for i in range(5):
-        g=2*math.pi*(t+i/5);R_=11+2.5*(i%2);s.b(15+R_*math.cos(g),15+R_*math.sin(g),9+i*5+2*S(t,2,i*.3),16+R_*math.cos(g),16+R_*math.sin(g),10+i*5+2*S(t,2,i*.3),M('#ffe45c',.15,12))
+        q=2*math.pi*(t+i/5);R_=11+2.5*(i%2);s.b(15+R_*math.cos(q),15+R_*math.sin(q),9+i*5+2*S(t,2,i*.3),16+R_*math.cos(q),16+R_*math.sin(q),10+i*5+2*S(t,2,i*.3),M('#ffe45c',.15,12))
     w=M('#b98652');s.b(24,2,1,34,13,6,w);s.b(25,3,5,33,12,6,a);[s.sph(x,y,6.5,1.9,a) for x,y in ((27,5),(27,9.5),(31,5),(31,9.5))];[s.b(33,2,z,34,13,z+1,M('#8f6238')) for z in (2,4)]
     # 합이 10인 묶음
-    s.b(24,25,1,33,35,2,M('#1f7a4a'));dig={'1':['010','110','010','010','111'],'0':['111','101','101','101','111']}
+    hot=pulse(t,.435,.5) or pulse(t,.55,.62);s.b(24,25,1,33,35,2,M('#28a862',.12,3) if hot else M('#1f7a4a'));dig={'1':['010','110','010','010','111'],'0':['111','101','101','101','111']}
     for k,ch in enumerate('10'):
         for i,row in enumerate(dig[ch]):
             for j,c in enumerate(row):
-                if c=='1': s.b(26+i,26.4+k*4+j,2,27+i,27.4+k*4+j,3,M('#ffffff',.2,2))
+                if c=='1': s.b(26+i,26.4+k*4+j,2,27+i,27.4+k*4+j,4 if hot else 3,M('#ffe45c',.8,8) if hot else M('#ffffff',.2,2))
 def codex(s,t):
     s.ground(M('#ff5a2b'),M('#e2481c'))
     g=M('#cfcbbf',f=.06,r=.35);s.b(3,3,1,17,33,14,g);s.b(4,2,2,16,34,13,g);dk=M('#23211f')
     for z in (11,9,7,5,3):
         for y in (4,6): s.b(16,y,z,17.6,y+1,z+1,dk)
-    s.b(16,9,8,18,20,12,dk);[s.b(17,10+i*2,9,18.4,11+i*2,9+1+int(2.5*abs(S(t,2+i%3,i*.13))),M('#7dff8a',1.2,8)) for i in range(5)]
+    # 버튼을 누르면 후보 목록을 훑다가 하나에서 멈추고, 뽑힌 종이가 밀려 나온다
+    think=pulse(t,.1,.55);s.b(16,9,8,18,20,12,dk);[s.b(17,10+i*2,9,18.4,11+i*2,9+1+(int(2.6*abs(S(t,5+i%3,i*.13))) if think else 2 if t>=.55 and t<.95 else 0),M('#7dff8a',1.2,8)) for i in range(5)]
     for i,c in enumerate(['#f0391f','#1d1c1b','#fbfaf6']):
-        z=17 if not pulse(t*3+i/3,0,.2) else 15;s.b(5,6+i*9,14,13,13+i*9,z,M(c,f=.05));s.b(8,9+i*9,z,10,10+i*9,z+1,M('#fbfaf6' if i<2 else '#1d1c1b'))
+        z=15 if i==0 and pulse(t,.05,.1) else 17;s.b(5,6+i*9,14,13,13+i*9,z,M(c,f=.05));s.b(8,9+i*9,z,10,10+i*9,z+1,M('#fbfaf6' if i<2 else '#1d1c1b'))
     s.b(16,22,3,18,31,6,dk);s.b(16,9,2,18,31,4,dk)
-    pp=M('#fffdf6',.05,.4);bl=M('#2247c9');sh=int((t%1)*18);s.b(17,10,1,32,30,2,pp)
+    pp=M('#fffdf6',.05,.4);ln=M('#b9b4a4');og=M('#ff5a2b',.15,3);feed=round(18*ease(t,.66,.9));s.b(17,10,1,32,30,2,pp)
+    rows=[1,4,7,10,13,16];pick=2;p=ease(t,.1,.52);step=int((1-(1-p)**2)*(6*2+pick)+.001)%6 if t<.55 else pick
     for x in range(18,32):
-        row=(sh-x)%18
-        if row==1: s.b(x,12,1,x+1,28,2,bl)
-        if row in (4,5,6): s.b(x,14,1,x+1,18+row,2,M('#ff5a2b'));s.b(x,22,1,x+1,26,2,bl)
-        if row in (9,11): s.b(x,12,1,x+1,24-row%5,2,M('#8b8a86'))
-        if row==15: [s.b(x,y,1,x+1,y+1,2,M('#c9c3b2')) for y in range(10,30,2)]
+        u=x-18-feed
+        for n_,c in enumerate(rows):
+            for b0 in (0,-18):
+                if u in (c+b0,c+b0+1):
+                    on=b0==0 and ((think and n_==step) or (t>=.55 and n_==pick));wide=(9,14,11,13,8,12)[n_];s.b(x,12,1,x+1,14,2,og if on else M('#2247c9'))
+                    if u==c+b0 or on: s.b(x,15,1,x+1,15+wide if not on else 29,2,og if on else ln)
     s.b(30,8,1,34,32,5,g);s.b(30,9,4,33,31,5,dk);s.b(29.6,10,1,30,30,3,dk)
 def glyph(ch,px,font):
     f=ImageFont.truetype(font,px*4);im=Image.new('L',(px*6,px*6));ImageDraw.Draw(im).text((px*3,px*3),ch,255,f,anchor='mm');im=im.crop(im.getbbox());w=max(1,round(im.width*px/im.height));return np.array(im.resize((w,px),Image.BOX))>120
@@ -204,22 +243,45 @@ def claude(s,t):
         for j in range(w):
             if g[i,j]: s.b(9,y0+j,1+h-1-i,14,y0+j+1,h-i+1,bl);s.b(13,y0+j,1+h-1-i,15,y0+j+1,h-i+1,wh)
     c=[M('#1f2bd0',0,2.4,f=.1,r=.05),M('#ffffff',0,1.1,f=.1,r=.05),None,M('#ee2f36',0,2.2,f=.1,r=.05)]
+    # 한 칸씩 돌고 멈춘다. 맨 앞에 선 구슬이 한 번 튀어 올라 뽑힌다
+    f=(t*6)%1;st=int(t*6);tn=st+ease(f,0,.42)+(.045*math.sin(math.pi*(f-.42)/.18) if .42<=f<.6 else 0);up=4*max(0,1-((f-.74)/.14)**2) if .6<f<.88 else 0
     for i in range(6):
-        a=2*math.pi*(i/6+t);s.sph(24+7.5*math.cos(a),18+13.5*math.sin(a),4,3,c[0] if i!=2 else c[3])
+        a=2*math.pi*(i+tn)/6;fr=(i+st+1)%6==0;s.sph(24+7.5*math.cos(a),18+13.5*math.sin(a),4+(up if fr else 0),3,c[3] if i==2 else c[0])
     s.sph(24,18,4.2,3.4,c[1]);s.sph(4.5,5,4,3,c[3]);s.sph(4.5,30,4,3,c[0])
 def pang(s,t):
     s.ground(M('#7fd4e8'),M('#62bfd6'));s.b(1,1,1,35,35,2,M('#ffe6a8',.1,1.5));s.b(2,2,1,34,34,2,M('#fff3d6'))
     A=[('#a9713f','#8a5a30'),('#ffffff','#f7a8c4'),('#ffab3d','#e88a1c'),('#f4f4f4','#23262e'),('#7ccf52','#5aa838'),('#f7cf5a','#d9a92f')]
-    seq=[[0,1,2,3,4],[2,4,5,1,0],[3,3,3,0,2],[1,5,4,2,5],[4,0,1,5,3]]
+    seq=[[0,1,2,1,4],[2,4,1,0,1],[5,5,3,0,2],[3,3,5,2,4],[4,0,1,4,2]]
+    # 두 칸을 맞바꾸면 가로 두 줄이 한꺼번에 맞아 터지고, 새 블록이 차례로 떨어진다
+    sw=ease(t,.08,.17);pop=ease(t,.27,.34)
     for i in range(5):
         for j in range(5):
-            k=seq[i][j];c,e=A[k];x,y=3+i*6,3+j*6;z=2
-            if i==2 and j<3: z+=max(0,4*math.sin(2*math.pi*(t*2-j*.08)))*(1 if (t%1)<.5 else 0)
-            z=round(z);s.b(x,y,z,x+5,y+5,z+5,M(c));s.b(x+1,y,z+5,x+2,y+2,z+7,M(e));s.b(x+1,y+3,z+5,x+2,y+5,z+7,M(e))
-            ey=M(INK) if k!=3 else M('#23262e');s.b(x+4,y+1,z+2,x+5,y+2,z+4,ey);s.b(x+4,y+3,z+2,x+5,y+4,z+4,ey);s.b(x+2,y+1,z+4,x+3,y+2,z+5,ey);s.b(x+2,y+3,z+4,x+3,y+4,z+5,ey);s.b(x+4,y+2,z+1,x+5,y+3,z+2,M('#ff7d8e'))
+            k=seq[i][j];x,y,z,sc=3+i*6,3+j*6,2,1.;hit=i in(2,3) and j<3
+            if j==2 and i in(2,3):
+                if t<.38: x+=(6 if i==2 else -6)*sw;z+=(5 if i==2 else 0)*math.sin(math.pi*sw)
+            if hit and t<.38:
+                if t>.2: z+=2*abs(math.sin(math.pi*(t-.2)/.035)) if t<.27 else 0
+                sc=1-pop
+                if sc<=.15: continue
+            if hit and t>=.38:
+                p=(t-.38-(j*.035+(3-i)*.02))/.085
+                if p<0: continue
+                z=2+24*(1-p*p) if p<1 else 2+4*2.2*((p-1)/.7)*(1-(p-1)/.7) if p<1.7 else 2
+            cube(s,x,y,z,A[k],k,sc)
+    if .28<=t<.42:                                          # 터진 자리에서 튀는 조각
+        q=(t-.28)/.14
+        for i in (2,3):
+            for j in range(3):
+                for n_ in range(5): g=n_*1.257+i+j;s.sph(5.5+i*6+math.cos(g)*6*q,5.5+j*6+math.sin(g)*6*q,5+9*q-12*q*q+n_%2,1.1*(1-q)+.3,M(('#ffd93b','#ff7d8e','#ffffff')[n_%3],.8,7))
+def cube(s,x,y,z,col,k,sc=1.):
+    c,e=col;x,y,z=round(x),round(y),round(z)
+    if sc<.95: h=2.5*sc;s.b(x+2.5-h,y+2.5-h,z,x+2.5+h,y+2.5+h,z+5*sc,M(c,.35,3));return
+    s.b(x,y,z,x+5,y+5,z+5,M(c));s.b(x+1,y,z+5,x+2,y+2,z+7,M(e));s.b(x+1,y+3,z+5,x+2,y+5,z+7,M(e))
+    ey=M(INK) if k!=3 else M('#23262e');s.b(x+4,y+1,z+2,x+5,y+2,z+4,ey);s.b(x+4,y+3,z+2,x+5,y+4,z+4,ey);s.b(x+2,y+1,z+4,x+3,y+2,z+5,ey);s.b(x+2,y+3,z+4,x+3,y+4,z+5,ey);s.b(x+4,y+2,z+1,x+5,y+3,z+2,M('#ff7d8e'))
 def car(s,t):
     s.ground(M('#4a4f59'),M('#3b3f48'));s.cyl(18,18,1,2,17.5,M('#e9edf2',.4,3));s.cyl(18,18,1,3,16.3,M('#2b2f37',f=.08,r=.2))
-    a=2*math.pi*t+.6;ca,sa=math.cos(a),math.sin(a);o=M('#ff6a1f',f=.07,r=.12);gl=M('#1b2735',f=.12,r=.05);bk=M('#17191d');rim=M('#d7dce3',f=.3,r=.2);lg=M('#fff4cf',1.4,10);tl=M('#ff2a2a',.9,6)
+    # 손으로 튕긴 듯 빠르게 돌다가 앞모습에서 멈추고 전조등을 두 번 깜빡인다
+    p=min(1,t/.72);a=2*math.pi*(1-(1-p)**2.6)+.42;ca,sa=math.cos(a),math.sin(a);flash=pulse(t,.76,.805) or pulse(t,.85,.895);o=M('#ff6a1f',f=.07,r=.12);gl=M('#1b2735',f=.12,r=.05);bk=M('#17191d');rim=M('#d7dce3',f=.3,r=.2);lg=M('#fffbe6',5,26) if flash else M('#fff4cf',.9,5);tl=M('#ff2a2a',.9,6)
     def fn(x,y,z):
         u=(x-18)*ca+(y-18)*sa;v=-(x-18)*sa+(y-18)*ca;h=z-3;m=np.zeros(x.shape,np.int32);av=np.abs(v)
         body=(np.abs(u)<14)&(av<6.2)&(h>2)&(h<7.4)&~((np.abs(u)>12.6)&(av>5.2));m[body]=o
@@ -234,54 +296,74 @@ def car(s,t):
 def portfolio(s,t):
     s.ground(M('#1c2c50'),M('#152240'));cv=M('#f7f1df');cv2=M('#e7dfc8');nv=M('#1c2c50');og=M('#ff6a1f')
     s.b(5,2,1,31,34,2,M('#0f1a33'));s.b(6,3,2,30,17,4,cv);s.b(6,19,2,30,33,4,cv);s.b(6,17,2,30,19,3,cv2);s.b(6,16,4,30,17,5,cv);s.b(6,19,4,30,20,5,cv)
-    # 왼쪽 쪽: 물때 곡선이 그려진다
-    p=min(1,(t%1)/.62);back=max(0,(t%1)-.68)/.32;f=lambda k:14.5+3.6*math.sin(k*2*math.pi+.5)
-    for i in range(int((p if not back else 1-back)*90)+1): y=4+i/90*11.5;x=f(i/90);s.b(x-.5,y-.5,3,x+.5,y+.5,4,M('#ff6a1f',0,3))
+    # 왼쪽 쪽: 물때 곡선을 그리고, 연필을 뒤집어 지우개로 지운 뒤 다시 그린다
+    pen,rub=ease(t,.03,.46),ease(t,.66,.88);f=lambda k:14.5+3.6*math.sin(k*2*math.pi+.5)
+    for i in range(int(90*rub),int(pen*90)+1 if pen>0 else 0):
+        if rub>=1: break
+        y=4+i/90*11.5;x=f(i/90);s.b(x-.5,y-.5,3,x+.5,y+.5,4,M('#ff6a1f',0,3))
     s.b(24,5,3,25,15,4,nv);s.b(26,5,3,27,11,4,M('#a9b1c4'));s.b(28,5,3,29,13,4,M('#a9b1c4'))
     # 오른쪽 쪽: 화면 설계
     s.b(8,22,3,28,31,4,nv);s.b(9,23,3,27,30,4,cv);s.b(10,24,3,16,29,4,M('#c9d6f2',0,1.4));[s.b(x,24,3,x+1,29,4,M('#a9b1c4')) for x in (18,20)];s.b(23,24,3,26,29,4,M('#ff6a1f',0,2.4))
-    y=4.7+p*11;x=f(p)+.5
-    if back: y=4.7+(1-back)*11;x=f(1-back)+.5
-    lift=5+(2.2*math.sin(math.pi*min(1,max(0,(t%1-.6)/.1))) if t%1<.72 else 0)+(1.5*abs(math.sin(back*math.pi*6)) if back else 0)
-    d=np.array([-.42,.5,.76]);tip=np.array([x,y,lift]);s.seg(tip,tip+d*2.5,.7,nv);s.seg(tip+d*2.5,tip+d*5,1.3,M('#efcf9f'));s.seg(tip+d*5,tip+d*24,1.9,og);s.seg(tip+d*24,tip+d*26,1.9,M('#c9ced6',f=.3,r=.2));s.seg(tip+d*26,tip+d*28,1.8,M('#ff9fb0'))
+    at=lambda k:np.array([f(k)+.5,4.7+k*11,4.6]);flip=ease(t,.52,.62)-ease(t,.9,.98)
+    p=at(pen)*(1-ease(t,.5,.64))+at(0)*ease(t,.5,.64) if t<.64 else at(rub)*(1-ease(t,.89,.99))+at(0)*ease(t,.89,.99)
+    if .66<t<.88: p=p+np.array([1.1*S(t*22),0,0])          # 지우개는 비비며 간다
+    d=np.array([-.42,.5,.76]);n=np.array([.766,.643,0]);ph=math.pi*flip;v=d*math.cos(ph)+n*math.sin(ph);v/=np.linalg.norm(v);c=p+d*14+np.array([0,0,3.5*math.sin(ph)]);e=lambda k:c+v*(k-14)
+    s.seg(e(0),e(2.5),.7,nv);s.seg(e(2.5),e(5),1.3,M('#efcf9f'));s.seg(e(5),e(24),1.9,og);s.seg(e(24),e(26),1.9,M('#c9ced6',f=.3,r=.2));s.seg(e(26),e(28),1.8,M('#ff9fb0'))
 def cart(s,t):
     s.ground(M('#8fd3b8'),M('#76c2a4'));w=M('#8e99a8',f=.25,r=.3);r=M('#e53d3d')
+    bx=[(8,11,6,7,'#ff8a3c'),(8,19,7,8,'#3b7bff'),(15,11,6,8,'#f2c53d'),(15,20,6,6,'#25a878')];T0=[.06,.18,.3,.42];FALL=.075
+    dip=-1 if any(a+FALL<=t<a+FALL+.03 for a in T0) else 0       # 상자가 떨어질 때마다 바구니가 눌린다
     for x in (6,21):
-        for y in (9,27): s.cyl(x+.5,y+.5,1,3,1.6,M('#23262e'));s.b(x,y,3,x+1,y+1,6,w)
-    s.b(5,8,6,23,29,7,w)
-    for z in (9,12,15): s.b(5,8,z,23,9,z+1,w);s.b(5,28,z,23,29,z+1,w);s.b(5,8,z,6,29,z+1,w);s.b(22,8,z,23,29,z+1,w)
-    for k in range(5,23,3): s.b(k,8,7,k+1,9,16,w);s.b(k,28,7,k+1,29,16,w)
-    for k in range(8,29,4): s.b(5,k,7,6,k+1,16,w);s.b(22,k,7,23,k+1,16,w)
-    s.b(4,2,17,22,4,19,r);s.b(5,4,15,6,9,18,w);s.b(20,4,15,21,9,18,w)
-    bx=[(8,11,6,7,'#ff8a3c'),(8,19,7,8,'#3b7bff'),(15,11,6,8,'#f2c53d'),(15,20,6,6,'#25a878')]
+        for y in (9,27): s.cyl(x+.5,y+.5,1,3,1.6,M('#23262e'));s.b(x,y,3,x+1,y+1,6+dip,w)
+    b=lambda x0,y0,z0,x1,y1,z1,m:s.b(x0,y0,z0+dip,x1,y1,z1+dip,m)
+    b(5,8,6,23,29,7,w)
+    for z in (9,12,15): b(5,8,z,23,9,z+1,w);b(5,28,z,23,29,z+1,w);b(5,8,z,6,29,z+1,w);b(22,8,z,23,29,z+1,w)
+    for k in range(5,23,3): b(k,8,7,k+1,9,16,w);b(k,28,7,k+1,29,16,w)
+    for k in range(8,29,4): b(5,k,7,6,k+1,16,w);b(22,k,7,23,k+1,16,w)
+    b(4,2,17,22,4,19,r);b(5,4,15,6,9,18,w);b(20,4,15,21,9,18,w)
+    s.b(25,4,1,35,18,2,M('#ffffff',.05,.5));done=pulse(t,.6,.93);out=ease(t,.9,.97)
     for i,(x,y,a,b_,c) in enumerate(bx):
-        p=(t%1)*1.35-i*.2;z=7 if p>.2 else 7+22*(1-max(0,p)/.2)**1.0
-        if p<=0: continue
-        if t%1>.96: continue
-        z=round(z);s.b(x,y,z,x+a,y+b_,z+9-i%2*2,M(c));s.b(x,y+b_//2-1,z,x+a,y+b_//2+1,z+9-i%2*2,M('#f4e3c4'))
-    s.b(26,5,1,35,16,2,M('#ffffff',.05,.5));[s.b(27+k*2,6,2-1,28+k*2,15-(k%3)*2,2,M('#7a8596')) for k in range(3)];s.b(33,11,1,34,15,2,r)
-    if t%1>.86 or t%1<.05: s.b(28,20,1,35,32,2,M('#25a878',.5,4));[s.b(a,b_,2,a+1,b_+1,3,M('#ffffff',.5,4)) for a,b_ in ((31,23),(32,24),(33,25),(32,26),(31,27),(30,28),(29,29))]
+        p=(t-T0[i])/FALL
+        if p<0: continue
+        h=9-i%2*2;z=round(7+dip+22*(1-min(1,p)**2));q=a/2*out,b_/2*out
+        if out<.9: s.b(x+q[0],y+q[1],z,x+a-q[0],y+b_-q[1],z+h*(1-out),M(c));s.b(x+q[0],y+b_//2-1,z,x+a-q[0],y+b_//2+1,z+h*(1-out),M('#f4e3c4'))
+        g=ease(t,T0[i]+FALL,T0[i]+FALL+.05)*(1-out)          # 담긴 물건이 신청서 한 줄로 옮겨 적힌다
+        if g>.05: s.b(26.5+i*2,5.5,2,27.5+i*2,5.5+2,3,M(c,.1,2));s.b(26.5+i*2,8.4,2,27.5+i*2,8.4+(8-i%3*1.6)*g,3,M('#5c6a7c'))
+    if done: s.b(26,21,1,35,33,2,M('#25a878',.5,4));s.b(31,23,2,33,29,3,M('#ffffff',.5,4));s.b(27,27,2,33,29,3,M('#ffffff',.5,4))
 def coloring(s,t):
     s.ground(M('#fff0c9'),M('#f1dca6'));s.b(6,3,1,33,24,2,M('#d9b98c'));s.b(7,4,2,32,23,3,M('#ffffff'))
-    s.quad((31.5,4.5,3.04),(0,18,0),(-24,0,0),'sheep',(0,.4))
-    cs=['#ef3e36','#ff9d2e','#ffd93b','#3fb768','#2f8dff','#7a55e0']
-    for i,c in enumerate(cs):
-        y=4+i*5.4;h=9+(i*7%5);s.cyl(3,y,1,h,2.1,M(c));s.b(1,y-2,4,5.4,y+2.4,5,M('#23262e'));s.cyl(3,y,h,h+4,1.6,M(c,0,1.6),.4)
-    k=S(t,3);x,y=26+1.5*S(t,1),18+2.4*k;tip=np.array([x,y,3.2]);d=np.array([.25,.6,.76]);s.seg(tip,tip+d*3,1,M('#ef3e36'));s.seg(tip+d*3,tip+d*17,2,M('#ef3e36'));s.seg(tip+d*5,tip+d*6,2.2,M('#23262e'));s.seg(tip+d*14,tip+d*15,2.2,M('#23262e'))
-    for i,c in enumerate(cs[:5]): s.cyl(9+i*5,30,1,3,2.3,M('#ffffff'));s.cyl(9+i*5,30,2,3,1.6,M(c,0,3))
+    # 크레용이 지그재그로 지나간 칸만 색이 드러난다
+    N_=7;p=ease(t,.04,.7,1.25);new=ease(t,.9,.98);k=p*N_;i=min(N_-1,int(k));f=k-i;y0,x0,L,Hh=4.5,31.5,18,24;row=Hh/N_
+    s.quad((x0,y0,3.04),(0,L,0),(-Hh,0,0),'sheep',(0,.4))
+    if p>0 and new<1:
+        top=new;full=1. if p>=1 else i/N_
+        if full>top: s.quad((x0-Hh*(1-full),y0,3.06),(0,L,0),(-Hh*(full-top),0,0),'sheepc',(0,.4),sub=(0,1-full,1,1-top))
+        if p<1 and f>.02:
+            a,b=(0,f) if i%2==0 else (1-f,1);s.quad((x0-Hh+row*(i+1),y0+L*a,3.06),(0,L*(b-a),0),(-row,0,0),'sheepc',(0,.4),sub=(a,1-(i+1)/N_,b,1-i/N_))
+    cs=['#ef3e36','#ff9d2e','#ffd93b','#3fb768','#2f8dff','#7a55e0'];use=(2,2,1,4,3,5,0)[i] if p<1 else 0
+    for n_,c in enumerate(cs):
+        y=4+n_*5.4;h=9+(n_*7%5);s.cyl(3,y,1,h,2.1,M(c));s.b(1,y-2,4,5.4,y+2.4,5,M('#23262e'));s.cyl(3,y,h,h+4,1.6,M(c,0,1.6),.4)
+    rest=ease(t,.7,.78)-ease(t,.96,1.);x=x0-Hh+row*(i+.5);y=y0+L*(f if i%2==0 else 1-f);tip=np.array([x,y,3.2+.5*abs(S(t*9))]);tip=tip*(1-rest)+np.array([31,27,3.2])*rest;tip=tip if t<.96 else tip
+    if t>=.96: tip=np.array([31,27,3.2])*(1-ease(t,.96,1.))+np.array([x0-Hh+row*.5,y0,3.2])*ease(t,.96,1.)
+    c=M(cs[use]);d=np.array([.3,.62,.72]);s.seg(tip,tip+d*3,1,c);s.seg(tip+d*3,tip+d*15,1.9,c);s.seg(tip+d*5,tip+d*6,2.1,M('#23262e'));s.seg(tip+d*12.5,tip+d*13.5,2.1,M('#23262e'))
+    for n_,c in enumerate(cs[:5]): s.cyl(9+n_*4.3,31.5,1,3,2.1,M('#ffffff'));s.cyl(9+n_*4.3,31.5,2,3,1.5,M(c,0,3))
 def pyxis(s,t):
     s.ground(M('#28505a'),M('#1f414a'));br=M('#d9a441',f=.35,r=.25,metal=.7)
-    s.cyl(18,18,1,6,15.5,br);s.cyl(18,18,5,6,13.5,M('#f6efdc'));s.cyl(18,18,1,8,15.5,br) if False else None
+    s.cyl(18,18,1,6,15.5,br);s.cyl(18,18,5,6,13.5,M('#f6efdc'))
     s.f(lambda x,y,z:((x-18)**2+(y-18)**2<=15.6**2)&((x-18)**2+(y-18)**2>=13.6**2),br,(0,0,5),(36,36,8))
     for i in range(16):
         a=i*math.pi/8;r0=10.3 if i%4 else 8.2;s.seg((18+r0*math.cos(a),18+r0*math.sin(a),5.5),(18+12*math.cos(a),18+12*math.sin(a),5.5),.6,M(INK) if i%4 else M('#c2352b'))
-    a=.8+.9*S(t,1)*math.cos(0)+.25*S(t,3);c,q=math.cos(a),math.sin(a)
+    # 바늘이 건물 하나를 향해 넘쳤다가 잦아들고, 가리킨 건물에만 불이 켜진다
+    k=int(t*4);f=t*4-k;a=math.pi/4+math.pi/2*(k+(1-math.exp(-6.5*f)*math.cos(9.5*f)));c,q=math.cos(a),math.sin(a);lit=(k+1)%4 if f>.3 else None
     def nd(sg): 
-        def f(x,y,z):
+        def f_(x,y,z):
             u=((x-18)*c+(y-18)*q)*sg;v=-(x-18)*q+(y-18)*c;return (u>=0)&(u<11.5)&(np.abs(v)<2.6*(1-u/11.8))
-        return f
+        return f_
     s.f(nd(1),M('#e2352b',.1,2),(0,0,7),(36,36,8));s.f(nd(-1),M('#2a3a4a'),(0,0,7),(36,36,8));s.cyl(18,18,6,9,1.8,br)
-    for x,y,h in ((2,2,14),(2,29,10),(29,2,9),(30,30,6)): s.b(x,y,1,x+4,y+4,h,M('#e9eef0'));[s.b(x+3,y+1+k*2-0,z,x+4,y+2+k*2,z+1,M('#ffdc8a',.2,5)) for z in range(3,h-1,2) for k in range(2)];s.b(x+1,y+1,h,x+2,y+2,h+2,M('#e2352b',1,9) if pulse(t*2+x*.1+y*.03,0,.5) else M('#7a2a26'))
+    for n_,(x,y,h) in enumerate(((30,30,7),(2,29,12),(2,2,15),(29,2,10))):
+        on=n_==lit;h+=1 if on and f<.42 else 0;s.b(x,y,1,x+4,y+4,h,M('#e9eef0'));w=M('#ffc94a',1.3,9) if on else M('#8fa3b0')
+        for z in range(3,h-1,2): [s.b(x+3,y+1+j*2-(1 if j else 0),z,x+4,y+2+j*2-(1 if j else 0),z+1,w) for j in (0,1)];[s.b(x+1+j*2-(1 if j else 0),y+3,z,x+2+j*2-(1 if j else 0),y+4,z+1,w) for j in (0,1)]
+        s.b(x+1,y+1,h,x+3,y+3,h+2,M('#ff4a3d',1.6,12) if on else M('#7a2a26'))
 LOGO=None
 def plaza(s,t):
     s.ground(M('#0c1a40'),M('#2f7bff',.3,3));n=T;yy=np.arange(n)+.5;L=LOGO;h,w,_=L.shape
@@ -372,14 +454,16 @@ def fireworks(a,t):
                     c=(hot,12) if e<1 and q<.5 else (mid,6) if e<2.5 and q<.8 else (low,2.6);dot(a,x+v[0]*rr,y+v[1]*rr,z+v[2]*rr-9*q*q*(rr/R_),M(c[0],1,c[1]))
 def lamps(road):
     """길목의 가로등. 밤에는 그 사이에 색 전구가 켜진다."""
-    cs=[M(c,.35,9) for c in ('#ff5a4d','#ffd23f','#4fd07a','#4aa3ff','#ff8ad0')]
+    cs=[M(c,.35,11) for c in ('#ffd27a','#ff9d4d')]
     for i in range(1,4):
         for j in range(1,4):
             x,y=i*(T+G)+2,j*(T+G)+2;road.b(x,y,1,x+1,y+1,13,M('#3b4250'));road.b(x-1,y-1,13,x+2,y+2,15,M('#ffe2a0',.3,14))
-            for ax in (0,1):
-                if not NIGHT or (i if ax==0 else j)==3: continue
-                for n_,k in enumerate(range(4,T+G-2,4)):
-                    q=k/(T+G);z=round(14-16*q*(1-q));p=(x+k,y) if ax==0 else (x,y+k);road.b(p[0],p[1],z,p[0]+1,p[1]+1,z+1,cs[(n_+i+j)%5])
+            for ax in (0,1):                               # 밤에는 가로등 사이로 전구 줄이 처진다
+                if not NIGHT or (i if ax==0 else j)==3 or (i+j+ax)%2: continue
+                for k in range(1,T+G):
+                    q=k/(T+G);z=round(14-20*q*(1-q));p=(x+k,y) if ax==0 else (x,y+k);on=k%8==4
+                    road.b(p[0],p[1],z,p[0]+1,p[1]+1,z+1,M('#2a3040'))
+                    if on: road.b(p[0],p[1],z-2,p[0]+1,p[1]+1,z,cs[(k//8+i+j)%2])
 def town(t):
     n=4*T+5*G;a=np.zeros((n,n,TOP),np.uint16)
     rounded(a,0,1,M('#c9cfd8'),1,1);rounded(a,1,B-2,M('#f4f2ec'),1);rounded(a,B-2,B-1,M('#2f7bff',.0,2.2),1);rounded(a,B-1,B,M('#98a1b0'),1)
@@ -393,8 +477,8 @@ def town(t):
         for i in range(6,n-6,6):
             if (i-2)%(T+G)>G: road.b(c+2-.5,i,0,c+2.5,i+3,1,M('#dfe4ea'));road.b(i,c+1.5,0,i+3,c+2.5,1,M('#dfe4ea'))
     lo,hi=T+G+2,3*(T+G)+2
-    for i in range(4):                                    # 안쪽 길의 택시
-        u=(t+i)/4+.03;x,y=ring(lo,hi,u);x2,y2=ring(lo,hi,u+.004);ax=abs(x2-x)>abs(y2-y);l,w=(3.5,1.5) if ax else (1.5,3.5);fx=1 if (x2-x if ax else y2-y)>0 else -1
+    for i in range(2):                                    # 안쪽 길의 택시. 모퉁이마다 한 번 선다
+        g=(t+i*2)/4*2;u=(int(g*2)+ease(g*2%1,.12,.88))/4+.03;x,y=ring(lo,hi,u);x2,y2=ring(lo,hi,u+.004);ax=abs(x2-x)>abs(y2-y);l,w=(3.5,1.5) if ax else (1.5,3.5);fx=1 if (x2-x if ax else y2-y)>0 else -1
         road.b(x-l,y-w,1,x+l,y+w,3,M('#ffc53a'));road.b(x-l*.55,y-w*.99,3,x+l*.55,y+w*.99,4,M('#24303f',f=.1,r=.1));road.b(x-.6,y-.6,4,x+.6,y+.6,5,M('#ffffff',.2,4))
         if ax: road.b(x+fx*l-.5,y-1,1,x+fx*l+.5,y+1,2,M('#fff1c0',1,9))
         else: road.b(x-1,y+fx*l-.5,1,x+1,y+fx*l+.5,2,M('#fff1c0',1,9))

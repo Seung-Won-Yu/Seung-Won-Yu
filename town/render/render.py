@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 import models as m
 HERE=os.path.dirname(os.path.abspath(__file__))
 m.FONT=HERE+'/font.ttf';m.LOGO=np.array(Image.open(HERE+'/../../assets/avatar-sw.jpg').convert('RGB').crop((130,150,680,650)))
-SIZE=dict(desk=(1024,640),app=(640,400),pcb=(640,640),sheep=(480,640));ATLAS={}
+SIZE=dict(desk=(1024,640),app=(640,400),pcb=(640,640),sheep=(480,640),sheepc=(480,640));ATLAS={}
 def atlas():
     """atlas.webp 한 장에 모아 둔 실제 화면 그림의 자리를 계산한다."""
     x=y=rh=0
@@ -44,6 +44,10 @@ def lights(a,night,PAL):
     return L,len(p)
 # 낮과 밤의 해, 하늘, 노출
 LOOK=[dict(sunC=[2.75,2.5,2.2],skyA=[.62,.78,1.05],skyB=[.75,.72,.68],expo=.86),dict(sunC=[1.0,1.12,1.6],skyA=[.07,.11,.3],skyB=[.03,.03,.06],expo=1.2)]
+def uv(t,s):
+    """그림의 일부만 쓸 때 그 부분의 자리. s=(왼쪽, 아래, 오른쪽, 위) 0~1"""
+    if not s: return t
+    a,b,c,d=t;return (a+(c-a)*s[0],b+(d-b)*s[1],a+(c-a)*s[2],b+(d-b)*s[3])
 class R:
     def __enter__(s):
         s.p=sync_playwright().start();s.b=s.p.chromium.launch(channel='chrome',args=['--use-angle=metal','--ignore-gpu-blocklist']);s.g=s.b.new_page();s.g.on('console',lambda c:print('js',c.text));s.g.goto('file://'+HERE+'/trace.html');s.g.wait_for_function('window.ready');s.g.evaluate('u=>setAtlas(u)',atlas());return s
@@ -59,7 +63,7 @@ class R:
         su=np.array([.78,-.22,.92]) if not night else np.array([.55,-.5,1.0]);su/=np.linalg.norm(su);c=np.array(center,float)
         st=dict(seed=seed,N=list(N),vox=base64.b64encode(g.tobytes()).decode(),pal=pal,mat=mat,lights=L,nl=nl,w=w,h=h,spp=spp,passes=passes,night=int(night),camO=(c-D*400).tolist(),camD=D.tolist(),camR=Rr.tolist(),camU=Up.tolist(),ext=[half,half*h/w],sun=su.tolist(),sunR=.09 if not night else .16,baseZ=0,
           sunC=K['sunC'],skyA=K['skyA'],skyB=K['skyB'],expo=expo or K['expo'],shK=.62 if not night else .55,rects=rects,
-          quads=[dict(o=k['o'],u=k['u'],v=k['v'],t=ATLAS[k['tex']],e=k['e'][1 if night else 0]) for k in q])
+          quads=[dict(o=k['o'],u=k['u'],v=k['v'],t=uv(ATLAS[k['tex']],k.get('sub')),e=k['e'][1 if night else 0]) for k in q])
         o,er=s.g.evaluate('s=>render(s)',st).split('|');assert er=='0',er
         return np.frombuffer(base64.b64decode(o),np.uint8).reshape(h,w,4)[::-1]
 def over(im,bg): im=im.astype(float);al=im[...,3:]/255;return Image.fromarray((im[...,:3]*al+np.array(bg)*(1-al)).astype(np.uint8))

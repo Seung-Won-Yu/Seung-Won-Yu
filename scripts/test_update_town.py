@@ -1,5 +1,5 @@
 """python3 -m unittest scripts/test_update_town.py"""
-import json, sys, tempfile, unittest
+import json, os, subprocess, sys, tempfile, unittest
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
@@ -24,12 +24,14 @@ class Parse(unittest.TestCase):
     def test_accepts_only_listed_houses(self):
         self.assertEqual(town.parse(issue()), ('octocat', 'blue'))
         self.assertEqual(town.parse(issue('입주 신청: 이사 나가기')), ('octocat', None))
-        for title in ('입주 신청: 금색 성', '입주 신청: ', '안녕하세요', '파란 집', None, 3,
-                      '입주 신청: 파란 집"; rm -rf / #', '입주 신청: <script>alert(1)</script>', '입주 신청: $(id)'):
+        self.assertEqual(town.parse(issue(' 입주신청 : 주황  이층집 ')), ('octocat', 'orange'))
+        for title in ('안녕하세요', '파란 집', '입주 신청서 문의', None, 3):
             self.assertIsNone(town.parse(issue(title)), title)
+        for title in ('입주 신청: 금색 성', '입주 신청: ', '입주 신청: 파란 집"; rm -rf / #', '입주 신청: <script>alert(1)</script>', '입주 신청: $(id)'):
+            self.assertEqual(town.parse(issue(title)), ('octocat', town.WRONG), title)
 
     def test_rejects_bad_accounts(self):
-        for login in ('', '-a', 'a' * 40, 'a b', '<svg>', 'a&b', 'a/b', '../x', 'a\n', None):
+        for login in ('', '-a', 'a' * 40, 'a b', '<svg>', 'a&b', 'a/b', '../x', 'a\n', 'ghost', 'Ghost', None):
             self.assertIsNone(town.parse(issue(login=login)), repr(login))
         self.assertIsNone(town.parse(issue(kind='Bot')))
         self.assertIsNone(town.parse(issue(pull_request={'url': 'x'})))
@@ -39,7 +41,13 @@ class Parse(unittest.TestCase):
 class MoveIn(unittest.TestCase):
     def test_one_house_each(self):
         rows = town.move_in([OWNER], [('a', 'pink'), ('b', 'green'), ('A', 'white')], '2026-12-24')
-        self.assertEqual([(r['login'], r['house']) for r in rows], [(town.OWNER, 'blue'), ('a', 'white'), ('b', 'green')])
+        self.assertEqual([(r['login'], r['house']) for r in rows], [(town.OWNER, 'blue'), ('b', 'green'), ('A', 'white')])
+
+    def test_changing_house_moves_to_the_end_and_keeps_the_date(self):
+        rows = town.move_in([OWNER], [('a', 'pink'), ('b', 'green')], '2026-12-24')
+        rows = town.move_in(rows, [('a', 'white'), ('c', town.WRONG), (town.OWNER, 'pink')], '2027-01-05')
+        self.assertEqual([(r['login'], r['house'], r['since']) for r in rows],
+                         [(town.OWNER, 'pink', '2026-12-23'), ('b', 'green', '2026-12-24'), ('a', 'white', '2026-12-24')])
 
     def test_leave(self):
         rows = town.move_in([OWNER], [('a', 'pink'), ('a', None), ('nobody', None), (town.OWNER, None)], '2026-12-24')
@@ -52,6 +60,9 @@ class MoveIn(unittest.TestCase):
     def test_state_is_checked_again(self):
         bad = [OWNER, {'login': '<b>', 'house': 'blue', 'since': '2026-01-01'}, {'login': 'ok', 'house': 'castle', 'since': '2026-01-01'}]
         self.assertEqual(town.valid_state(bad), [OWNER])
+        self.assertEqual(town.valid_state([{'login': 'a', 'house': 'pink', 'since': '2026-12-24'}, None, {}, {'login': 'b', 'house': 'pink', 'since': 'x'}]),
+                         [OWNER, {'login': 'a', 'house': 'pink', 'since': '2026-12-24'}])
+        self.assertEqual(town.valid_state({}), [OWNER])
 
 
 class Draw(unittest.TestCase):
@@ -78,46 +89,142 @@ class Draw(unittest.TestCase):
     def test_street_shows_owner_and_newest(self):
         people = town.move_in([OWNER], [(f'u{k}', 'blue') for k in range(40)], '2026-12-24')
         svg = town.street(people, False, False)
-        self.assertIn('>Seung-<', svg); self.assertIn('>Won-Yu<', svg); self.assertIn('>u39<', svg); self.assertNotIn('>u10<', svg); self.assertIn('41명', svg)
+        self.assertIn('>Seung-Won-Yu<', svg); self.assertIn('>u39<', svg); self.assertNotIn('>u10<', svg); self.assertIn('41명', svg)
+
+
+    def test_empty_land_stays_in_one_row(self):
+        for count, mobile, lots in ((0, False, 8), (6, False, 8), (7, False, 16), (40, False, 16), (0, True, 4), (3, True, 8), (40, True, 16)):
+            rows = town.move_in([OWNER], [(f'u{k}', 'pink') for k in range(count)], '2026-12-24')
+            self.assertEqual(town.street(rows, False, mobile).count('<use href="#house-'), lots, (count, mobile))
+
+    def test_every_season(self):
+        self.assertEqual([town.season(f'2026-{m:02}-01') for m in (12, 2, 3, 5, 6, 8, 9, 11)],
+                         ['winter'] * 2 + ['spring'] * 2 + ['summer'] * 2 + ['autumn'] * 2)
+        for m in (1, 4, 7, 10):
+            ET.fromstring(town.farm(calendar(end=date(2026, m, 9)), False, False)); ET.fromstring(town.street([OWNER], True, True, f'2026-{m:02}-09'))
+
+
+class Save(unittest.TestCase):
+    """임시 저장소 두 개로 실제 git을 돌린다."""
+    def test_saves_and_reads_back(self):
+        with tempfile.TemporaryDirectory() as folder:
+            hub, work = Path(folder) / 'hub.git', Path(folder) / 'work'
+            run = lambda *a, cwd=folder: subprocess.run(['git', '-c', 'init.defaultBranch=main', *a], cwd=cwd, check=True, capture_output=True, text=True).stdout
+            run('init', '--bare', str(hub)); run('init', str(work)); run('remote', 'add', 'origin', str(hub), cwd=work)
+            path = work / town.STATE; path.parent.mkdir(parents=True)
+            with mock.patch.object(town, 'ROOT', work):
+                self.assertEqual(town.load_residents(['git']), [OWNER])                      # 아직 브랜치가 없을 때
+                people = town.move_in([OWNER], [('a', 'pink')], '2026-12-24')
+                path.write_text(json.dumps(people)); (path.parent / 'farm-light.svg').write_text('농장')
+                town.publish(['git'], [town.STATE, 'assets/activity/farm-light.svg'])
+                self.assertEqual(town.load_residents(['git']), people)
+                people = town.move_in(people, [('b', 'green')], '2026-12-25'); path.write_text(json.dumps(people))
+                town.publish(['git'], [town.STATE])                                          # 거리만 저장해도 농장은 남는다
+                self.assertEqual(run('show', town.BRANCH + ':assets/activity/farm-light.svg', cwd=hub), '농장')
+                self.assertEqual(town.load_residents(['git']), people)
+                town.publish(['git'], [town.STATE])                                          # 바뀐 것이 없으면 커밋하지 않는다
+                self.assertEqual(run('rev-list', '--count', town.BRANCH, cwd=hub).strip(), '2')
+
+    def test_reads_joined_and_separate_pages(self):
+        self.assertEqual(town.pages('[1, 2]\n[3]'), [1, 2, 3]); self.assertEqual(town.pages('[1][]'), [1]); self.assertEqual(town.pages('[]'), [])
+
+
+class Letters(unittest.TestCase):
+    def test_fonts_hold_every_letter_on_the_pictures(self):
+        try:
+            from fontTools.ttLib import TTFont
+        except ImportError:
+            self.skipTest('fonttools가 있을 때만 검사한다')
+        drawn = set()
+        many = [OWNER] + [{'login': f'user{k}', 'house': 'green', 'since': '2026-12-23'} for k in range(9)]
+        for mobile in (False, True):
+            pages = [town.farm(calendar(), False, mobile)] + [town.street(who, False, mobile, '2026-12-23') for who in ([OWNER], many)]
+            for page in pages:
+                drawn |= {c for node in ET.fromstring(page).iter() if node.tag.endswith('text') for c in ''.join(node.itertext())}
+        for name in ('display', 'text'):
+            held = TTFont(town.SPRITES / f'{name}.woff2').getBestCmap()
+            self.assertEqual(sorted(c for c in drawn if ord(c) not in held), [], name)
 
 
 class Run(unittest.TestCase):
     """gh와 git을 흉내 내어 신청부터 답글까지 한 번에 돌린다."""
-    def run_main(self, issues, publish=None):
+    def run_main(self, issues, publish=None, broken=lambda args: False, event='', single=None, away=''):
         calls = []
 
         def fake(args, *, env=None, input=None):
             calls.append(args)
+            if broken(args):
+                raise RuntimeError('흉내 낸 실패')
             if args[:3] == ['gh', 'api', 'graphql']:
                 days = [{'date': d, 'contributionCount': c, 'contributionLevel': list(town.LEVELS)[lv]} for d, c, lv in calendar()['days']]
                 return json.dumps({'data': {'user': {'contributionsCollection': {'contributionCalendar': {
                     'totalContributions': 5, 'weeks': [{'contributionDays': days}]}}}}})
-            if args[:2] == ['gh', 'api'] and '/issues?' in args[2]:
+            if '--paginate' in args:
                 return json.dumps(issues)
+            if args[:2] == ['gh', 'api'] and args[-1] == f'repos/{town.REPOSITORY}/issues/{event}':
+                return json.dumps(single)
             return ''
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(town, 'command', fake), \
-                mock.patch.object(town, 'OUTPUT', Path(folder) / 'x'), mock.patch.object(town, 'ROOT', Path(folder)), \
-                mock.patch.object(town, 'publish', publish or (lambda git, files: calls.append('published'))), \
-                mock.patch.dict('os.environ', GITHUB_REPOSITORY=town.REPOSITORY), mock.patch.object(sys, 'argv', ['x', '--publish']):
-            try:
-                town.main()
-            except RuntimeError:
-                calls.append('failed')
-            state = Path(folder) / 'x' / 'residents.json'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); (root / 'hidden.txt').write_text(away)
+            with mock.patch.object(town, 'command', fake), mock.patch.object(town, 'OUTPUT', root / 'x'), mock.patch.object(town, 'ROOT', root), \
+                    mock.patch.object(town, 'HIDDEN', root / 'hidden.txt'), \
+                    mock.patch.object(town, 'publish', publish or (lambda git, files: calls.append(['published', *files]))), \
+                    mock.patch.dict('os.environ', GITHUB_REPOSITORY=town.REPOSITORY, ISSUE=event), mock.patch.object(sys, 'argv', ['x', '--publish']), \
+                    open(os.devnull, 'w') as quiet, mock.patch.object(sys, 'stderr', quiet), mock.patch.object(sys, 'stdout', quiet):
+                try:
+                    town.main()
+                    calls.append(['ok'])
+                except SystemExit:
+                    calls.append(['red'])
+                except RuntimeError:
+                    calls.append(['failed'])
+            state = root / 'x' / 'residents.json'
             return calls, json.loads(state.read_text()) if state.exists() else None
+
+    def closed(self, calls):
+        return [int(c[4].rsplit('/', 1)[1]) for c in calls if 'state=closed' in c]
+
+    def said(self, calls):
+        return {int(c[2].split('/')[-2]): c[4] for c in calls if len(c) > 4 and c[2].endswith('/comments')}
 
     def test_closes_only_applications_after_saving(self):
         calls, state = self.run_main([issue(), issue('버그 제보', 'kim', number=8), issue('입주 신청: 분홍 탑', 'lee', number=9)])
         self.assertEqual([r['login'] for r in state], [town.OWNER, 'octocat', 'lee'])
-        after = calls[calls.index('published') + 1:]
-        touched = {c[c.index('gh') + 2] if c[2] != '-X' else c[4] for c in after}
-        self.assertTrue(all('/issues/7' in t or '/issues/9' in t for t in touched)); self.assertEqual(len(after), 4)
+        saved = next(k for k, c in enumerate(calls) if c[0] == 'published')
+        self.assertFalse(self.closed(calls[:saved])); self.assertEqual(self.closed(calls), [7, 9]); self.assertEqual(set(self.said(calls)), {7, 9})
+        self.assertEqual(calls[-1], ['ok'])
 
     def test_leaves_issue_open_when_saving_fails(self):
-        def broken(git, files):
+        def reject(git, files):
             raise RuntimeError('push rejected')
-        calls, _ = self.run_main([issue()], broken)
-        self.assertEqual(calls[-1], 'failed'); self.assertFalse([c for c in calls if 'state=closed' in c])
+        calls, _ = self.run_main([issue()], reject, event='7')
+        self.assertEqual(calls[-1], ['failed']); self.assertFalse(self.closed(calls)); self.assertIn('다시 시도', self.said(calls)[7])
+        calls, _ = self.run_main([issue()], reject)                    # 매일 도는 갱신에서는 같은 말을 되풀이하지 않는다
+        self.assertFalse(self.said(calls))
+
+    def test_unknown_house_gets_choices(self):
+        calls, state = self.run_main([issue('입주 신청: 금색 <성>')])
+        self.assertEqual(state, [OWNER]); self.assertEqual(self.closed(calls), [7])
+        self.assertIn('파란 집', self.said(calls)[7]); self.assertNotIn('금색', self.said(calls)[7])
+
+    def test_one_failure_does_not_stop_the_rest(self):
+        calls, state = self.run_main([issue(), issue(login='lee', number=9)], broken=lambda a: 'state=closed' in a and a[4].endswith('/7'))
+        self.assertEqual(len(state), 3); self.assertEqual(set(self.said(calls)), {9}); self.assertEqual(calls[-1], ['red'])
+
+    def test_street_survives_when_contributions_fail(self):
+        calls, state = self.run_main([issue()], broken=lambda a: 'graphql' in a)
+        files = next(c for c in calls if c[0] == 'published')
+        self.assertEqual(len(state), 2); self.assertFalse([f for f in files if 'farm' in f or 'stats' in f]); self.assertEqual(self.closed(calls), [7]); self.assertEqual(calls[-1], ['red'])
+
+    def test_reads_the_issue_that_started_the_run(self):
+        calls, state = self.run_main([], event='7', single=issue(state='open'))
+        self.assertEqual(len(state), 2); self.assertEqual(self.closed(calls), [7])
+        calls, state = self.run_main([], event='7', single=issue(state='closed'))
+        self.assertEqual(state, [OWNER]); self.assertFalse(self.closed(calls))
+
+    def test_hidden_people_are_closed_without_a_word(self):
+        calls, state = self.run_main([issue()], away='# 메모\nOctoCat\n')
+        self.assertEqual(state, [OWNER]); self.assertEqual(self.closed(calls), [7]); self.assertFalse(self.said(calls))
 
 
 if __name__ == '__main__':
