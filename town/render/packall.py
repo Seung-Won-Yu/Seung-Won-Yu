@@ -1,7 +1,7 @@
 """묶을 일을 나눠 동시에 돌린다. packall.py <title|town|big|small|all>"""
 import subprocess,os,sys; from concurrent.futures import ThreadPoolExecutor; from pack import box,tips
 INK='#14181f'
-LB=dict(rune=f'Rune Drift|5분짜리 숲 서바이버|#22a565|{INK}',workroom='Workroom Portal|AI 결과를 팀에 공유|#8450e6|#ffffff',blog=f'하루의 생활연구소|블로그 작업 도구|#ffc21f|{INK}',coloring='오늘의 색칠|도안 40개 색칠 놀이|#ef3b34|#ffffff',cart=f'CartOCR|장바구니를 신청서로|#22a565|{INK}',car=f'3D 쇼룸|돌려 보는 자동차|#ff6a1f|{INK}',apple='사과 팡팡|합이 10인 사과 퍼즐|#ef3b34|#ffffff',pang=f'Ani Pang Party|동물 블록 맞추기|#19a7e0|{INK}',pyxis='Pyxis|기업 정보 찾기|#2f7bff|#ffffff')
+LB=dict(rune=f'Rune Drift|5분짜리 숲 서바이버|#22a565|{INK}',workroom='Workroom Portal|AI가 한 일 나눠 보기|#8450e6|#ffffff',blog=f'하루의 생활연구소|블로그 작업실|#ffc21f|{INK}',coloring='오늘의 색칠|도안 40개짜리 색칠|#ef3b34|#ffffff',cart=f'CartOCR|장바구니를 신청서로|#22a565|{INK}',car=f'3D 쇼룸|돌려 보는 자동차|#ff6a1f|{INK}',apple='사과 팡팡|합이 10이면 팡|#ef3b34|#ffffff',pang=f'Ani Pang Party|동물 블록 맞추기|#19a7e0|{INK}',pyxis='Pyxis|기업 정보 찾기|#2f7bff|#ffffff')
 ST=dict(town=.4,autolabel=.78,rift=.3,pocket=.1,claude=.1,portfolio=.62,blog=.2,coloring=.3,cart=.92,car=.1,apple=.4,pang=.15,pyxis=.4)
 BIG='autolabel rift pocket claude codex portfolio'.split();CAP='red yellow blue'.split();what=sys.argv[1];jobs=[];os.makedirs('out',exist_ok=True)
 if what in('title','all'):

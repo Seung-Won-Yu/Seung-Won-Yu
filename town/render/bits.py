@@ -90,6 +90,31 @@ def sky():
 def capsule():
     from gacha import ball
     a=np.zeros((22,22,22),np.uint16);ball(V(a,1,1,1,(20,20)),10,10,10,8,'blue',.35);w=np.unique(a[1:21,1:21,2:8]);a[np.isin(a,w[w>0])]=M('#ffc93a',.2,2.5);return a
+def cup():
+    """자랑 구역의 금빛 트로피"""
+    a=np.zeros((26,26,30),np.uint16);s=V(a,2,2,0,(22,22));g,g2,k=M('#ffc21f',.12,2.2,f=.12,r=.2),M('#e09a00',.05,1.2,f=.1,r=.3),M('#2b313b',0,.25);c=11
+    s.b(c-5,c-5,0,c+5,c+5,3,k);s.b(c-4,c-4,3,c+4,c+4,4,g2);s.cyl(c,c,4,6,2.6,g2);s.cyl(c,c,6,10,1.4,g);s.cyl(c,c,10,14,3,g,6.6);s.cyl(c,c,14,22,6.6,g,7.4);s.cyl(c,c,21,23,6,0,6)
+    for d in (-1,1):                                           # 화면 양옆으로 난 손잡이
+        for q in np.linspace(-1.35,1.35,15): r=7.6+4*math.cos(q);s.b(c+d*r*.707-.9,c-d*r*.707-.9,16+4.4*math.sin(q)-.9,c+d*r*.707+.9,c-d*r*.707+.9,16+4.4*math.sin(q)+.9,g2)
+    return a
+def bucket():
+    """모래놀이 양동이와 삽"""
+    a=np.zeros((26,30,32),np.uint16);s=V(a,1,1,0,(24,28));r,w,sd,y=M('#ef3b34',0,.7,f=.08),M('#fbf7ee',0,.6),M('#f0cf8a',0,.5),M('#2f7bff',0,.9,f=.08)
+    s.cyl(11,11,0,13,5.4,r,8);s.cyl(11,11,5,7,6.6,w,6.9);s.cyl(11,11,12,14,8.6,r);s.sph(11,11,13,7.4,sd,(1,1,.62));s.cyl(11,11,17,19,1.6,sd,.6)
+    for k in np.linspace(0,math.pi,25): s.b(11+8*math.cos(k)*.707-.7,11-8*math.cos(k)*.707-.7,13+11*math.sin(k)-.7,11+8*math.cos(k)*.707+.7,11-8*math.cos(k)*.707+.7,13+11*math.sin(k)+.7,w)
+    s.seg((17,21,3),(17,21,17),1.1,y);s.b(14,20,0,20,22,8,y);s.b(14.6,20,8,19.4,22,9,y);s.b(13.6,20,17,20.4,22,19,y);return a
+def bricks():
+    """장난감 벽돌 세 장. 누르는 버튼과 같은 모양"""
+    a=np.zeros((28,32,30),np.uint16);s=V(a,1,1,0,(26,30))
+    for x0,y0,z,w,c in ((3,2,0,24,'#2f7bff'),(3,6,8,16,'#ffc21f'),(3,2,16,16,'#ef3b34')):
+        m=M(c,0,.9,f=.08);s.b(x0,y0,z,x0+16,y0+w,z+8,m)
+        for i in range(2):
+            for j in range(w//8): s.cyl(x0+4+i*8,y0+4+j*8,z+8,z+10,2.6,m)
+    return a
+def cut(im):
+    """그림자를 빼고 물건만 남긴다."""
+    im=im.copy();im[...,3]=np.clip((im[...,3].astype(int)-176)*255//79,0,255);ys,xs=np.where(im[...,3]>8);return im[ys.min():ys.max()+1,xs.min():xs.max()+1]
+PROPS=dict(cup=cup,bucket=bucket,bricks=bricks)
 def save(im,p,q=84):
     t=p+'.png';Image.fromarray(im).save(t);subprocess.run(['cwebp','-quiet','-q',str(q),'-alpha_q','100','-m','6',t,'-o',p+'.webp'],check=True)
 def fade(im,m=.055):
@@ -107,6 +132,8 @@ if __name__=='__main__':
     with R() as r:
         import json
         for nt in (0,1):
+            for k,f in PROPS.items(): im,_=shoot(r,f(),9,nt,0,0,30,120);save(cut(im),f'{out}/{k}-{nt}')
+            if sys.argv[2:]==['props']: continue
             for k,f in HOUSES.items(): im,mt=shoot(r,lot(f),6.6,nt,6,5,27);save(fade(im),f'{out}/house-{k}-{nt}');meta['house-'+k]=mt
             for k,f in HOWS.items(): im,mt=shoot(r,lot(f),9.2,nt,5,4,28);save(fade(im),f'{out}/{k}-{nt}');meta[k]=mt
             im,mt=shoot(r,field(),6,nt,6,6,5);save(fade(im),f'{out}/field-{nt}');meta['field']=dict(mt,side=46)
@@ -114,5 +141,5 @@ if __name__=='__main__':
             im,mt=shoot(r,tractor(),6,nt,0,0,13,120);save(im,f'{out}/tractor-{nt}');meta['tractor']=mt
             im,mt=shoot(r,capsule(),9,nt,0,0,20,120);im=im.copy();im[...,3]=np.clip((im[...,3].astype(int)-176)*255//79,0,255);ys,xs=np.where(im[...,3]>8);im=im[ys.min():ys.max()+1,xs.min():xs.max()+1];save(im,f'{out}/capsule-{nt}')
             im,mt=shoot(r,sky(),6.6,nt,0,0,46,120);im=im.copy();im[...,3]=np.clip((im[...,3].astype(int)-176)*255//79,0,255);save(im,f'{out}/balloon-{nt}');meta['balloon']=mt
-        json.dump(meta,open(out+'/meta.json','w'),indent=1)
+        if meta: json.dump(meta,open(out+'/meta.json','w'),indent=1)
     print(meta);os._exit(0)

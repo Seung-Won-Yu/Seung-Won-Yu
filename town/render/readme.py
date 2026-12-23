@@ -65,55 +65,55 @@ def svg(name,alt,to):
 PANO='왼쪽부터 야자수가 있는 해안, 화물열차가 선 철도, 크레인이 있는 항구. 빨간 모자를 쓴 대원이 왼쪽에서 오른쪽으로 달리며 상자 로봇 셋을 쏘아 부순다.'
 MAIN=[
  ('autolabel','AutoLabel',L+'autolabel/','회로 기판 위를 스캐너가 오가며 부품에 색 상자를 씌우는 건물',
-  '''모델이 초안을 그리면 사람은 헷갈리는 것만 봅니다. 승인한 데이터는 그 일만 하는 전용 모델을 학습하는 데 씁니다. 전부 내 컴퓨터 안에서 돌아갑니다.
+  '''라벨링은 모델한테 먼저 시키고, 저는 헷갈리는 것만 봐요. 승인한 데이터로 전용 모델까지 학습해요. 전부 제 컴퓨터에서 돌아가요.
 
-**회로 기판 결함 탐지 점수가 0에서 0.963까지 올랐습니다.** 42장을 승인했을 때 0.571, 300장에서 0.963입니다.
+**회로 기판 결함을 찾는 점수가 0에서 0.963까지 올랐어요.** 42장을 승인했을 때 0.571, 300장에서 0.963이에요.
 
-<sub>mAP50 기준. 따로 떼어 둔 평가 데이터로 M4 Pro 한 대에서 직접 쟀습니다.</sub>''',
-  [('제품 소개',L+'autolabel/'),('측정 방법',G+'autolabel#얼마나-잘-되나'),('소스',G+'autolabel')]),
+<sub>mAP50 기준이에요. 따로 떼어 둔 평가 데이터로 M4 Pro 한 대에서 쟀어요.</sub>''',
+  [('구경하기',L+'autolabel/'),('측정 방법',G+'autolabel#얼마나-잘-되나'),('코드',G+'autolabel')]),
  ('rift','RIFT',L+'woodland-survivors/','빨간 모자를 쓴 대원이 항구에서 총을 쏘고, 크레인이 컨테이너를 옮기고, 물 위에 고무 오리가 떠 있는 건물',
-  '''해안에서 주운 장비로 버티고, 철도와 항구의 보스를 뚫는 웹 서바이버입니다. 설치 없이 누르면 바로 시작합니다.
+  '''해안에서 장비를 줍고 철도랑 항구 보스까지 뚫는 서바이버 게임이에요. 설치 없이 바로 시작돼요.
 
-**대원은 마르코와 피오 둘, 전장은 해안, 철도, 항구 셋.** 무기를 진화시키고 합치면서 나만의 조합을 만듭니다.''',
-  [('지금 플레이',L+'woodland-survivors/'),('소스',G+'woodland-survivors')]),
+**대원은 마르코와 피오 둘, 전장은 해안, 철도, 항구 셋.** 무기를 키우고 합쳐서 나만의 조합을 만들어요.''',
+  [('지금 플레이',L+'woodland-survivors/'),('코드',G+'woodland-survivors')]),
  ('pocket','PocketDesk OS',L+'pocket-desk-os/','커다란 모니터와 키보드, 그 앞에 선 사람이 있는 건물',
-  '''브라우저 탭 하나에서 데스크톱이 켜집니다. 창을 옮기고, 파일을 정리하고, 앱을 실행합니다. 새로고침해도 창 위치와 파일이 그대로 남습니다.
+  '''브라우저 탭 안에 컴퓨터 한 대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.
 
-**앱 17개. 검사는 아홉 단계이고, 하나라도 실패하면 멈춥니다.**''',
-  [('데스크톱 켜기',L+'pocket-desk-os/'),('검사 목록',G+'pocket-desk-os#품질-확인'),('소스',G+'pocket-desk-os')]),
+**앱은 17개.** 검사 아홉 단계 중에 하나라도 걸리면 멈춰요.''',
+  [('켜 보기',L+'pocket-desk-os/'),('검사 목록',G+'pocket-desk-os#품질-확인'),('코드',G+'pocket-desk-os')]),
  ('claude','Claude Agent Kit',L+'claude-agent-kit/','분홍 바닥에 글자 일 모양 조형물이 서 있고 파랗고 빨간 구슬이 도는 건물',
-  '''제가 매일 쓰는 Claude Code 설정입니다. 요청을 읽고 담당 스킬과 에이전트를 고르며, 위험한 명령은 실행 전에 막습니다.
+  '''제가 매일 쓰는 Claude Code 설정이에요. 요청에 맞는 스킬과 에이전트를 고르고, 위험한 명령은 실행하기 전에 막아요.
 
-**시험 요청 28개를 모두 통과했습니다.** 담당 스킬, 에이전트, 허용 범위, 확인 여부까지 모두 기대와 같았습니다.''',
-  [('구경하기',L+'claude-agent-kit/'),('소스',G+'claude-agent-kit')]),
+**시험 28개를 다 통과했어요.** 스킬, 에이전트, 허용 범위, 확인 여부까지 전부 채점했어요.''',
+  [('구경하기',L+'claude-agent-kit/'),('코드',G+'claude-agent-kit')]),
  ('codex','Codex Agent Kit',L+'codex-agent-kit/','주황 바닥 위 기계가 작업 티켓을 뽑아 내는 건물',
-  '''같은 고민을 Codex에서 푼 설정입니다. 스킬 122개 가운데 지금 할 일에 맞는 하나를 고릅니다.
+  '''Codex에서 쓰는 설정이에요. 스킬 122개 중에서 지금 할 일에 맞는 하나만 골라요.
 
-**요청 105개에서 담당 스킬을 모두 맞혔습니다.** 권한이나 안전을 잘못 판단한 경우는 없었습니다.''',
-  [('작업 티켓 뽑기',L+'codex-agent-kit/'),('소스',G+'codex-agent-kit')]),
+**105문제 전부 정답이었어요.** 권한이나 안전을 잘못 판단한 적도 없었어요.''',
+  [('티켓 뽑기',L+'codex-agent-kit/'),('코드',G+'codex-agent-kit')]),
  ('portfolio','포트폴리오',L+'portfolio/','펼친 책 위에서 큰 연필이 그림을 그리는 건물',
-  '''무엇이 문제였고 왜 그렇게 고쳤는지, 사례마다 따로 적었습니다.
+  '''뭐가 문제였고 왜 그렇게 고쳤는지 하나씩 적어 놨어요.
 
 **관리자 홈 응답 시간을 600ms에서 217ms로 줄인 이야기**부터 보세요.
 
-<sub>로컬 환경에서 잰 값입니다.</sub>''',
+<sub>로컬에서 잰 값이에요.</sub>''',
   [('포트폴리오',L+'portfolio/'),('217ms 이야기',L+'portfolio/cases/education/')]),
 ]
 MORE=[
- ('rune','Rune Drift',L+'rune-drift-survivors/','한 판 5분, 숲의 보스에 도전하는 2D 서바이버','rune-drift-survivors'),
- ('workroom','Workroom Portal',G+'workroom-portal-public','AI 에이전트의 결과를 개인 작업공간에서 팀 공유로 넘기는 포털','workroom-portal-public'),
- ('blog','하루의 생활연구소',L+'blog-writing/','글감 수집부터 휴대폰 화면 검수까지 이어지는 블로그 작업 도구','blog-writing'),
- ('coloring','오늘의 색칠',L+'today-coloring/','도안 40개를 담은 색칠 놀이','today-coloring'),
- ('cart','CartOCR',L+'cart-ocr/','장바구니 화면을 구매신청서로 바꾸는 도구','cart-ocr'),
- ('car','3D 쇼룸',L+'car-3d-showroom/','자동차를 돌려 보는 전시장','car-3d-showroom'),
- ('apple','사과 팡팡',L+'apple-burst/','합이 10이 되도록 사과를 묶는 퍼즐','apple-burst'),
- ('pang','Ani Pang Party',G+'pangpang-anipang','동물 블록을 맞추는 게임','pangpang-anipang'),
- ('pyxis','Pyxis',G+'crawl','기업 정보를 모으고 찾아보는 도구','crawl'),
+ ('rune','Rune Drift',L+'rune-drift-survivors/','한 판 5분짜리 숲 서바이버','rune-drift-survivors'),
+ ('workroom','Workroom Portal',G+'workroom-portal-public','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal-public'),
+ ('blog','하루의 생활연구소',L+'blog-writing/','글감 찾기부터 화면 검수까지, 블로그 작업실','blog-writing'),
+ ('coloring','오늘의 색칠',L+'today-coloring/','도안 40개짜리 색칠 놀이','today-coloring'),
+ ('cart','CartOCR',L+'cart-ocr/','장바구니 화면을 구매신청서로','cart-ocr'),
+ ('car','3D 쇼룸',L+'car-3d-showroom/','빙글빙글 돌려 보는 자동차','car-3d-showroom'),
+ ('apple','사과 팡팡',L+'apple-burst/','합이 10이면 터지는 사과 퍼즐','apple-burst'),
+ ('pang','Ani Pang Party',G+'pangpang-anipang','동물 블록 맞추기','pangpang-anipang'),
+ ('pyxis','Pyxis',G+'crawl','기업 정보를 모아서 찾아보는 도구','crawl'),
 ]
 HOUSES=[('blue','파란 집'),('orange','주황 이층집'),('green','초록 온실'),('yellow','노란 텐트'),('pink','분홍 탑'),('white','하얀 이글루')]
-issue=lambda t:G+'Seung-Won-Yu/issues/new?title='+quote('입주 신청: '+t)+'&body='+quote('이대로 제출하면 됩니다. 제목은 바꾸지 말아 주세요.')
+issue=lambda t:G+'Seung-Won-Yu/issues/new?title='+quote('입주 신청: '+t)+'&body='+quote('이대로 제출하면 돼요. 제목은 바꾸지 말아 주세요.')
 MAIL='mailto:a98857283@gmail.com'
-INTRO='AI 도구와 웹 제품, 브라우저 게임을 만듭니다. 이곳은 공개 저장소 열다섯 개를 건물로 지은 제 놀이터입니다. 낮에는 연을 날리고, 밤에는 불꽃놀이를 합니다.'
+INTRO='AI 도구랑 웹 제품, 브라우저 게임을 만들어요. 공개해 둔 저장소 열다섯 개를 여기 전부 모아 놨어요.'
 URL={k:u for k,_,u,*_ in MAIN+MORE};URL['plaza']=ME;NAME={k:n for k,n,*_ in MAIN+MORE};NAME['plaza']='광장, 유승원의 GitHub'
 CAP=[('red','빨간 캡슐','apple','사과 팡팡 하러 가기','빨간 캡슐이 굴러와 흔들리다가 열리고, 웃는 사과가 튀어나온다.'),('yellow','노란 캡슐','rune','Rune Drift 하러 가기','노란 캡슐이 굴러와 흔들리다가 열리고, 검사가 나와 칼을 휘두른다.'),('blue','파란 캡슐','car','3D 쇼룸 보러 가기','파란 캡슐이 굴러와 흔들리다가 열리고, 자동차가 한 바퀴 돌며 전조등을 켠다.')]
 def town_map():
@@ -145,23 +145,23 @@ def capsules():
 o=[]
 def nav():
     o=''
-    for k,a,u in (('portfolio','포트폴리오 보기',L+'portfolio/'),('house','내 집 짓기','#user-content-street'),('farm','커밋 농장','#user-content-farm'),('mail','이메일',MAIL)):
+    for k,a,u in (('portfolio','포트폴리오',L+'portfolio/'),('house','집 짓고 가기','#user-content-street'),('farm','커밋 농장','#user-content-farm'),('mail','메일',MAIL)):
         one=k=='portfolio';o+=f'<a href="{u}"><picture><source media="{PH}" srcset="{U}nav-{k}-m.svg" width="{"100%" if one else "33.333%"}"><source media="{MID}" srcset="{U}nav-{k}-m.svg" width="{380 if one else 126}"><img src="{U}nav-{k}.svg" width="{pc(float(view("nav-"+k)[0]))}" alt="{a}"></picture></a>'
     return o
-o.append(f"""<h3>{art('title-wide','저장소로 지은 동네','100%','100%',small='title-tall')}</h3>
+o.append(f"""<h3>{art('title-wide','나의 놀이터','100%','100%',small='title-tall')}</h3>
 
 <a href="{L}portfolio/" title="유승원 포트폴리오로 가기">{art('town','공개 저장소 열다섯 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 항구, 커다란 모니터, 사과나무, 자동차 전시장이 움직인다. 하늘에는 열기구가 떠 있다.','100%','100%')}</a>
 
-<p align="center">{words('who','유승원. AI 도구와 웹 제품, 브라우저 게임을 만듭니다.',L+'portfolio/')}</p>
+<p align="center">{words('who','유승원. AI 도구랑 웹 제품, 브라우저 게임을 만들어요.',L+'portfolio/')}</p>
 
 <p align="center">{nav()}</p>
 
-{words('intro','건물 하나가 저장소 하나. 공개 저장소 열다섯 개를 건물로 지었습니다. 낮에는 연을 날리고, 밤에는 불꽃놀이를 합니다.',ME)}
+{words('intro','나의 저장소. 공개해 둔 열다섯 개, 전부 여기 있어요. 지도를 펼쳐서 아무 건물이나 눌러 보세요. 다크 모드에서는 밤이 되고 불꽃이 터져요.',ME)}
 """)
-o.append(fold('map','동네 지도','건물을 누르면 그 저장소로 들어갑니다.',town_map(),'play'))
-o.append(fold('find','숨은 그림 찾기','강아지, 풍선, 오리, 여우, 숫자 10이 숨어 있습니다.',pair('seek-day','seek-night','찾을 것 다섯 가지. 강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10을 가까이에서 본 그림','-m')+'\n<br><br>\n'+fold('answer','정답 보기','먼저 위에서 찾아보세요.',pair('find-day','find-night','강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10의 자리를 표시한 정답 그림','-m')),'play'))
-o.append(fold('switch','낮과 밤 바꾸기','낮이면 밤 동네를, 밤이면 낮 동네를 펼칩니다.',pair('switch-night','switch-day','건물마다 차례로 시간이 바뀌어 지금 테마와 반대되는 시간이 되는 동네',avif=True),'play'))
-o.append(head('six','먼저 들를 여섯 채',ME+'?tab=repositories','six')+'\n')
+o.append(fold('map','지도 펼치기','누르면 그 저장소로 바로 가요.',town_map(),'play'))
+o.append(fold('find','숨은 그림 찾기','강아지, 풍선, 오리, 여우, 숫자 10',pair('seek-day','seek-night','찾을 것 다섯 가지. 강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10을 가까이에서 본 그림','-m')+'\n<br><br>\n'+fold('answer','정답 보기','정말 못 찾겠으면 누르세요.',pair('find-day','find-night','강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10의 자리를 표시한 정답 그림','-m')),'play'))
+o.append(fold('switch','낮밤 바꾸기','지금이랑 반대 시간이 돼요.',pair('switch-night','switch-day','건물마다 차례로 시간이 바뀌어 지금 테마와 반대되는 시간이 되는 동네',avif=True),'play'))
+o.append(head('six','자랑 좀 할게요',ME+'?tab=repositories','six')+'\n')
 for k,(key,name,url,alt,text,links) in enumerate(MAIN):
     side='right' if k%2==0 else 'left';bricks=''.join(brick(f'btn-{key}-{j}',a,b) for j,(a,b) in enumerate(links));wide=key=='rift'
     gap=''.join(f'<picture><source media="{BIG} and {TAB}" srcset="{U}blank.svg" width="{v}" height="1"><img src="{U}blank.svg" width="0" height="0" alt=""></picture>' for v in ('47%','20')) if side=='left' else ''      # 이 폭에서는 글이 그림보다 길어 버튼이 그림 밑으로 떨어지므로 그림 폭과 여백만큼 밀어 준다
@@ -170,53 +170,53 @@ for k,(key,name,url,alt,text,links) in enumerate(MAIN):
 
 <br clear="both"><br>
 """)
-o.append(head('nine','골목 안쪽 아홉 채',ME+'?tab=repositories','nine')+'\n\n<p align="center">'+''.join(
+o.append(head('nine','이것도 만들었어요',ME+'?tab=repositories','nine')+'\n\n<p align="center">'+''.join(
     ''.join(f'<a href="{u}" title="{n}">{art(k,n+". "+d,"33.333%","50%",tab=True)}</a>' for k,n,u,d,r in MORE[i:i+3])+''.join(words('more-'+k,n+'. '+d,u,'33.333%',mobile='hide') for k,n,u,d,r in MORE[i:i+3]) for i in (0,3,6))+'</p>\n')
 o.append(head('capsule','캡슐 뽑기',ME,'capsule')+'\n\n'+capsules())
 o.append(head('farm','커밋 농장',ME,'farm')+'\n\n'+svg('farm','최근 1년 공개 기여를 심은 농장. 위에는 최근 1년의 숫자가 있고, 아래 밭에는 최근 28주 동안 날마다 기여한 만큼 작물이 자라 있다.',ME+'?tab=overview')+'\n')
-o.append(head('street','입주민 거리',ME,'street')+'\n\n'+''.join(
+o.append(head('street','집 짓고 가세요',ME,'street')+'\n\n'+''.join(
     words(f'house-{k}',n+' 짓기',issue(n),'16.666%',tab=126,mid='16.666%',phone='33.333%',title=n+' 짓기',big=True) for k,n in HOUSES)+'\n\n'+svg('street','프로필에 놀러 온 사람들의 집이 늘어선 거리.',G+'Seung-Won-Yu/issues?q=is%3Aissue')+'\n')
-o.append(head('how','동네를 지은 방법',G+'Seung-Won-Yu/tree/main/town/render','how')+'\n\n'+words('how','건물은 파이썬으로 쌓고, 빛은 직접 쓴 경로 추적 렌더러로 계산하고, 움직임은 투명한 그림 한 장으로 묶었다. 농장과 거리는 GitHub Actions가 다시 그린다.',G+'Seung-Won-Yu/tree/main/town/render')+'\n')
+o.append(head('how','어떻게 만들었냐면',G+'Seung-Won-Yu/tree/main/town/render','how')+'\n\n'+words('how','파이썬으로 블록을 쌓고, 직접 쓴 경로 추적 렌더러로 빛을 계산하고, 투명한 그림 한 장으로 묶었어요. 농장과 거리는 GitHub Actions가 다시 그려요.',G+'Seung-Won-Yu/tree/main/town/render')+'\n')
 body=f"""
-안녕하세요, 유승원입니다. {INTRO}
+안녕하세요, 유승원이에요. {INTRO}
 
-#### 먼저 들를 여섯 채
+#### 자랑 좀 할게요
 
 """+'\n'.join(f"- **[{n}]({u})** {plain(t)} ({', '.join(f'[{a}]({b})' for a,b in ls)})" for _,n,u,_,t,ls in MAIN)+"""
 
-#### 골목 안쪽 아홉 채
+#### 이것도 만들었어요
 
-"""+'\n'.join(f'- **[{n}]({u})** {d}'+(f' ([소스]({G}{r}))' if u.startswith(L) else '') for k,n,u,d,r in MORE)+f"""
+"""+'\n'.join(f'- **[{n}]({u})** {d}'+(f' ([코드]({G}{r}))' if u.startswith(L) else '') for k,n,u,d,r in MORE)+f"""
 
 #### 캡슐 뽑기
 
-설치 없이 바로 놀 수 있는 셋을 캡슐에 넣었습니다. 빨간 캡슐은 [사과 팡팡]({URL['apple']}), 노란 캡슐은 [Rune Drift]({URL['rune']}), 파란 캡슐은 [3D 쇼룸]({URL['car']})입니다.
+고르기 귀찮으면 뽑으세요. 셋 다 설치 없이 바로 놀 수 있어요. 빨간 캡슐은 [사과 팡팡]({URL['apple']}), 노란 캡슐은 [Rune Drift]({URL['rune']}), 파란 캡슐은 [3D 쇼룸]({URL['car']})이에요.
 
 #### 커밋 농장
 
-최근 1년 동안의 공개 기여를 심었습니다. 큰 숫자는 최근 1년의 합계이고, 밭에는 최근 28주를 하루에 한 칸씩 심었습니다. 많이 기여한 날일수록 작물이 크게 자랍니다. 정확한 숫자는 [GitHub 활동]({ME}?tab=overview)에서 볼 수 있습니다.
+큰 숫자는 최근 1년 동안의 공개 기여예요. 밭에는 최근 28주를 하루에 한 칸씩 심었고, 많이 한 날일수록 크게 자라요. 정확한 숫자는 [GitHub 활동]({ME}?tab=overview)에 있어요.
 
-#### 입주민 거리
+#### 집 짓고 가세요
 
-마음에 드는 집을 골라 그대로 제출하면 잠시 뒤 거리에 아이디와 함께 세워집니다.
+마음에 드는 집을 골라 그대로 제출하세요. 잠시 뒤 아이디를 달고 입주민 거리에 생겨요.
 
 {', '.join(f'[{n}]({issue(n)})' for _,n in HOUSES)}
 
-- 다시 고르면 집이 바뀌고, [이사 나가기]({issue('이사 나가기')})를 제출하면 거리에서 지워집니다.
-- GitHub 아이디, 고른 집, 입주한 날짜만 저장합니다. 거리에서 지운 뒤에도 신청 글과 저장소의 변경 기록에는 남습니다.
+- 다시 고르면 집이 바뀌고, [이사 나가기]({issue('이사 나가기')})를 제출하면 거리에서 지워져요.
+- GitHub 아이디, 고른 집, 입주한 날짜만 저장해요. 거리에서 지운 뒤에도 신청 글과 저장소의 변경 기록에는 남아요.
 
-#### 동네를 지은 방법
+#### 어떻게 만들었냐면
 
-- **건물** 파이썬으로 작은 정육면체를 쌓았습니다. 한 채가 가로세로 40칸입니다.
-- **빛** 라이브러리 없이 WebGL2로 경로 추적 렌더러를 직접 썼습니다. 낮은 해와 하늘, 밤은 달과 창문, 가로등, 불꽃에서 나오는 빛으로 계산합니다.
-- **움직임** 한 바퀴를 72장에서 96장으로 그려 배경이 투명한 AVIF로 묶었습니다. 휴대폰에는 작은 그림을 따로 보내고, 움직임을 줄이도록 설정한 기기에는 멈춘 그림을 보여 줍니다.
-- **누르는 지도** 그림 한 장을 조각내서 조각마다 다른 저장소로 연결했습니다.
-- **캡슐** 접었다 펼치는 GitHub 기능 안에 한 번만 재생되는 그림을 넣었습니다.
-- **글자** Paperlogy 글꼴을 윤곽선으로 바꿔 846px 격자 위에 놓았습니다.
-- **농장과 거리** GitHub Actions가 기여 기록과 입주 신청을 읽어 SVG를 새로 그립니다.
+- **쌓기** 파이썬으로 작은 정육면체를 쌓았어요. 한 채가 가로세로 40칸이에요.
+- **빛** 라이브러리 없이 WebGL2로 경로 추적 렌더러를 직접 썼어요. 밤에는 달, 창문, 가로등, 불꽃이 조명이에요.
+- **움직임** 한 바퀴를 72장에서 96장으로 그려 배경이 투명한 AVIF로 묶었어요. 휴대폰에는 작은 그림을 따로 보내고, 움직임을 줄이도록 설정한 기기에는 멈춘 그림을 보여 줘요.
+- **누르는 지도** 그림 한 장을 조각내서 조각마다 다른 저장소로 연결했어요.
+- **캡슐** 접었다 펼치는 GitHub 기능 안에 한 번만 재생되는 그림을 넣었어요.
+- **글자** Paperlogy 글꼴을 윤곽선으로 바꿔 846px 격자 위에 놓았어요.
+- **농장과 거리** GitHub Actions가 기여 기록과 입주 신청을 읽고 SVG를 새로 그려요.
 
 [렌더러와 모델 코드]({G}Seung-Won-Yu/tree/main/town/render), [농장과 거리 코드]({G}Seung-Won-Yu/blob/main/scripts/update_town.py)
 """
-o.append(fold('read','글로 읽기','이 페이지의 모든 내용을 글자로 펼칩니다.',body))
+o.append(fold('read','글로 읽기','그림 빼고 글자만 모았어요.',body))
 open('README.md','w').write('\n'.join(o))
 print(len('\n'.join(o)))

@@ -198,7 +198,7 @@ class Run(unittest.TestCase):
         def reject(git, files):
             raise RuntimeError('push rejected')
         calls, _ = self.run_main([issue()], reject, event='7')
-        self.assertEqual(calls[-1], ['failed']); self.assertFalse(self.closed(calls)); self.assertIn('다시 시도', self.said(calls)[7])
+        self.assertEqual(calls[-1], ['failed']); self.assertFalse(self.closed(calls)); self.assertIn('다시 지을게요', self.said(calls)[7])
         calls, _ = self.run_main([issue()], reject)                    # 매일 도는 갱신에서는 같은 말을 되풀이하지 않는다
         self.assertFalse(self.said(calls))
 

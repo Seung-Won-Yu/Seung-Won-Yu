@@ -163,9 +163,9 @@ def say(number, text):
 def answer(queue, away=()):
     """신청마다 닫고 답한다. 하나가 실패해도 나머지는 계속하고, 실패한 번호를 돌려준다."""
     link = lambda name: f'[{name}](https://github.com/{REPOSITORY}/issues/new?title={quote(PREFIX + name)})'
-    built = f'집이 지어졌습니다. 몇 분 뒤 [입주민 거리](https://github.com/{OWNER}#user-content-street)에서 볼 수 있습니다.\n\n같은 방법으로 다시 신청하면 집이 바뀌고, {link(LEAVE)}를 제출하면 지워집니다.'
-    left = '거리에서 집을 정리했습니다. 들러 주셔서 고맙습니다.'
-    wrong = '아직 없는 집이라 짓지 못했습니다. 아래에서 하나를 골라 그대로 제출해 주세요.\n\n' + '\n'.join('- ' + link(n) for n in HOUSES)
+    built = f'집이 다 지어졌어요. 몇 분 뒤에 [입주민 거리](https://github.com/{OWNER}#user-content-street)에서 볼 수 있어요.\n\n다시 신청하면 집이 바뀌고, {link(LEAVE)}를 제출하면 지워져요.'
+    left = '거리에서 집을 치웠어요. 놀러 와 주셔서 고마워요.'
+    wrong = '그런 집은 아직 없어요. 아래에서 하나를 골라 그대로 제출해 주세요.\n\n' + '\n'.join('- ' + link(n) for n in HOUSES)
     failed = []
     for number, (login, house) in queue:
         quiet = login.casefold() in away                       # 거리에서 뺀 사람의 신청은 말없이 닫는다
@@ -295,8 +295,8 @@ def farm(calendar, night, mobile):
     number = 56
     body = [f'<text class="d" x="-4" y="46" style="font-size:{number}px">{info["total"]:,}</text>']
     wide = 10 + sum(.27 if c == ',' else .63 for c in f'{info["total"]:,}') * number
-    body.append(f'<text x="{wide:.0f}" y="24" class="s">최근 1년 공개 기여</text><text x="{wide:.0f}" y="45" class="s">아래 밭은 최근 {len(weeks)}주</text>')
-    facts = [(f'가장 바빴던 날, {korean(info["best_date"])}', f'{info["best"]}번'), ('쉬지 않고 이어간 날', f'{info["streak"]}일')]
+    body.append(f'<text x="{wide:.0f}" y="24" class="s">최근 1년 공개 기여</text><text x="{wide:.0f}" y="45" class="s">밭에는 최근 {len(weeks)}주</text>')
+    facts = [(f'제일 바빴던 날, {korean(info["best_date"])}', f'{info["best"]}번'), ('하루도 안 쉰 기간', f'{info["streak"]}일')]
     for k, (name, value) in enumerate(facts):
         x, y = (column(width, 2, k)[0], 86) if mobile else (column(width, 4, 2 + k)[0], 18)
         body.append(f'<text class="s" x="{x:.1f}" y="{y}">{name}</text><text class="i" x="{x:.1f}" y="{y + 28}" style="font-size:24px">{value}</text>')
@@ -346,7 +346,7 @@ def street(residents, night, mobile, today='2026-12-23'):
     shown = residents[:1] + (residents[1:][-(LOTS - 1):] if len(residents) > 1 else [])
     free = lots_shown - len(shown)
     body = [f'<text class="d" x="0" y="28" style="font-size:28px">주민 {len(residents):,}명</text>']
-    note = '첫 이웃을 기다립니다' if len(residents) == 1 else '맨 뒤가 방금 온 이웃입니다' if not mobile else '맨 뒤가 새 이웃'
+    note = '첫 이웃을 기다리는 중' if len(residents) == 1 else '맨 뒤가 방금 온 이웃' if not mobile else '맨 뒤가 새 이웃'
     body.append(f'<text x="{column(width, 2, 1)[0]:.0f}" y="27">{note}</text>')
     lots = [(r['house'], r['login']) for r in shown] + [('empty', '')] * free
     for k, (house, login) in enumerate(lots):
@@ -433,7 +433,7 @@ def main():
             publish(git, files)
     except Exception:
         if args.publish and any(str(number) == now for number, _ in queue):
-            say(now, '지금은 집을 짓지 못했습니다. 신청은 그대로 남아 있고, 다음 갱신 때 자동으로 다시 시도합니다.')
+            say(now, '지금은 집을 못 지었어요. 신청은 그대로 남아 있고, 다음에 갱신할 때 다시 지을게요.')
         raise
     failed = answer(queue, away) if args.publish else []        # 저장에 성공한 뒤에만 닫는다
     print(json.dumps({'total': calendar and calendar['total'], 'residents': len(residents), 'applications': len(queue), 'failed': failed}))
