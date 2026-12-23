@@ -126,7 +126,7 @@ def pending():
 
 
 def answer(queue):
-    built = f'집이 지어졌습니다. 몇 분 뒤 [입주민 거리](https://github.com/{OWNER}#입주민-거리)에서 볼 수 있습니다.\n\n같은 방법으로 다시 신청하면 집이 바뀝니다.'
+    built = f'집이 지어졌습니다. 몇 분 뒤 [입주민 거리](https://github.com/{OWNER}#user-content-street)에서 볼 수 있습니다.\n\n같은 방법으로 다시 신청하면 집이 바뀝니다.'
     left = '거리에서 집을 정리했습니다. 들러 주셔서 고맙습니다.'
     for number, house in queue:
         text = built if house else left
@@ -152,16 +152,43 @@ def sprite(key, night, scale):
 
 
 def page(width, height, night, mobile, title, defs, css, body):
-    size, small = (19, 16) if mobile else (15, 13)
-    ink, soft = ('#f0f6fc', '#9198a1') if night else ('#1f2328', '#59636e')
+    size, small = (20, 17.5) if mobile else (16, 14)
+    ink, soft = ('#f0f6fc', '#9aa4af') if night else ('#1f2328', '#59636e')
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{escape(title, {'"': '&quot;'})}">
-<title>{escape(title)}</title><style>@font-face{{font-family:D;src:url({data('display.woff2')}) format('woff2')}}
-text{{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Segoe UI',sans-serif;fill:{soft};font-size:{size}px}}.s{{font-size:{small}px}}.d{{font-family:D,Pretendard,-apple-system,'Malgun Gothic',sans-serif;font-weight:800;fill:{ink}}}.i{{fill:{ink};font-weight:600}}
+<title>{escape(title)}</title><style>@font-face{{font-family:D;src:url({data('display.woff2')}) format('woff2')}}@font-face{{font-family:T;src:url({data('text.woff2')}) format('woff2')}}
+text{{font-family:T,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;fill:{soft};font-size:{size}px;letter-spacing:-.012em}}.s{{font-size:{small}px}}.d,.i{{font-family:D,-apple-system,'Malgun Gothic',sans-serif;fill:{ink};letter-spacing:-.022em}}
 {css}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style><defs>{defs}</defs>
 {body}</svg>
 '''
     ET.fromstring(svg)
     return svg
+
+
+def column(width, count, k):
+    """본문 전체가 함께 쓰는 격자. 칸 사이는 20px이고 k번째 칸의 왼쪽 선과 폭을 준다."""
+    size = (width - 20 * (count - 1)) / count
+    return k * (size + 20), size
+
+
+def label(login, limit):
+    """아이디가 집터보다 길면 하이픈 자리에서 두 줄로 나눈다. 폭은 글자 크기를 1로 본 어림값이다."""
+    size = lambda t: sum(.34 if c in 'iljtfrI1-' else .92 if c in 'mwMW' else .64 for c in t)
+    lines = ['']
+    for part in re.findall(r'[^-]*-|[^-]+', login):
+        while part:
+            take = part
+            while size((lines[-1] if take == part else '') + take) > limit and len(take) > 1:
+                take = take[:-1]
+            if lines[-1] and size(lines[-1] + part) > limit:
+                lines.append('')
+                continue
+            lines[-1] += take
+            part = part[len(take):]
+            if part:
+                lines.append('')
+    if len(lines) > 2:
+        lines = [lines[0], lines[1][:-1] + '…']
+    return lines
 
 
 def korean(day):
@@ -178,24 +205,21 @@ def farm(calendar, night, mobile):
     weeks.append(days[start:])
     weeks = weeks[-WEEKS:]
     columns, width = (2, 420) if mobile else (4, 846)
-    cell, size, side = width / columns, 6, META['field']['side']
-    scale = (cell - 6) / META['field']['w']
-    top, row = (124, 208) if mobile else (62, 218)
-    height = top + row * math.ceil(4 / columns) - 10
-    body = [f'<text class="d" x="6" y="47" font-size="52" style="font-size:52px">{info["total"]:,}</text>']
-    wide = 22 + sum(15 if c == ',' else 34 for c in f'{info["total"]:,}')
-    facts = [('최근 1년 공개 기여', ''), (f'가장 바빴던 날 {korean(info["best_date"])}', f'{info["best"]}번'),
-             ('쉬지 않고 이어간 날', f'{info["streak"]}일')]
-    body.append(f'<text x="{wide}" y="46">{facts[0][0]}</text>')
-    if mobile:
-        for k, (name, value) in enumerate(facts[1:]):
-            body.append(f'<text x="7" y="{86 + k * 29}">{name} <tspan class="i">{value}</tspan></text>')
-    else:
-        body.append(f'<text x="840" y="24" text-anchor="end">{facts[1][0]} <tspan class="i">{facts[1][1]}</tspan></text>'
-                    f'<text x="840" y="48" text-anchor="end">{facts[2][0]} <tspan class="i">{facts[2][1]}</tspan></text>')
+    cell, size, side = column(width, columns, 0)[1], 6, META['field']['side']
+    scale = cell / (side * R2)                          # 밭의 양끝이 격자 선에 닿는다
+    top, row = (150, 206) if mobile else (74, 206)
+    height = top + row * math.ceil(4 / columns) - 4
+    number = 56
+    body = [f'<text class="d" x="-4" y="46" style="font-size:{number}px">{info["total"]:,}</text>']
+    wide = 10 + sum(.27 if c == ',' else .63 for c in f'{info["total"]:,}') * number
+    body.append(f'<text x="{wide:.0f}" y="45">최근 1년 공개 기여</text>')
+    facts = [(f'가장 바빴던 날, {korean(info["best_date"])}', f'{info["best"]}번'), ('쉬지 않고 이어간 날', f'{info["streak"]}일')]
+    for k, (name, value) in enumerate(facts):
+        x, y = (column(width, 2, k)[0], 86) if mobile else (column(width, 4, 2 + k)[0], 18)
+        body.append(f'<text class="s" x="{x:.1f}" y="{y}">{name}</text><text class="i" x="{x:.1f}" y="{y + 28}" style="font-size:24px">{value}</text>')
     for f in range(4):
         part = weeks[f * 7:f * 7 + 7]
-        cx = cell * (f % columns) + cell / 2
+        cx = column(width, columns, f % columns)[0] + cell / 2
         cy = top + row * (f // columns) + 88
         body.append(f'<use href="#field" x="{cx:.1f}" y="{cy:.1f}"/>')
         for j, week in enumerate(part):
@@ -212,7 +236,7 @@ def farm(calendar, night, mobile):
             total = sum(d[1] for w in part for d in w)
             body.append(f'<text x="{cx:.1f}" y="{cy + 98:.1f}" text-anchor="middle" class="s">'
                         f'{korean(part[0][0][0])}부터 <tspan class="i">{total:,}</tspan></text>')
-    last = cell * (3 % columns) + cell / 2, top + row * (3 // columns) + 88
+    last = column(width, columns, 3 % columns)[0] + cell / 2, top + row * (3 // columns) + 88
     dx, dy = -(side / 2 + 5) / R2 * scale, (side / 2 + 5) / R2 * SIN * scale
     reach = (side / 2 - 6) / R2 * scale
     body.append(f'<g class="t"><use href="#tractor" x="{last[0] + dx:.1f}" y="{last[1] + dy:.1f}"/></g>')
@@ -226,27 +250,25 @@ def farm(calendar, night, mobile):
 
 def street(residents, night, mobile):
     columns, width = (4, 420) if mobile else (8, 846)
-    cell = width / columns
-    scale = (cell + 8) / META['house-blue']['w']
-    row, top = (138, 62) if mobile else (134, 52)   # 위쪽 하늘로 열기구가 지나간다
+    cell = column(width, columns, 0)[1]
+    scale = cell / (22 * R2)                            # 집터의 양끝이 격자 선에 닿는다
+    row, top = (146, 74) if mobile else (140, 68)   # 위쪽 하늘로 열기구가 지나간다
     height = top + row * (LOTS // columns) + 4
     shown = residents[:1] + (residents[1:][-(LOTS - 1):] if len(residents) > 1 else [])
     free = LOTS - len(shown)
-    body = [f'<text class="d" x="6" y="30" style="font-size:26px">주민 {len(residents):,}명</text>']
-    note = f'빈 땅 {free}곳이 남아 있습니다' if free else '가장 최근에 온 이웃부터 보입니다'
-    body.append(f'<text x="{width - 6}" y="29" text-anchor="end">{note}</text>')
+    body = [f'<text class="d" x="0" y="28" style="font-size:28px">주민 {len(residents):,}명</text>']
+    note = f'빈 땅 {free}곳' + ('' if mobile else '이 남아 있습니다') if free else '최근에 온 이웃'
+    body.append(f'<text x="{column(width, 2, 1)[0]:.0f}" y="27">{note}</text>')
     lots = [(r['house'], r['login']) for r in shown] + [('empty', '')] * free
     for k, (house, login) in enumerate(lots):
-        cx, cy = cell * (k % columns) + cell / 2, top + row * (k // columns) + 74
+        cx, cy = column(width, columns, k % columns)[0] + cell / 2, top + row * (k // columns) + 74
         new = k == len(shown) - 1 and k > 0
-        limit = 12 if mobile else 14
-        name = login if len(login) <= limit else login[:limit - 1] + '…'
         mark = ' class="n"' if new else ''
         body.append(f'<g{mark}><use href="#house-{house}" x="{cx:.1f}" y="{cy:.1f}"/></g>')
-        if name:
-            body.append(f'<text class="i s" x="{cx:.1f}" y="{cy + 49:.1f}" text-anchor="middle">{escape(name)}</text>')
+        for n, line in enumerate(label(login, (cell - 4) / (17.5 if mobile else 14))):
+            body.append(f'<text class="i s" x="{cx:.1f}" y="{cy + 49 + n * (20 if mobile else 16):.1f}" text-anchor="middle">{escape(line)}</text>')
     half, rest = width / 2 + 45, width * .2          # 멈춘 그림에서는 오른쪽 위에 떠 있다
-    body.append(f'<g class="b"><g class="c"><use href="#balloon" x="{width / 2 + rest:.1f}" y="{top + 60:.1f}"/></g></g>')
+    body.append(f'<g class="b"><g class="c"><use href="#balloon" x="{width / 2 + rest:.1f}" y="{top + 66:.1f}"/></g></g>')
     css = '.n{animation:n 3.2s cubic-bezier(.3,1.5,.5,1) infinite}@keyframes n{0%,60%,to{transform:none}72%{transform:translateY(-9px)}84%{transform:none}91%{transform:translateY(-3px)}}'
     css += (f'.b{{animation:b 44s linear -14s infinite}}@keyframes b{{from{{transform:translateX({-half - rest:.0f}px)}}to{{transform:translateX({half - rest:.0f}px)}}}}'
             '.c{animation:c 5s ease-in-out infinite alternate}@keyframes c{to{transform:translateY(7px)}}')

@@ -67,10 +67,18 @@ class Draw(unittest.TestCase):
                             ids = {e.get('id') for e in root.iter() if e.get('id')}
                             self.assertLessEqual({e.get('href')[1:] for e in root.iter() if e.tag.endswith('use')}, ids)
 
+    def test_long_names_use_two_lines(self):
+        self.assertEqual(town.label('octocat', 6), ['octocat'])
+        self.assertEqual(town.label('Seung-Won-Yu', 6), ['Seung-', 'Won-Yu'])
+        for login in ('W' * 39, 'i' * 39, 'x-' * 19 + 'x', 'a'):
+            for limit in (4, 6):
+                lines = town.label(login, limit)
+                self.assertTrue(0 < len(lines) <= 2 and all(lines), login)
+
     def test_street_shows_owner_and_newest(self):
         people = town.move_in([OWNER], [(f'u{k}', 'blue') for k in range(40)], '2026-12-24')
         svg = town.street(people, False, False)
-        self.assertIn('>Seung-Won-Yu<', svg); self.assertIn('>u39<', svg); self.assertNotIn('>u10<', svg); self.assertIn('41명', svg)
+        self.assertIn('>Seung-<', svg); self.assertIn('>Won-Yu<', svg); self.assertIn('>u39<', svg); self.assertNotIn('>u10<', svg); self.assertIn('41명', svg)
 
 
 class Run(unittest.TestCase):

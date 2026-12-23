@@ -28,11 +28,12 @@ bool trace(vec3 o,vec3 d,float tm,bool any,out H h){
    if(any&&false)break;c=nc;if(any?false:false)break;if(c.x<0||c.y<0||c.z<0||c.x>=N.x||c.y>=N.y||c.z>=N.z)break;}
  }
  return hit;}
+bool sunOn=true;   // 밤 바닥에는 달빛을 빼고 불빛만 남긴다
 vec3 sky(vec3 d){float k=clamp(d.z*.5+.5,0.,1.);return mix(skyB,skyA,smoothstep(.35,1.,k));}
 vec3 cosH(vec3 n){float u=R()*6.2831853,z=R()*2.-1.,r=sqrt(max(0.,1.-z*z));return normalize(n+vec3(r*cos(u),r*sin(u),z)*.999);}
 vec3 direct(vec3 p,vec3 n){vec3 L=vec3(0);H h;
  float u=R()*6.2831853,z=R()*2.-1.,r=sqrt(1.-z*z);vec3 s=normalize(sun+vec3(r*cos(u),r*sin(u),z)*sunR);float c=dot(n,s);
- if(c>0.&&!trace(p,s,1e4,true,h))L+=sunC*c;
+ if(sunOn&&c>0.&&!trace(p,s,1e4,true,h))L+=sunC*c;
  if(nl>0){float ws=0.,wc=0.;vec3 cq=vec3(0),ce=vec3(0);
   for(int k=0;k<10;k++){int i=min(int(R()*float(nl)),nl-1);vec4 l=texelFetch(lights,ivec2(i%512,(i/512)*2),0),e=texelFetch(lights,ivec2(i%512,(i/512)*2+1),0);
    vec3 q=l.xyz+vec3(R(),R(),R());vec3 v=q-p;float d2=dot(v,v);float c2=max(dot(n,v)/sqrt(d2),0.);vec3 f=e.rgb*c2/(max(d2,6.)*3.14159)*1.5;float w=max(f.r,max(f.g,f.b));
@@ -48,7 +49,7 @@ void main(){vec4 A=vec4(0),B=vec4(0);
    if(b==0&&(!hit||tp<h.t)){ if(tp<1e8){vec3 p=o+d*tp+vec3(0,0,.01);vec3 n=vec3(0,0,1);
       H g;vec3 dl=vec3(0);float un=0.;float u=R()*6.2831853,z=R()*2.-1.,r=sqrt(1.-z*z);vec3 sd=normalize(sun+vec3(r*cos(u),r*sin(u),z)*sunR);float sv=trace(p,sd,1e4,true,g)?0.:1.;
       vec3 a=cosH(n);float av=trace(p,a,90.,true,g)?0.:1.;float vis=.55*sv+.45*av;vec3 gl=vec3(0);
-      if(night==1&&nl>0){vec3 sc=sunC;gl=direct(p,n);gl=max(gl-sc*max(dot(n,sun),0.)*sv,0.);}
+      if(night==1&&nl>0){sunOn=false;gl=direct(p,n);sunOn=true;}
       A+=vec4(gl*.16,0);B+=vec4(1.-vis,1,0,0);catcher=true;} al=0.;break;}
    if(!hit){float k=1.;L+=T*sky(d);break;}
    if(tp<h.t){L+=T*vec3(night==1?.01:.55)*(night==1?skyA:vec3(1));break;}

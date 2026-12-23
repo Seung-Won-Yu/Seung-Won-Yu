@@ -1,7 +1,7 @@
 """프레임의 노이즈를 지우고 투명 AVIF로 묶는다.
 pack.py <프레임 폴더> <출력 이름> <fps> <폭:화질[,폭:화질…]> [시작 지점 0~1]
 출력: <이름>.avif, <이름>-s.avif(둘째 크기, 휴대폰용), <이름>-still.png(움직임을 끈 사람이 보는 첫 장면)
-환경 변수 LABEL은 그림 아래 이름표, BOX는 여러 그림을 똑같이 자를 위,아래,왼,오른쪽 좌표"""
+환경 변수 LABEL은 휴대폰 그림 아래 이름표, BOX는 자를 위,아래,왼,오른쪽 좌표, SUB는 그 안에서 크기마다 다시 자를 왼:폭[,왼:폭]"""
 import sys,glob,os,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +13,9 @@ def box(dirs,step=6):
             a=cv2.imread(f,cv2.IMREAD_UNCHANGED)[...,3]>12;al=a if al is None else al|a
     h,w=al.shape;ys=np.where(al.any(1))[0];xs=np.where(al.any(0))[0];m=max(0,min(xs[0],w-1-xs[-1])-4)
     return max(0,int(ys[0])-6),min(h,int(ys[-1])+7),int(m),int(w-m)
+def tips(d):
+    """건물 바닥의 왼쪽 끝과 오른쪽 끝. 그림자를 빼고 재서 화면의 정렬선에 정확히 댄다."""
+    s=np.max([cv2.imread(f,cv2.IMREAD_UNCHANGED)[...,3] for f in sorted(glob.glob(d+'/*.png'))[::12]],0)>=250;x=np.where(s.any(0))[0];return int(x[0]),int(x[-1])+1
 if __name__=='__main__':
     d,out,fps=sys.argv[1].rstrip('/'),sys.argv[2],float(sys.argv[3]);SIZES=[tuple(int(v) for v in s.split(':')) for s in sys.argv[4].split(',')]
     start=float(sys.argv[5]) if len(sys.argv)>5 else 0;LABEL=os.environ.get('LABEL');cv2.setNumThreads(3)
@@ -37,14 +40,18 @@ if __name__=='__main__':
         o=acc/ws;c=1-np.clip((ws-1)/7,0,1)
         if c.max()>.05: b=cv2.bilateralFilter(np.clip(o[...,:3],0,255),5,18,2.4);o[...,:3]=o[...,:3]*(1-c*.85)+b*c*.85
         o=mean*(1-move)+o*move;b=cv2.GaussianBlur(o*floor[...,None],(0,0),3.5)/fw;return np.where(floor[...,None]>0,b,o)   # 멈춘 곳은 모든 장면이 똑같아져 다시 저장되지 않는다
+    SUB=[tuple(int(v) for v in q.split(':')) for q in os.environ['SUB'].split(',')] if os.environ.get('SUB') else None
     def frame(o,W,small=False):
-        W-=W%2;H=round(h*W/w);H-=H%2;o=cv2.resize(o,(W,H),interpolation=cv2.INTER_AREA);al=np.clip(o[...,3:],0,255);al=np.where(al<44,al*al/44,al)
+        if SUB: a,c=SUB[int(small)];l,q=max(0,-a),max(0,a+c-o.shape[1]);o=np.pad(o,((0,0),(l,q),(0,0)))[:,a+l:a+l+c]
+        W-=W%2;H=round(h*W/o.shape[1]);H-=H%2;o=cv2.resize(o,(W,H),interpolation=cv2.INTER_AREA);al=np.clip(o[...,3:],0,255);al=np.where(al<44,al*al/44,al)
         rgb=np.where(al>0,o[...,:3]*255/np.maximum(np.clip(o[...,3:],0,255),1),0).clip(0,255)
         mk=(al[...,0]>8).astype(np.uint8);bl=cv2.blur(rgb*mk[...,None],(9,9))/np.maximum(cv2.blur(mk.astype(np.float32),(9,9)),1e-3)[...,None];rgb=np.where(mk[...,None]>0,rgb,bl)
+        g=rgb.mean(-1,keepdims=True);rgb=g+(rgb-g)*(1.12 if night else 1.07);rgb=(rgb/255-.5)*(1.08 if night else 1.03)+.5;rgb*=255          # 색을 조금 진하게
+        e=rgb-cv2.GaussianBlur(rgb,(0,0),.9);e*=np.clip((np.abs(e)-1.5)/3,0,1)*(al>200);rgb=(rgb+np.clip(e*.55,-16,16)).clip(0,255)        # 모서리만 또렷하게, 면의 잔 노이즈는 그대로 둔다
         im=Image.fromarray(np.concatenate([rgb[...,::-1],al],-1).round().clip(0,255).astype(np.uint8))
-        if not LABEL: return im
+        if not (LABEL and small): return im                                           # 이름표는 휴대폰 그림에만 넣는다. PC는 옆에 벡터 글자를 따로 둔다
         # 밤의 작은 그림은 밝은 바탕에 놓이는 경우에도 읽히도록 이름을 회색으로 쓴다
-        L=round(W*.135);L-=L%2;ink=((139,148,158) if small else (240,246,252)) if night else (31,35,40);f=ImageFont.truetype(HERE+'/'+('font.ttf' if os.path.exists(HERE+'/font.ttf') else 'kd.ttf'),round(W*.084)*2)
+        L=round(W*.135);L-=L%2;ink=(139,148,158) if night else (31,35,40);f=ImageFont.truetype(HERE+'/'+('font.ttf' if os.path.exists(HERE+'/font.ttf') else 'kd.ttf'),round(W*.084)*2)
         t=Image.new('L',(W*2,L*2),0);ImageDraw.Draw(t).text((W,L),LABEL,font=f,fill=255,anchor='mm');b=Image.new('RGBA',(W,L),ink+(0,));b.putalpha(t.resize((W,L),Image.LANCZOS))
         r=Image.new('RGBA',(W,H+L),(0,0,0,0));r.paste(im,(0,0));r.paste(b,(0,H));return r
     den=[one(i).astype(np.float16) for i in range(n)]

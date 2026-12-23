@@ -42,20 +42,23 @@ def lights(a,night,PAL):
     L=[]
     for x,y,zz in p: c=PAL[a[x,y,zz]];k=e[a[x,y,zz]]*sc;L+=[float(x),float(y),float(zz)]+[v*k for v in m.lin(c[0])]
     return L,len(p)
+# 낮과 밤의 해, 하늘, 노출
+LOOK=[dict(sunC=[2.75,2.5,2.2],skyA=[.62,.78,1.05],skyB=[.75,.72,.68],expo=.86),dict(sunC=[1.0,1.12,1.6],skyA=[.07,.11,.3],skyB=[.03,.03,.06],expo=1.2)]
 class R:
     def __enter__(s):
         s.p=sync_playwright().start();s.b=s.p.chromium.launch(channel='chrome',args=['--use-angle=metal','--ignore-gpu-blocklist']);s.g=s.b.new_page();s.g.on('console',lambda c:print('js',c.text));s.g.goto('file://'+HERE+'/trace.html');s.g.wait_for_function('window.ready');s.g.evaluate('u=>setAtlas(u)',atlas());return s
     def __exit__(s,*a): 
         try: s.b.close();s.p.stop()
         except Exception: pass
-    def shot(s,a,q,w,h,night,center,half,elev=37,spp=4,passes=32,rects=None,yaw=45,expo=None,seed=0):
+    def shot(s,a,q,w,h,night,center,half,elev=37,spp=4,passes=32,rects=None,yaw=45,expo=None,seed=0,look=None):
+        K=dict(LOOK[int(night)],**(look or {}))
         N=a.shape;a,PAL,s.used=compact(a);g=np.stack([a,dist(a)],-1).transpose(2,1,0,3).astype(np.uint8);pal=[0]*1024;mat=[0]*1024
         for i,k in enumerate(PAL):
             if i: pal[i*4:i*4+4]=m.lin(k[0])+[1];mat[i*4:i*4+4]=[k[2] if night else k[1],k[3],k[4],k[5]]
         L,nl=lights(a,night,PAL);e=math.radians(elev);yw=math.radians(yaw);D=np.array([-math.cos(yw)*math.cos(e),-math.sin(yw)*math.cos(e),-math.sin(e)]);Rr=np.cross(D,[0,0,1]);Rr/=np.linalg.norm(Rr);Up=np.cross(Rr,D)
         su=np.array([.78,-.22,.92]) if not night else np.array([.55,-.5,1.0]);su/=np.linalg.norm(su);c=np.array(center,float)
         st=dict(seed=seed,N=list(N),vox=base64.b64encode(g.tobytes()).decode(),pal=pal,mat=mat,lights=L,nl=nl,w=w,h=h,spp=spp,passes=passes,night=int(night),camO=(c-D*400).tolist(),camD=D.tolist(),camR=Rr.tolist(),camU=Up.tolist(),ext=[half,half*h/w],sun=su.tolist(),sunR=.09 if not night else .16,baseZ=0,
-          sunC=[2.75,2.5,2.2] if not night else [.17,.23,.42],skyA=[.62,.78,1.05] if not night else [.05,.07,.16],skyB=[.75,.72,.68] if not night else [.03,.03,.06],expo=expo or (.86 if not night else 1.7),shK=.62 if not night else .55,rects=rects,
+          sunC=K['sunC'],skyA=K['skyA'],skyB=K['skyB'],expo=expo or K['expo'],shK=.62 if not night else .55,rects=rects,
           quads=[dict(o=k['o'],u=k['u'],v=k['v'],t=ATLAS[k['tex']],e=k['e'][1 if night else 0]) for k in q])
         o,er=s.g.evaluate('s=>render(s)',st).split('|');assert er=='0',er
         return np.frombuffer(base64.b64decode(o),np.uint8).reshape(h,w,4)[::-1]
