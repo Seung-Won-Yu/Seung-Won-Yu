@@ -1,8 +1,10 @@
 """커밋 농장의 밭·작물과 방문자 집 스프라이트. bits.py <출력 폴더>"""
 import sys,os,subprocess
 from render import *
-from models import M,V,rounded,balloon,H,W,INK
-L=20
+import models
+from models import M,V,rounded,balloon,box,H,W,INK
+L=20;FN=models.FN=3                      # 둥근 것이 매끈하도록 칸을 셋으로 쪼갠다
+def room(*n): return np.zeros([v*FN for v in n],np.uint16)
 def gable(s,x0,y0,x1,y1,z,m,m2=None):
     k=0
     while x0-1+k<x1+1-k: s.b(x0-1+k,y0-1,z+k,x1+1-k,y1+1,z+k+1,m if k%2==0 or not m2 else m2);k+=1
@@ -40,8 +42,8 @@ def empty(s):
 HOUSES=dict(blue=blue,orange=orange,green=green,yellow=yellow,pink=pink,white=white,empty=empty)
 def how1(s):
     """건물: 아래부터 한 칸씩 쌓이는 집"""
-    t=np.zeros((L+2,L+2,34),np.uint16);v=V(t,1,1,3,(L,L));blue(v);X,Y,Z=np.meshgrid(np.arange(L),np.arange(L),np.arange(1,28),indexing='ij');q=t[1:1+L,1:1+L,4:31].copy()
-    q[(Z>8+(X-Y)*.32)|(X>15)|(Y>16)]=0;w=s.a[1:1+L,1:1+L,4:31];w[q>0]=q[q>0]
+    t=room(L+2,L+2,34);v=V(t,1,1,3,(L,L));blue(v);X,Y,Z=np.meshgrid(*[np.arange(p*FN)//FN for p in (L,L,27)],indexing='ij');Z=Z+1;p=np.s_[FN:(1+L)*FN,FN:(1+L)*FN,4*FN:31*FN];q=t[p].copy()
+    q[(Z>8+(X-Y)*.32)|(X>15)|(Y>16)]=0;w=s.a[p];w[q>0]=q[q>0]
     for x,y,z,c in ((5,12,14,'#1f6bf2'),(10,13,17,'#1f6bf2'),(7,15,20,W),(13,13,12,W),(12,16,22,'#ff6a1f')): s.b(x,y,z,x+2,y+2,z+2,M(c))
     s.b(3,17,1,7,19,3,M(W));s.b(4,17,3,6,19,5,M('#1f6bf2'));s.man(16,8,1,'#ff6a1f')
 def how2(s):
@@ -65,47 +67,47 @@ def how4(s):
     s.b(2,4,1,8,11,7,M(W));gable(s,2,4,8,11,7,M('#8a5bf0'),M('#7746e0'));s.b(7,6.4,1,8.6,9,5,dr());s.sph(5,15,4,2.6,M('#57b84a'));s.b(4.6,14.6,1,5.6,15.6,3,M('#6b4a34'))
 HOWS=dict(how1=how1,how2=how2,how3=how3,how4=how4)
 def lot(fn):
-    n=L+2;a=np.zeros((n,n,34),np.uint16);rounded(a,0,2,M('#f4f2ec'),1);rounded(a,2,3,M('#2f7bff',0,2.2),1);rounded(a,3,4,M('#98a1b0'),1)
+    n=L+2;a=room(n,n,34);rounded(a,0,2,M('#f4f2ec'),1);rounded(a,2,3,M('#2f7bff',0,2.2),1);rounded(a,3,4,M('#98a1b0'),1)
     s=V(a,1,1,3,(L,L));s.ground(M('#9ad06a') if fn is not empty else M('#d5dce6'));import models;fn(s);return a
 def field():
-    c=6;X,Y=7*c+4,7*c+4;a=np.zeros((X,Y,8),np.uint16);rounded(a,0,3,M('#f4f2ec'),1);rounded(a,3,4,M('#2f7bff',0,2.2),1);rounded(a,4,5,M('#98a1b0'),1);a[2:-2,2:-2,4]=M('#7a5138')
+    c=6;X,Y=7*c+4,7*c+4;a=room(X,Y,8);rounded(a,0,3,M('#f4f2ec'),1);rounded(a,3,4,M('#2f7bff',0,2.2),1);rounded(a,4,5,M('#98a1b0'),1);box(a,2,2,4,X-2,Y-2,5,M('#7a5138'))
     for i in range(7):
-        for j in range(7): a[2+i*c+1:2+i*c+5,2+j*c+1:2+j*c+5,4]=M('#93664a')
+        for j in range(7): box(a,3+i*c,3+j*c,4,7+i*c,7+j*c,5,M('#93664a'))
     return a
 def crop(k):
-    a=np.zeros((14,14,18),np.uint16);s=V(a,4,4,0,(10,10));x=y=3
+    a=room(14,14,18);s=V(a,4,4,0,(10,10));x=y=3
     g,g2=M('#57b84a'),M('#3f9a3c')
-    if k==1: s.b(2.5,2.5,0,3.5,3.5,2,g);s.b(1.5,2.5,1,4.5,3.5,2,g)
+    if k==1: s.b(2.3,2.3,0,3.7,3.7,1.4,g2);s.b(1,2,1.4,5,4,2.6,g)
     if k==2: s.b(1,1,0,5,5,2,g2);s.b(2,2,2,4,4,4,g)
     if k==3: s.b(1,1,0,5,5,3,g2);s.b(2,2,3,4,4,6,g);s.b(1,1,3,2,2,5,M('#ffcf3a',.1,1.2));s.b(4,3,3,5,4,5,M('#ffcf3a',.1,1.2));s.b(2,4,3,3,5,6,M('#ffcf3a',.1,1.2))
     if k==4: s.b(2.4,2.4,0,3.6,3.6,7,g2);s.b(1,2,2,5,4,3,g);b=M('#2f7bff',.1,3.4);s.b(1,2,7,5,4,9,b);s.b(2,1,7,4,5,9,b);s.b(2,2,8,4,4,10,M('#ffd93b',.2,5))
     return a
 def tractor():
-    a=np.zeros((26,30,20),np.uint16);s=V(a,6,4,0,(16,24));r=M('#e8402f');k=M('#1b1f27')
+    a=room(26,30,20);s=V(a,6,4,0,(16,24));r=M('#e8402f');k=M('#1b1f27')
     s.b(3,4,3,9,18,7,r);s.b(3,4,7,9,10,13,M('#bfe0ff',.05,1.5,f=.08));s.b(2,3,13,10,11,14,r);s.b(5,15,7,6,16,11,k);s.b(4,18,4,8,19,6,M('#fff1c0',.8,9))
     for x in (1,9): s.f(lambda X,Y,Z,x=x:((Y-7)**2+(Z-4)**2<=16)&(X>=x)&(X<x+2),k);s.f(lambda X,Y,Z,x=x:((Y-16)**2+(Z-2.6)**2<=6.8)&(X>=x)&(X<x+2),k)
     s.f(lambda X,Y,Z:((Y-7)**2+(Z-4)**2<=3)&(X>=10.5)&(X<12),M('#ffc53a'));return a
 def sky():
-    a=np.zeros((22,22,46),np.uint16);balloon(a,.05,(11,11,31),.68);return a
+    a=room(22,22,46);balloon(a,.05,(11,11,31),.68);return a
 def capsule():
     from gacha import ball
-    a=np.zeros((22,22,22),np.uint16);ball(V(a,1,1,1,(20,20)),10,10,10,8,'blue',.35);w=np.unique(a[1:21,1:21,2:8]);a[np.isin(a,w[w>0])]=M('#ffc93a',.2,2.5);return a
+    a=room(22,22,22);ball(V(a,1,1,1,(20,20)),10,10,10,8,'blue',.35);w=np.unique(a[FN:21*FN,FN:21*FN,2*FN:7*FN]);a[np.isin(a,w[w>0])]=M('#ffc93a',.2,2.5);return a
 def cup():
     """자랑 구역의 금빛 트로피"""
-    a=np.zeros((26,26,30),np.uint16);s=V(a,2,2,0,(22,22));g,g2,k=M('#ffc21f',.12,2.2,f=.12,r=.2),M('#e09a00',.05,1.2,f=.1,r=.3),M('#2b313b',0,.25);c=11
+    a=room(26,26,30);s=V(a,2,2,0,(22,22));g,g2,k=M('#ffc21f',.12,2.2,f=.12,r=.2),M('#e09a00',.05,1.2,f=.1,r=.3),M('#2b313b',0,.25);c=11
     s.b(c-5,c-5,0,c+5,c+5,3,k);s.b(c-4,c-4,3,c+4,c+4,4,g2);s.cyl(c,c,4,6,2.6,g2);s.cyl(c,c,6,10,1.4,g);s.cyl(c,c,10,14,3,g,6.6);s.cyl(c,c,14,22,6.6,g,7.4);s.cyl(c,c,21,23,6,0,6)
     for d in (-1,1):                                           # 화면 양옆으로 난 손잡이
         for q in np.linspace(-1.35,1.35,15): r=7.6+4*math.cos(q);s.b(c+d*r*.707-.9,c-d*r*.707-.9,16+4.4*math.sin(q)-.9,c+d*r*.707+.9,c-d*r*.707+.9,16+4.4*math.sin(q)+.9,g2)
     return a
 def bucket():
     """모래놀이 양동이와 삽"""
-    a=np.zeros((26,30,32),np.uint16);s=V(a,1,1,0,(24,28));r,w,sd,y=M('#ef3b34',0,.7,f=.08),M('#fbf7ee',0,.6),M('#f0cf8a',0,.5),M('#2f7bff',0,.9,f=.08)
+    a=room(26,30,32);s=V(a,1,1,0,(24,28));r,w,sd,y=M('#ef3b34',0,.7,f=.08),M('#fbf7ee',0,.6),M('#f0cf8a',0,.5),M('#2f7bff',0,.9,f=.08)
     s.cyl(11,11,0,13,5.4,r,8);s.cyl(11,11,5,7,6.6,w,6.9);s.cyl(11,11,12,14,8.6,r);s.sph(11,11,13,7.4,sd,(1,1,.62));s.cyl(11,11,17,19,1.6,sd,.6)
     for k in np.linspace(0,math.pi,25): s.b(11+8*math.cos(k)*.707-.7,11-8*math.cos(k)*.707-.7,13+11*math.sin(k)-.7,11+8*math.cos(k)*.707+.7,11-8*math.cos(k)*.707+.7,13+11*math.sin(k)+.7,w)
     s.seg((17,21,3),(17,21,17),1.1,y);s.b(14,20,0,20,22,8,y);s.b(14.6,20,8,19.4,22,9,y);s.b(13.6,20,17,20.4,22,19,y);return a
 def bricks():
     """장난감 벽돌 세 장. 누르는 버튼과 같은 모양"""
-    a=np.zeros((28,32,30),np.uint16);s=V(a,1,1,0,(26,30))
+    a=room(28,32,30);s=V(a,1,1,0,(26,30))
     for x0,y0,z,w,c in ((3,2,0,24,'#2f7bff'),(3,6,8,16,'#ffc21f'),(3,2,16,16,'#ef3b34')):
         m=M(c,0,.9,f=.08);s.b(x0,y0,z,x0+16,y0+w,z+8,m)
         for i in range(2):
@@ -123,10 +125,10 @@ def fade(im,m=.055):
     al=im[...,3].astype(np.float32);im=im.copy();im[...,3]=np.where(al<250,al*k,al);return im
 SCALE=dict(house=6.6,field=6.0,crop=6.0)      # 복셀 하나의 픽셀 수
 def shoot(r,a,sc,nt,mx,my,zh,P=70):
-    X,Y,Z=a.shape;e=math.radians(37);c=(X/2,Y/2,0);wv=(X+Y)/math.sqrt(2)+2*mx;w=int(round(wv*sc/2)*2)
+    X,Y,Z=[v/FN for v in a.shape];e=math.radians(37);c=(X/2,Y/2,0);wv=(X+Y)/math.sqrt(2)+2*mx;w=int(round(wv*sc/2)*2)
     lowv=(X+Y)/2/math.sqrt(2)*math.sin(e)+my;top=lowv+zh*math.cos(e)
     hv=lowv+top;h=int(round(hv*sc/2)*2);cz=(top-lowv)/2/math.cos(e)
-    return r.shot(a,[],w,h,nt,(X/2,Y/2,cz),w/sc/2,passes=P),dict(w=w/sc,h=h/sc,ox=w/sc/2,oy=h/sc/2+cz*math.cos(e))
+    return r.shot(a,[],w,h,nt,(X/2,Y/2,cz),w/sc/2,passes=P,unit=FN),dict(w=w/sc,h=h/sc,ox=w/sc/2,oy=h/sc/2+cz*math.cos(e))
 if __name__=='__main__':
     out=sys.argv[1];os.makedirs(out,exist_ok=True);meta={}
     with R() as r:

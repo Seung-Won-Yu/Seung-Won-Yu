@@ -71,6 +71,6 @@ if __name__=='__main__':
     den=[one(i).astype(np.float16) for i in range(n)]
     for k,(W,q) in enumerate(SIZES):
         name=out+('' if k==0 else '-s')+'.avif';g=(frame(o.astype(np.float32),W,k>0) for o in den);a=next(g);(frame(den[-1].astype(np.float32),W,k>0) if ONCE else a).save(out+('' if k==0 else '-s')+'-still.png')
-        a.save(name,save_all=True,append_images=g,duration=round(1000/fps),quality=q,speed=int(os.environ.get('SPEED','5')),subsampling='4:2:0',codec='aom',max_threads=3)
+        a.save(name,save_all=True,append_images=g,duration=round(1000/fps),quality=q,speed=int(os.environ.get('SPEED','4')),subsampling='4:2:0',codec='aom',max_threads=3,advanced={'tune-content':'screen'})          # 색 면과 곧은 모서리가 많은 그림이라 화면용으로 맞춘다. 같은 용량에서 더 또렷하다
         if ONCE: once(name)          # 되풀이 표시를 끄면 한 번만 재생된다
         print(os.path.basename(name),n,'장',a.size,os.path.getsize(name)//1024,'KB','멈춘 곳',round(float((move<.01).mean()),2),flush=True)

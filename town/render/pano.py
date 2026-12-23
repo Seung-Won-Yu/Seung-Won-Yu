@@ -2,7 +2,9 @@
 pano.py <낮밤 0,1> <폭> <시작> <끝> <전체> <패스> <출력> [걸러 그리기]"""
 import sys,os,math,time
 from render import *
-from models import M,V,S,H,INK,ease,pulse,duck,rounded
+import models
+from models import M,V,S,H,INK,ease,pulse,duck,rounded,box
+FN=models.FN=2                     # 둥근 것이 매끈하도록 칸을 둘로 쪼갠다
 N,D=200,58                                                        # 가로 칸, 앞뒤 칸
 ROAD=33                                                           # 대원이 달리는 줄
 FOE=((52,'#2e9c86'),(112,'#8a5bf0'),(166,'#e0522b'))
@@ -31,18 +33,18 @@ def marco(s,y,z,t,x=ROAD):
     s.b(x+5,y+3-kick,z+6,x+8,y+15-kick,z+9,M('#3a3f48',f=.2,r=.3));s.b(x+5,y+6-kick,z+4,x+7,y+8-kick,z+6,M('#23272f'))
     if kick: s.b(x+4,y+14,z+5,x+9,y+17,z+10,M('#ffd35a',1.8,12))
 def scene(t):
-    a=np.zeros((D,N,62),np.uint16);s=V(a,0,0,0,(D,N))
+    a=np.zeros((D*FN,N*FN,62*FN),np.uint16);s=V(a,0,0,0,(D,N))
     rounded(a[:,:,:],0,1,M('#c9cfd8'),1,1);rounded(a,1,4,M('#f4f2ec'),1);rounded(a,4,5,M('#2f7bff',0,2.2),1);rounded(a,5,6,M('#98a1b0'),1)
     g=V(a,0,0,6,(D,N));sd,gr,cc=M('#ecd29a'),M('#a98f6a'),M('#aab3c0')
     g.b(1,1,0,D-1,68,1,sd);g.b(1,68,0,D-1,134,1,gr);g.b(1,134,0,D-1,N-1,1,cc)
     for y in range(70,133,5): g.b(2+(y*7%26),y,0,4+(y*7%26),y+1,1,M('#93795a'))
     wa,wb=M('#2f9fc9',f=.06,r=.08),M('#7fd3ea',.05,.9)          # 앞바다
-    a[47:D-1,1:N-1,5]=wa;a[47:D-1,1:N-1,6]=0;edge=lambda y:47+round(1.2*math.sin(y*.13)+.9*S(t,3,y*.01))
-    for y in range(1,N-1):
-        e=edge(y);z=1 if y<68 else 2;m=sd if y<68 else M('#6b5136') if y<134 else M('#8791a1');a[44:min(e,D-1) if y<68 else 47,y,6:6+z]=m
-        if y<68: a[e+1:47,y,5]=wa;a[e+1:47,y,6]=0;a[e,y,6]=M('#ffffff',.1,1.2)
+    box(a,47,1,5,D-1,N-1,6,wa);box(a,47,1,6,D-1,N-1,7,0);edge=lambda y:47+1.2*math.sin(y*.13)+.9*S(t,3,y*.01);u=1/FN
+    for y in np.arange(1,N-1,u):
+        e=edge(y);z=1 if y<68 else 2;m=sd if y<68 else M('#6b5136') if y<134 else M('#8791a1');box(a,44,y,6,min(e,D-1) if y<68 else 47,y+u,6+z,m)
+        if y<68: box(a,e+1,y,5,47,y+u,6,wa);box(a,e+1,y,6,47,y+u,7,0);box(a,e,y,6,e+1,y+u,7,M('#ffffff',.1,1.2))
         for x in range(49,D-2,3):
-            if math.sin(x*.9+y*.34-2*math.pi*t*3)>.8: a[x,y,5]=wb
+            if math.sin(x*.9+y*.34-2*math.pi*t*3)>.8: box(a,x,y,5,x+1,y+u,6,wb)
     # ---- 해안 ----
     palm(g,12,17,25,t,0);palm(g,20,40,19,t,.4);[g.f(lambda X,Y,Z:((X-24)**2+(Y-25)**2)<=(8.2-(Z-14)*2.2)**2,M('#ffffff'),(15,16,14),(33,34,18))]
     g.f(lambda X,Y,Z:(((X-24)**2+(Y-25)**2)<=(8.2-(Z-14)*2.2)**2)&(np.floor((np.arctan2(Y-25,X-24)+math.pi)/(math.pi/4)).astype(int)%2==0),M('#ff5a4d'),(15,16,14),(33,34,18));g.b(24,25,1,25,26,14,M('#c9ced6'))
@@ -95,8 +97,8 @@ if __name__=='__main__':
     with R() as r:
         t0=time.time()
         for k in range(k0,k1,step):
-            a=scene(k/F);X,Y,Z=a.shape;half=Y/2+3;e=math.radians(E);h=round(w*(Z*math.cos(e)+X*math.sin(e))/2/half)//2*2
+            a=scene(k/F);X,Y,Z=[v/FN for v in a.shape];half=Y/2+3;e=math.radians(E);h=round(w*(Z*math.cos(e)+X*math.sin(e))/2/half)//2*2
             for nt in nts:
-                im=r.shot(a,[],w,h,nt,(X/2,Y/2,Z/2),half,elev=E,yaw=0,passes=round(P*1.6) if nt else P,seed=k);os.makedirs(f'{out}/pano{nt}',exist_ok=True);Image.fromarray(im).save(f'{out}/pano{nt}/{k:03d}.png',compress_level=1)
+                im=r.shot(a,[],w,h,nt,(X/2,Y/2,Z/2),half,elev=E,yaw=0,passes=round(P*1.6) if nt else P,seed=k,unit=FN);os.makedirs(f'{out}/pano{nt}',exist_ok=True);Image.fromarray(im).save(f'{out}/pano{nt}/{k:03d}.png',compress_level=1)
         print('pano',w,h,round(time.time()-t0,1),flush=True)
-    os._exit(0)
+        os._exit(0)              # 브라우저를 닫다가 멈추는 일이 있어 바로 끝낸다

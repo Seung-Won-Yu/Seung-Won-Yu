@@ -4,6 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);os.chdir(HERE)
 import render,models as m; from models import T,G,B,H,TILES
 from pack import box,tips,once
+m.FN=2                              # anim.py가 동네를 그릴 때와 같은 배율
 FR,ST='frames','out';KD='font.ttf' if os.path.exists('font.ttf') else 'kd.ttf';N=4*T+5*G;W0,H0,half,TT=1782,1254,122.,.4;E=math.radians(37)
 INK='#14181f';NAME=dict(pocket=('PocketDesk OS','#2f7bff','#ffffff'),rune=('Rune Drift','#22a565',INK),rift=('RIFT','#ef3b34','#ffffff'),workroom=('Workroom Portal','#8450e6','#ffffff'),autolabel=('AutoLabel','#ff6a1f',INK),blog=('하루의 생활연구소','#ffc21f',INK),apple=('사과 팡팡','#ef3b34','#ffffff'),codex=('Codex Agent Kit','#ff6a1f',INK),claude=('Claude Agent Kit','#8450e6','#ffffff'),pang=('Ani Pang Party','#19a7e0',INK),car=('3D 쇼룸','#ff6a1f',INK),portfolio=('포트폴리오','#2f7bff','#ffffff'),cart=('CartOCR','#22a565',INK),coloring=('오늘의 색칠','#ffc21f',INK),pyxis=('Pyxis','#2b313b','#ffffff'),plaza=('유승원','#2b313b','#ffffff'))
 def pj(x,y,z):
@@ -13,9 +14,9 @@ def frame(): return box([FR+'/town0',FR+'/town1'])[:2]+tips(FR+'/town0')
 def still(nt): return Image.open(f'{ST}/town{nt}-still.png').convert('RGBA')
 def owner(b,w,h):
     """픽셀마다 어느 건물이 보이는지. -1은 길과 하늘, -2는 열기구다."""
-    m.NIGHT=True;a,_=m.town(TT);X,Y,Z=np.nonzero(a);q=np.full(X.shape,-1);i,j=(X-G)//(T+G),(Y-G)//(T+G);K=list(TILES.values());ok=((X-G)%(T+G)<T)&((Y-G)%(T+G)<T)&(X>=G)&(Y>=G)&(i<4)&(j<4)&(Z<H+B+14)
+    m.NIGHT=True;a,_=m.town(TT);X,Y,Z=[v/m.FN for v in np.nonzero(a)];q=np.full(X.shape,-1);i,j=((X-G)//(T+G)).astype(int),((Y-G)//(T+G)).astype(int);K=list(TILES.values());ok=((X-G)%(T+G)<T)&((Y-G)%(T+G)<T)&(X>=G)&(Y>=G)&(i<4)&(j<4)&(Z<H+B+14)
     q[ok]=[K.index(TILES[(p,r)]) for p,r in zip(i[ok],j[ok])];q[(Z>50)&(X<34)&(Y>100)&(Z<TOPZ)]=-2
-    k=w/(b[3]-b[2]);px,py=pj(X+.5,Y+.5,Z+.5);px,py=((px-b[2])*k).astype(int),((py-b[0])*k).astype(int);d=(X+Y)/math.sqrt(2)*math.cos(E)+Z*math.sin(E);o=np.argsort(d);im=np.full((h,w),-1);s=max(2,round(W0/2/half*k*1.3))
+    k=w/(b[3]-b[2]);g=.5/m.FN;px,py=pj(X+g,Y+g,Z+g);px,py=((px-b[2])*k).astype(int),((py-b[0])*k).astype(int);d=(X+Y)/math.sqrt(2)*math.cos(E)+Z*math.sin(E);o=np.argsort(d);im=np.full((h,w),-1);s=max(2,round(W0/2/half*k*1.3/m.FN))
     for dx in range(-s//2,s//2+1):
         for dy in range(-s//2,s//2+1):
             u,v=np.clip(px[o]+dx,0,w-1),np.clip(py[o]+dy,0,h-1);im[v,u]=q[o]
@@ -74,7 +75,7 @@ def make_seek(out):
         for nt in (0,1):
             t='day night'.split()[nt];m.NIGHT=bool(nt);a,q=m.town(TT);C=[]
             for n_,p,_ in IT:                             # 가까이에서 본 얼굴
-                z={'빨간 풍선':12,'강아지':8,'고무 오리':9,'여우':8,'숫자 10':10}[n_];im=r.shot(a,q,480,480,nt,(p[0],p[1],p[2]-(3 if n_=='빨간 풍선' else 0)),z,passes=140 if nt else 90,seed=3);c=Image.new('RGBA',(480,480),'#dfe6ee' if not nt else '#1b2230');c.alpha_composite(Image.fromarray(im));k=Image.new('L',(960,960),0);ImageDraw.Draw(k).ellipse([8,8,952,952],fill=255);c.putalpha(k.resize((480,480),Image.LANCZOS));C.append(c)
+                z={'빨간 풍선':12,'강아지':8,'고무 오리':9,'여우':8,'숫자 10':10}[n_];im=r.shot(a,q,480,480,nt,(p[0],p[1],p[2]-(3 if n_=='빨간 풍선' else 0)),z,passes=140 if nt else 90,seed=3,unit=m.FN);c=Image.new('RGBA',(480,480),'#dfe6ee' if not nt else '#1b2230');c.alpha_composite(Image.fromarray(im));k=Image.new('L',(960,960),0);ImageDraw.Draw(k).ellipse([8,8,952,952],fill=255);c.putalpha(k.resize((480,480),Image.LANCZOS));C.append(c)
             for mob in (0,1):                              # PC는 다섯을 한 줄로, 휴대폰은 셋과 둘로
                 w,s,g0,u=(1692,260,74,1) if not mob else (960,282,110,1.5);rows=[C] if not mob else [C[:3],C[3:]];h=(s+g0)*len(rows);S=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d=ImageDraw.Draw(S);k=0
                 for y,row in enumerate(rows):
@@ -105,6 +106,6 @@ def make_dusk(out):
         for f in range(34):
             t=f/33*1.12;v=np.clip((t-D)/.16,0,1);v[own<0]=np.clip((t-.12)/.75,0,1);v=(v*v*(3-2*v))[...,None];c=ims[p]*(1-v)+ims[q]*v;flash=(np.clip(1-np.abs((t-D)/.16-.55)/.3,0,1)*(own>=0))[...,None]
             c=c+(glow-c)*air*(4*v*(1-v))**1.2*.85;c=c+flash*(26 if q else 16)*np.array([1,.86,.55]);F.append(Image.fromarray(np.dstack([c.clip(0,255),al]).astype(np.uint8)))
-        n=f'{out}/switch-{("day","night")[q]}';F[0].save(n+'.avif',save_all=True,append_images=F[1:],duration=[500]+[83]*33,quality=40,speed=5,subsampling='4:2:0',codec='aom',max_threads=3)
+        n=f'{out}/switch-{("day","night")[q]}';F[0].save(n+'.avif',save_all=True,append_images=F[1:],duration=[500]+[83]*33,quality=36,speed=4,subsampling='4:2:0',codec='aom',max_threads=3,advanced={'tune-content':'screen'})
         once(n+'.avif');webp(F[-1],n,80);print(n,os.path.getsize(n+'.avif')//1024,'KB',flush=True)
 if __name__=='__main__': dict(map=make_map,seek=make_seek,dusk=make_dusk)[sys.argv[1]](os.path.abspath(sys.argv[2]) if os.path.isabs(sys.argv[2]) else os.path.join(HERE,sys.argv[2]));os._exit(0)

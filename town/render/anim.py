@@ -8,11 +8,12 @@ if __name__=='__main__':
     names,nts,w,h,k0,k1,F,P=sys.argv[1].split(','),[int(x) for x in sys.argv[2].split(',')],*[int(x) for x in sys.argv[3:9]]
     with R() as r:
         for name in names:
+            m.FN=2 if name=='town' else 3       # 둥근 것이 매끈하도록 칸을 잘게 쪼갠다
             t0=time.time();out={nt:[] for nt in nts}
             for k in range(k0,k1):
                 t=k/F
                 for nt in nts:
-                    m.NIGHT=bool(nt);a,q=m.town(t) if name=='town' else m.single(getattr(m,name),t);n=a.shape[0]
-                    im=r.shot(a,q,w,h,nt,passes=round(P*1.6) if nt else P,seed=k,**view(name,n));os.makedirs(f'{sys.argv[9]}/{name}{nt}',exist_ok=True);Image.fromarray(im).save(f'{sys.argv[9]}/{name}{nt}/{k:03d}.png',compress_level=1)
+                    m.NIGHT=bool(nt);a,q=m.town(t) if name=='town' else m.single(getattr(m,name),t);n=a.shape[0]/m.FN
+                    im=r.shot(a,q,w,h,nt,passes=round(P*1.6) if nt else P,seed=k,unit=m.FN,**view(name,n));os.makedirs(f'{sys.argv[9]}/{name}{nt}',exist_ok=True);Image.fromarray(im).save(f'{sys.argv[9]}/{name}{nt}/{k:03d}.png',compress_level=1)
             print(name,round(time.time()-t0,1),flush=True)
-    os._exit(0)
+        os._exit(0)              # 브라우저를 닫다가 멈추는 일이 있어 바로 끝낸다

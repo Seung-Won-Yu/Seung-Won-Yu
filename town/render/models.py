@@ -2,6 +2,7 @@
 import math, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 T=36; G=4; H=48; B=6           # 칸, 길, 높이, 받침 두께
+FN=1                          # 칸 하나를 몇 개로 쪼개 그릴지. 자리와 크기는 언제나 원래 칸으로 적는다
 PAL=[None]; KEY={}
 def M(c,day=0.,night=0.,f=0.,r=.4,metal=0.):
     k=(c,day,night,f,r,metal)
@@ -10,20 +11,22 @@ def M(c,day=0.,night=0.,f=0.,r=.4,metal=0.):
     return KEY[k]
 def lin(h):
     h=h.lstrip('#'); return [((int(h[i:i+2],16)/255+.055)/1.055)**2.4 if int(h[i:i+2],16)>10 else int(h[i:i+2],16)/255/12.92 for i in (0,2,4)]
+def paint(v,lo,hi,fn,m):
+    x,y,z=np.meshgrid(*[(np.arange(l,h)+.5)/FN for l,h in zip(lo,hi)],indexing='ij',sparse=True);k=np.broadcast_to(fn(x,y,z),v.shape)
+    if callable(m): q=np.broadcast_to(m(x,y,z),v.shape);k=k&(q>0);v[k]=q[k]
+    else: v[k]=m
 class V:
     """칸 하나를 그리는 붓"""
     def __init__(s,a,ox,oy,oz,n=(T,T)): s.a=a;s.o=(ox,oy,oz);s.n=n;s.q=[]
     def b(s,x0,y0,z0,x1,y1,z1,m):
-        x0,x1=[max(0,min(s.n[0],int(round(v)))) for v in (x0,x1)];y0,y1=[max(0,min(s.n[1],int(round(v)))) for v in (y0,y1)]
-        z0,z1=[max(0,min(H,int(round(v)))) for v in (z0,z1)];o=s.o
-        s.a[o[0]+x0:o[0]+x1,o[1]+y0:o[1]+y1,o[2]+z0:o[2]+z1]=m
+        c=[max(0,min(n*FN,int(round(v*FN)))) for v,n in ((x0,s.n[0]),(x1,s.n[0]),(y0,s.n[1]),(y1,s.n[1]),(z0,H),(z1,H))];o=[v*FN for v in s.o]
+        s.a[o[0]+c[0]:o[0]+c[1],o[1]+c[2]:o[1]+c[3],o[2]+c[4]:o[2]+c[5]]=m
     def f(s,fn,m,lo=(0,0,0),hi=None):
-        hi=(s.n[0],s.n[1],H-1) if hi is None else hi;lo=[max(0,int(v)) for v in lo];hi=[min(k,int(math.ceil(v))) for v,k in zip(hi,(s.n[0],s.n[1],min(H-1,s.a.shape[2]-s.o[2])))]
+        """fn(x,y,z)가 참인 곳을 칠한다. m은 재질이거나, 자리마다 재질을 돌려주는 함수(0은 비움)"""
+        lim=[s.n[0]*FN,s.n[1]*FN,min(H*FN-1,s.a.shape[2]-s.o[2]*FN)];hi=[v/FN for v in lim] if hi is None else hi
+        lo=[max(0,int(v*FN)) for v in lo];hi=[min(k,int(math.ceil(v*FN))) for v,k in zip(hi,lim)]
         if any(h<=l for h,l in zip(hi,lo)):return
-        x,y,z=np.meshgrid(*[np.arange(l,h)+.5 for l,h in zip(lo,hi)],indexing='ij');k=fn(x,y,z);o=s.o
-        v=s.a[o[0]+lo[0]:o[0]+hi[0],o[1]+lo[1]:o[1]+hi[1],o[2]+lo[2]:o[2]+hi[2]]
-        if isinstance(m,np.ndarray): v[k]=m[k]
-        else: v[k]=m
+        paint(s.a[tuple(slice(o*FN+l,o*FN+h) for o,l,h in zip(s.o,lo,hi))],lo,hi,fn,m)
     def sph(s,x,y,z,r,m,sq=(1,1,1)):
         rx,ry,rz=[r*k for k in sq];s.f(lambda a,b,c:((a-x)/rx)**2+((b-y)/ry)**2+((c-z)/rz)**2<=1,m,(x-rx,y-ry,z-rz),(x+rx+1,y+ry+1,z+rz+1))
     def cyl(s,x,y,z0,z1,r,m,r1=None):
@@ -174,9 +177,12 @@ def blog(s,t):
     # 잠든 고양이: 숨 쉬고, 한 바퀴에 한 번 귀를 턴다
     k=M('#272a35');k2=M('#3b3f4e');br=.35*S(t,2);tw=1 if pulse(t,.6,.625) or pulse(t,.65,.675) else 0;pk=M('#ff9fb0');mz=M('#f1ece4')
     s.sph(15,22.5,12+br,7,k,(1,1.15,.78+.03*S(t,2)));s.sph(18,13.5,12,5.4,k,(1,1.05,.9))
-    for y,f in ((9,-tw),(15,0)): s.b(17,y+f,15,20,y+3+f,18,k);s.b(18,y+f+(1 if y<12 else 0),18,20,y+f+(3 if y<12 else 2),20,k);s.b(20,y+f+.6,15,21,y+f+2.4,18,pk)
-    s.b(22,11,9,24,16,12,mz);s.b(24,13,11,25,14,12,pk)                                                            # 밝은 주둥이와 코
-    for y in (10,15): s.b(23,y-1,13,24,y+2,14,M('#e9e2d2',.1,1))                                                 # 감은 눈
+    for y,f in ((10.2,-tw),(16.6,0)):
+        s.cyl(17.6,y+f,14.4,20.4,2.7,k,.35);s.cyl(18.9,y+f,14.6,18.9,1.6,pk,.25)
+    s.sph(21.8,12.4,10.2,1.9,mz,(1,1,.85));s.sph(21.8,14.8,10.2,1.9,mz,(1,1,.85));s.sph(23.5,13.6,11.4,.75,pk)       # 밝은 주둥이와 코
+    ey=M('#d8d0c0',.05,1)
+    for y in (10.5,16.6):                                                                                          # 감은 눈
+        for e in np.linspace(-1,1,9): q=y+e*1.15;s.sph(18+5.3*math.sqrt(max(0,1-((q-13.5)/5.67)**2-.05)),q,13.2+.6*e*e,.36,ey)
     s.seg((21,18,9.5),(26,15.5,8.5),1.4,k);s.sph(26.5,15.5,8,1.5,mz)
     a=2*S(t,1);s.seg((12,29,10),(16,33,8),1.4,k);s.seg((16,33,8),(22+a,33,5),1.2,k);s.sph(22.5+a,33,5,1.5,k2)
     r=M('#e2502e');P=[(14,31,2),(20,34,2),(28,33,2),(31,27,2),(28,21,2),(31,14,2),(31,8,2)]
@@ -187,7 +193,8 @@ def blog(s,t):
 def zz(s,x,y,z,n,m):
     """잠꼬대 글자 Z. n은 한 변의 칸 수"""
     s.b(x,y,z,x+1,y+n,z+1,m);s.b(x,y,z+n-1,x+1,y+n,z+n,m)
-    for q in range(1,n-1): s.b(x,y+q,z+q,x+1,y+q+(2 if n>5 else 1),z+q+1,m)
+    e=1/FN;w=2 if n>5 else 1
+    for q in np.arange(1,n-1,e): p=(q-1)/(n-2)*(n-w);s.b(x,y+p,z+q,x+1,y+p+w,z+q+e,m)
 def apple(s,t):
     s.ground(M('#86c04f'),M('#6fa73d'));s.b(12,13,1,17,17,14,M('#7a5236'));s.b(10,14,1,19,16,3,M('#7a5236'))
     g,g2=M('#3f8a3c'),M('#58a64a')
@@ -237,12 +244,12 @@ def glyph(ch,px,font):
     f=ImageFont.truetype(font,px*4);im=Image.new('L',(px*6,px*6));ImageDraw.Draw(im).text((px*3,px*3),ch,255,f,anchor='mm');im=im.crop(im.getbbox());w=max(1,round(im.width*px/im.height));return np.array(im.resize((w,px),Image.BOX))>120
 FONT=None
 def claude(s,t):
-    s.ground(M('#ff9fd0'),M('#f286bd'));g=glyph('일',22,FONT);h,w=g.shape;y0=(T-w)//2
+    s.ground(M('#ff9fd0'),M('#f286bd'));g=glyph('일',22*FN,FONT);h,w=g.shape;e=1/FN;y0=round((T-w*e)/2*FN)*e
     wh=M('#ffffff',0,.55,f=.04);bl=M('#2b35d8',0,.5,f=.04)
     for i in range(h):
         for j in range(w):
-            if g[i,j]: s.b(9,y0+j,1+h-1-i,14,y0+j+1,h-i+1,bl);s.b(13,y0+j,1+h-1-i,15,y0+j+1,h-i+1,wh)
-    c=[M('#1f2bd0',0,2.4,f=.1,r=.05),M('#ffffff',0,1.1,f=.1,r=.05),None,M('#ee2f36',0,2.2,f=.1,r=.05)]
+            if g[i,j]: y,z=y0+j*e,1+(h-1-i)*e;s.b(9,y,z,14,y+e,z+e,bl);s.b(13,y,z,15,y+e,z+e,wh)
+    c=[M('#1f2bd0',0,2.4,f=.05,r=.05),M('#ffffff',0,1.1,f=.05,r=.05),None,M('#ee2f36',0,2.2,f=.05,r=.05)]
     # 한 칸씩 돌고 멈춘다. 맨 앞에 선 구슬이 한 번 튀어 올라 뽑힌다
     f=(t*6)%1;st=int(t*6);tn=st+ease(f,0,.42)+(.045*math.sin(math.pi*(f-.42)/.18) if .42<=f<.6 else 0);up=4*max(0,1-((f-.74)/.14)**2) if .6<f<.88 else 0
     for i in range(6):
@@ -283,7 +290,7 @@ def car(s,t):
     # 손으로 튕긴 듯 빠르게 돌다가 앞모습에서 멈추고 전조등을 두 번 깜빡인다
     p=min(1,t/.72);a=2*math.pi*(1-(1-p)**2.6)+.42;ca,sa=math.cos(a),math.sin(a);flash=pulse(t,.76,.805) or pulse(t,.85,.895);o=M('#ff6a1f',f=.07,r=.12);gl=M('#1b2735',f=.12,r=.05);bk=M('#17191d');rim=M('#d7dce3',f=.3,r=.2);lg=M('#fffbe6',5,26) if flash else M('#fff4cf',.9,5);tl=M('#ff2a2a',.9,6)
     def fn(x,y,z):
-        u=(x-18)*ca+(y-18)*sa;v=-(x-18)*sa+(y-18)*ca;h=z-3;m=np.zeros(x.shape,np.int32);av=np.abs(v)
+        u=(x-18)*ca+(y-18)*sa;v=-(x-18)*sa+(y-18)*ca;h=z-3;m=np.zeros(np.broadcast(x,y,z).shape,np.int32);u,v,h=[np.broadcast_to(q,m.shape) for q in (u,v,h)];av=np.abs(v)
         body=(np.abs(u)<14)&(av<6.2)&(h>2)&(h<7.4)&~((np.abs(u)>12.6)&(av>5.2));m[body]=o
         roof=(u>-11.5-(h-7)*-.35)&(u<6-(h-7)*1.0)&(av<5.6-(h-7)*.12)&(h>=7)&(h<12.4);m[roof]=gl
         m[roof&((h>11.3)|((np.abs(u+3)<.7)&(av>4.5))|(u<-9.6))]=o
@@ -292,7 +299,7 @@ def car(s,t):
         m[(u>13)&(u<14)&(av>3)&(av<5.6)&(h>4.4)&(h<6.6)]=lg;m[(u<-13)&(u>-14.2)&(av>3.4)&(av<5.8)&(h>4.6)&(h<7)]=tl;m[(u>13)&(u<14.2)&(av<2.6)&(h>3)&(h<6)]=bk
         m[(np.abs(u)<14.3)&(av<6)&(h>1.8)&(h<2.8)&(m==0)]=bk
         return m
-    x,y,z=np.meshgrid(np.arange(T)+.5,np.arange(T)+.5,np.arange(3,18)+.5,indexing='ij');m=fn(x,y,z);o_=s.o;v=s.a[o_[0]:o_[0]+T,o_[1]:o_[1]+T,o_[2]+3:o_[2]+18];v[m>0]=m[m>0]
+    s.f(lambda x,y,z:np.ones(np.broadcast(x,y,z).shape,bool),fn,(0,0,3),(T,T,18))
 def portfolio(s,t):
     s.ground(M('#1c2c50'),M('#152240'));cv=M('#f7f1df');cv2=M('#e7dfc8');nv=M('#1c2c50');og=M('#ff6a1f')
     s.b(5,2,1,31,34,2,M('#0f1a33'));s.b(6,3,2,30,17,4,cv);s.b(6,19,2,30,33,4,cv);s.b(6,17,2,30,19,3,cv2);s.b(6,16,4,30,17,5,cv);s.b(6,19,4,30,20,5,cv)
@@ -367,28 +374,31 @@ def pyxis(s,t):
 LOGO=None
 def plaza(s,t):
     s.ground(M('#0c1a40'),M('#2f7bff',.3,3));n=T;yy=np.arange(n)+.5;L=LOGO;h,w,_=L.shape
-    for i in range(n):
-        for j in range(n):
-            a,b=i+.5-n/2,j+.5-n/2;u=(b-a)/math.sqrt(2);v=(a+b)/math.sqrt(2)
+    e=1/FN
+    for i in np.arange(0,n,e):
+        for j in np.arange(0,n,e):
+            a,b=i+e/2-n/2,j+e/2-n/2;u=(b-a)/math.sqrt(2);v=(a+b)/math.sqrt(2)
             px=u/34*w+w/2;py=v/34*w*.66+h/2
             if 0<=px<w and 0<=py<h:
                 r,g,bl=[int(k) for k in L[int(py),int(px)]]
                 if bl>120:
                     lv=min(3,max(0,(g-60)//45));glow=((u*.03+v*.01+.5-t)%1)<.1
-                    s.b(i,j,1,i+1,j+1,5,M('#0a3cc2',0,.5));s.b(i,j,5,i+1,j+1,6,M(['#3f97ff','#66b4ff','#93d0ff','#c4e8ff'][lv],.1,1.5) if not glow else M('#ffffff',.25,2.6))
+                    s.b(i,j,1,i+e,j+e,5,M('#0a3cc2',0,.5));s.b(i,j,5,i+e,j+e,6,M(['#3f97ff','#66b4ff','#93d0ff','#c4e8ff'][lv],.1,1.5) if not glow else M('#ffffff',.25,2.6))
 TILES={(0,0):pocket,(1,0):rune,(0,1):rift,(2,0):workroom,(1,1):autolabel,(0,2):blog,(3,0):apple,(2,1):codex,(1,2):claude,(0,3):pang,(3,1):car,(2,2):portfolio,(1,3):cart,(3,2):coloring,(2,3):pyxis,(3,3):plaza}
 def rounded(a,z0,z1,m,r,inset=0):
-    n0,n1=a.shape[:2];x,y=np.meshgrid(np.arange(n0)+.5,np.arange(n1)+.5,indexing='ij');lo=inset
+    n0,n1=[v/FN for v in a.shape[:2]];x,y=np.meshgrid((np.arange(a.shape[0])+.5)/FN,(np.arange(a.shape[1])+.5)/FN,indexing='ij');lo=inset
     dx=np.maximum(np.maximum(lo+r-x,x-(n0-lo-r)),0);dy=np.maximum(np.maximum(lo+r-y,y-(n1-lo-r)),0)
-    k=(dx*dx+dy*dy<=r*r)&(x>lo)&(y>lo)&(x<n0-lo)&(y<n1-lo);a[k,z0:z1]=m;return k
+    k=(dx*dx+dy*dy<=r*r)&(x>lo)&(y>lo)&(x<n0-lo)&(y<n1-lo);a[k,round(z0*FN):round(z1*FN)]=m;return k
 NIGHT=False; TOP=100            # 밤인지, 동네 그림의 높이
 def fill(a,fn,m,lo,hi):
-    lo=[max(0,int(v)) for v in lo];hi=[min(k,int(math.ceil(v))) for v,k in zip(hi,a.shape)]
+    lo=[max(0,int(v*FN)) for v in lo];hi=[min(k,int(math.ceil(v*FN))) for v,k in zip(hi,a.shape)]
     if any(h<=l for h,l in zip(hi,lo)): return
-    x,y,z=np.meshgrid(*[np.arange(l,h)+.5 for l,h in zip(lo,hi)],indexing='ij');v=a[lo[0]:hi[0],lo[1]:hi[1],lo[2]:hi[2]]
-    k=fn(x,y,z);v[k]=m[k] if isinstance(m,np.ndarray) else m
+    paint(a[lo[0]:hi[0],lo[1]:hi[1],lo[2]:hi[2]],lo,hi,fn,m)
+def box(a,x0,y0,z0,x1,y1,z1,m):
+    c=[max(0,int(round(v*FN))) for v in (x0,x1,y0,y1,z0,z1)];a[c[0]:c[1],c[2]:c[3],c[4]:c[5]]=m
 def dot(a,x,y,z,m,k=1):
-    x,y,z=[int(round(v)) for v in (x,y,z)]
+    """한 변이 k인 정육면체. 자리는 모서리다."""
+    x,y,z=[int(round(v*FN)) for v in (x,y,z)];k=max(1,int(round(k*FN)))
     if min(x,y,z)>=0: a[x:x+k,y:y+k,z:z+k]=m
 def ring(lo,hi,u):
     L=hi-lo;p=(u%1)*4*L;return (lo+p,lo) if p<L else (hi,lo+p-L) if p<2*L else (hi-(p-2*L),hi) if p<3*L else (lo,hi-(p-3*L))
@@ -415,28 +425,28 @@ def balloon(a,t,at=(14.5,119.5,70),f=1.):
     """줄무늬 열기구. f는 크기"""
     x,y,z=at[0],at[1],at[2]+2*S(t);g=[M(c,.05,.95) for c in ('#ff5a2b','#fff4e0','#2f7bff','#fff4e0')]
     def sh(p,q,r): rr=np.hypot(p-x,q-y)/f;h=(r-z)/f;return np.where(h>=0,rr**2+h**2<=12.2**2,(h>-15)&(rr<=12.2*np.clip(1-(np.minimum(h,0)/-17)**1.8,0,1)+.6))
-    lo,hi=(x-14*f,y-14*f,z-16*f),(x+14*f,y+14*f,z+13*f);l=[max(0,int(v)) for v in lo];h=[min(k,int(math.ceil(v))) for v,k in zip(hi,a.shape)]
-    p,q,r=np.meshgrid(*[np.arange(i,j)+.5 for i,j in zip(l,h)],indexing='ij');fill(a,sh,np.array(g,np.uint16)[((np.arctan2(q-y,p-x)/(2*math.pi)*12+12.5)%12).astype(int)%4],lo,hi)
-    bk,rp=M('#a8713c'),M('#6b4a34');b=int(round(z-15*f-8));cx,cy=int(x),int(y);w=2 if f>.8 else 1
-    a[cx-w:cx+w+1,cy-w:cy+w+1,b:b+4]=bk;a[cx-w:cx+w+1,cy-w:cy+w+1,b+3:b+4]=rp
-    for i in (-w,w):
-        for j in (-w,w): a[cx+i,cy+j,b+4:b+9]=rp
-    a[cx-1:cx+1,cy-1:cy+1,b+4:b+6]=M('#f0c09a');a[cx-1:cx+1,cy-1:cy+1,b+6:b+7]=M('#2a2020')
-    if S(t,4)>-.2: a[cx:cx+1,cy:cy+1,b+8:b+10]=M('#ffb13d',1.2,9)
+    G4=np.array(g,np.uint16);fill(a,sh,lambda p,q,r:G4[((np.arctan2(q-y,p-x)/(2*math.pi)*12+12.5)%12).astype(int)%4],(x-14*f,y-14*f,z-16*f),(x+14*f,y+14*f,z+13*f))
+    bk,rp=M('#a8713c'),M('#6b4a34');b=z-15*f-8;cx,cy=int(x),int(y);w=2 if f>.8 else 1
+    box(a,cx-w,cy-w,b,cx+w+1,cy+w+1,b+4,bk);box(a,cx-w,cy-w,b+3,cx+w+1,cy+w+1,b+4,rp)
+    for i in (-w,w+.5):
+        for j in (-w,w+.5): box(a,cx+i,cy+j,b+4,cx+i+.5,cy+j+.5,b+9,rp)
+    box(a,cx-1,cy-1,b+4,cx+1,cy+1,b+6,M('#f0c09a'));box(a,cx-1,cy-1,b+6,cx+1,cy+1,b+7,M('#2a2020'))
+    if S(t,4)>-.2: box(a,cx,cy,b+8,cx+1,cy+1,b+10,M('#ffb13d',1.2,9))
 def kite(a,t):
     x,y,z=130+2*S(t),12+2*S(t,1,.25),80+2*S(t,2);R_,Y_,B_,W_=M('#ff4d3d',.08),M('#ffd23f',.08),M('#2f7bff',.08),M('#fffaf0',.08)
-    for i in range(-14,9):                                # 화면을 마주 보는 마름모
+    e=1/FN
+    for i in np.arange(-14,9,e):                          # 화면을 마주 보는 마름모
         w=9*(1-i/9) if i>=0 else 9*(1+i/15)
-        for j in np.arange(-13,13.1,.5):
+        for j in np.arange(-13,13.1,.5*e):
             if abs(j)*.95<=w:
-                m=W_ if abs(j)<.6 or i==0 else (R_ if j<0 else Y_) if i>0 else (Y_ if j<0 else B_)
-                for e in (0,.5): dot(a,x-j*.7-e,y+j*.7-e,z+i,m)
+                m=W_ if abs(j)<.6 or 0<=i<1 else (R_ if j<0 else Y_) if i>0 else (Y_ if j<0 else B_)
+                for o in np.arange(0,1,.5*e): dot(a,x-j*.7-o,y+j*.7-o,z+i,m,e)
     for k in range(0,30):                                 # 리본 꼬리
         u=2.4*(k/30)*math.sin(k*.42-2*math.pi*t*2)
         if k%5<3: dot(a,x-u,y+u,z-15-k*.8,(R_,Y_,B_)[k//5%3],1+(k%5==1))
     hx,hy=G+3*(T+G)+21,G+30;st=M('#aab2bf')
     for k in range(0,64,3):
-        q=k/63;dot(a,hx+2+(x-hx-2)*q,hy+2+(y-hy-2)*q,B+9+(z-B-9)*q-12*math.sin(math.pi*q),st)
+        q=k/63;dot(a,hx+2+(x-hx-2)*q,hy+2+(y-hy-2)*q,B+9+(z-B-9)*q-12*math.sin(math.pi*q),st,.8)
 def fireworks(a,t):
     for (x,y,z,R_,t0,nd),(hot,mid,low) in zip(((124,19,80,17,.0,46),(94,16,73,14,.34,38),(145,12,64,11,.67,30)),(('#fff3cf','#ffb648','#ff6a2a'),('#e6f3ff','#5fb4ff','#2f6bff'),('#ffe6f3','#ff86bf','#ff3f8f'))):
         p=(t-t0)%1
@@ -465,7 +475,7 @@ def lamps(road):
                     road.b(p[0],p[1],z,p[0]+1,p[1]+1,z+1,M('#2a3040'))
                     if on: road.b(p[0],p[1],z-2,p[0]+1,p[1]+1,z,cs[(k//8+i+j)%2])
 def town(t):
-    n=4*T+5*G;a=np.zeros((n,n,TOP),np.uint16)
+    n=4*T+5*G;a=np.zeros((n*FN,n*FN,TOP*FN),np.uint16)
     rounded(a,0,1,M('#c9cfd8'),1,1);rounded(a,1,B-2,M('#f4f2ec'),1);rounded(a,B-2,B-1,M('#2f7bff',.0,2.2),1);rounded(a,B-1,B,M('#98a1b0'),1)
     road=V(a,0,0,B-1,(n,n));q=[]
     for k in range(5):
@@ -500,6 +510,6 @@ def town(t):
         kite(a,t);r=V(a,G+3*(T+G),G,B-1);r.man(19,28,1,'#ff6a1f',hair='#2a2020')
     return a,q
 def single(fn,t):
-    n=T+4;a=np.zeros((n,n,H+B),np.uint16)
+    n=T+4;a=np.zeros((n*FN,n*FN,(H+B)*FN),np.uint16)
     rounded(a,0,1,M('#c9cfd8'),1,1);rounded(a,1,B-2,M('#f4f2ec'),1);rounded(a,B-2,B-1,M('#2f7bff',0,2.2),1);rounded(a,B-1,B,M('#98a1b0'),1)
     s=V(a,2,2,B-1);fn(s,t);return a,s.q
