@@ -23,7 +23,7 @@ def tips(d):
     s=np.max([cv2.imread(f,cv2.IMREAD_UNCHANGED)[...,3] for f in sorted(glob.glob(d+'/*.png'))[::12]],0)>=250;x=np.where(s.any(0))[0];return int(x[0]),int(x[-1])+1
 if __name__=='__main__':
     d,out,fps=sys.argv[1].rstrip('/'),sys.argv[2],float(sys.argv[3]);SIZES=[tuple(int(v) for v in s.split(':')) for s in sys.argv[4].split(',')]
-    start=float(sys.argv[5]) if len(sys.argv)>5 else 0;LABEL=os.environ.get('LABEL');ONCE=bool(os.environ.get('ONCE'));cv2.setNumThreads(3)
+    start=float(sys.argv[5]) if len(sys.argv)>5 else 0;LABEL=os.environ.get('LABEL');ONCE=bool(os.environ.get('ONCE'));EDGE=float(os.environ.get('EDGE','.55'));cv2.setNumThreads(3)
     fs=sorted(glob.glob(d+'/*.png'));k0=round(start*len(fs))%len(fs);fs=fs[k0:]+fs[:k0]
     y0,y1,x0,x1=[int(v) for v in os.environ['BOX'].split(',')] if os.environ.get('BOX') else box([d])
     F=[cv2.imread(f,cv2.IMREAD_UNCHANGED)[y0:y1,x0:x1] for f in fs];n=len(F);h,w=F[0].shape[:2]
@@ -52,11 +52,14 @@ if __name__=='__main__':
         if SUB: a,c=SUB[int(small)];l,q=max(0,-a),max(0,a+c-o.shape[1]);o=np.pad(o,((0,0),(l,q),(0,0)))[:,a+l:a+l+c]
         gw=o.shape[1];gh=o.shape[0];nn=gw*.05;X,Y=np.meshgrid(np.arange(gw),np.arange(gh));dd=np.clip(np.minimum(np.minimum(X,gw-1-X),np.minimum(Y,gh-1-Y))/nn,0,1);dd=(dd*dd*(3-2*dd))[...,None]
         o=np.where(o[...,3:]<250,o*dd,o)                                              # 그림자가 그림 끝에서 네모나게 잘리지 않게 옅어진다
-        W-=W%2;H=round(h*W/o.shape[1]);H-=H%2;o=cv2.resize(o,(W,H),interpolation=cv2.INTER_AREA);al=np.clip(o[...,3:],0,255);al=np.where(al<44,al*al/44,al)
+        W-=W%2;d=W-gw
+        if abs(d)<=2: l=max(0,d//2);r=max(0,d-l);H=gh-gh%2;o=np.pad(o,((0,0),(l,r),(0,0)))[:H,:W]          # 폭이 맞으면 줄이거나 늘리지 않는다. 다시 맞추는 순간 모서리가 번진다
+        else: H=round(gh*W/gw);H-=H%2;o=cv2.resize(o,(W,H),interpolation=cv2.INTER_AREA)
+        al=np.clip(o[...,3:],0,255);al=np.where(al<44,al*al/44,al)
         rgb=np.where(al>0,o[...,:3]*255/np.maximum(np.clip(o[...,3:],0,255),1),0).clip(0,255)
         mk=(al[...,0]>8).astype(np.uint8);bl=cv2.blur(rgb*mk[...,None],(9,9))/np.maximum(cv2.blur(mk.astype(np.float32),(9,9)),1e-3)[...,None];rgb=np.where(mk[...,None]>0,rgb,bl)
         g=rgb.mean(-1,keepdims=True);rgb=g+(rgb-g)*(1.12 if night else 1.07);rgb=(rgb/255-.5)*(1.08 if night else 1.03)+.5;rgb*=255          # 색을 조금 진하게
-        e=rgb-cv2.GaussianBlur(rgb,(0,0),.9);e*=np.clip((np.abs(e)-1.5)/3,0,1)*(al>200);rgb=(rgb+np.clip(e*.55,-16,16)).clip(0,255)        # 모서리만 또렷하게, 면의 잔 노이즈는 그대로 둔다
+        e=rgb-cv2.GaussianBlur(rgb,(0,0),.9);e*=np.clip((np.abs(e)-1.5)/3,0,1)*(al>200);rgb=(rgb+np.clip(e*EDGE,-16,16)).clip(0,255)        # 모서리만 또렷하게, 면의 잔 노이즈는 그대로 둔다
         im=Image.fromarray(np.concatenate([rgb[...,::-1],al],-1).round().clip(0,255).astype(np.uint8))
         if not (LABEL and small): return im                                           # 이름표는 휴대폰 그림에만 넣는다. PC는 옆에 벡터 글자를 따로 둔다
         # 간판은 바탕색을 스스로 가져 어느 테마에서도 읽힌다. 한 줄 소개는 양쪽 바탕에서 모두 읽히는 회색으로 쓴다

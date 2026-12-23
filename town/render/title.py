@@ -1,4 +1,4 @@
-"""입체 제목. 글자를 정육면체로 세우고 차례로 뛰게 한다. title.py <wide|tall> <낮밤 0,1> <폭> <높이> <시작> <끝> <전체> <패스> <출력>"""
+"""입체 제목. 글자를 정육면체로 세우고 차례로 뛰게 한다. title.py <wide|tall> <낮밤 0,1> <한 칸 픽셀> <시작> <끝> <전체> <패스> <출력>"""
 import sys,os,math,time
 from render import *
 import models
@@ -8,7 +8,7 @@ FONT=HERE+'/'+('font.ttf' if os.path.exists(HERE+'/font.ttf') else 'kd.ttf')
 COL=dict(zip('나의놀이터',('#ff6a1f','#ffc21f','#2f7bff','#22a565','#ff6fae')))
 TILT=dict(zip('나의놀이터',(-5,4,-2,6,-5)))
 SIDE=dict(zip('나의놀이터',('#b8400a','#c98500','#1450c4','#0f6e3f','#d23f80')))
-PX=50; DEP=6; PAD=11               # 글자 크기, 두께, 양끝 굴 자리
+PX=50; DEP=6; PAD=10               # 글자 크기, 두께, 양끝 굴 자리
 TALL=dict(놀=1.1);SEMI=dict(놀=HERE+'/font6.ttf')      # 획이 많은 글자는 조금 늘이고 한 단계 얇은 글꼴을 써서 획 사이를 벌린다
 def glyph(ch):
     """글자 하나를 기울여 그린 뒤 빈 가장자리를 뗀 칸 배열로 돌려준다."""
@@ -109,10 +109,10 @@ def stand(a,at,TK,t,c,dy,top,hair,bx,z0=0,amp=9):
     """글자 위에 선 아이. 글자보다 높이 떴다가 조금 늦게 내린다."""
     x,(h,g)=at[c];z=z0+h-int(np.nonzero(GL[c][:,dy+1])[0].min());z+=max(hop(t-TK[c],amp)[0],hop(t-TK[c]-.012,amp+4,.13)[0]);brush(a,z).man(bx-5,x+dy,0,top,hair=hair)
 def wide(t):
-    A,wa=lay('나의');B,wb=lay('놀이터');SW,SS,SL=37,36,42;x0=PAD+SW;x1=x0+wa+SS;n=x1+wb+SL+PAD
+    A,wa=lay('나의');B,wb=lay('놀이터');SW,SS,SL=34,33,38;x0=PAD+SW;x1=x0+wa+SS;n=x1+wb+SL+PAD
     L=[(c,x+x0) for c,x in A]+[(c,x+x1) for c,x in B];a=np.zeros((58,n,74),np.uint16);bx=24
     TK={c:when(x+GL[c].shape[1]/2,n,.42) for c,x in L}
-    swing(a,17,PAD+8,t);seesaw(a,24,x0+wa+SS//2,t);slide(a,20,x1+wb+4,t)
+    swing(a,17,PAD+6,t);seesaw(a,24,x0+wa+SS//2,t);slide(a,20,x1+wb+4,t)
     for c,x in L: h_,sq=hop(t-TK[c]);put(a,c,bx,x,h_,sq=sq)
     at={c:(x,GL[c].shape) for c,x in L};stand(a,at,TK,t,'의',14,'#1f6bf2','#2a2020',bx);stand(a,at,TK,t,'놀',20,'#ffc53a','#6b3a1c',bx)
     track(a,n,9,-12+(n+90)*((t*1.0+.42)%1),t)
@@ -127,13 +127,14 @@ def tall(t):
     stand(a,at,TK,t,'의',14,'#1f6bf2','#2a2020',bx,z1+2,7);track(a,n,8,-12+(n+90)*((t+.45)%1),t)
     return a
 if __name__=='__main__':
-    kind=sys.argv[1];nts=[int(v) for v in sys.argv[2].split(',')];w,k0,k1,F,P=[int(v) for v in sys.argv[3:8]];out=sys.argv[8];E=17
+    # 블록 한 칸이 정확히 px 픽셀이 되게 그린다. 모서리가 픽셀 사이에 걸리지 않아 흐려지지 않는다. 깊이 한 칸은 wide 1.5픽셀, tall 2픽셀
+    kind=sys.argv[1];nts=[int(v) for v in sys.argv[2].split(',')];px,k0,k1,F,P=[int(v) for v in sys.argv[3:8]];out=sys.argv[8];dp=dict(wide=1.5,tall=2.)[kind];E=math.atan(dp/px)
     with R() as r:
         t0=time.time()
         for k in range(k0,k1):
-            a=globals()[kind](k/F);X,Y,Z=a.shape;half=Y/2;e=math.radians(E);top=Z*math.cos(e)-(-X/2+18)*math.sin(e)*0;H_=(Z*math.cos(e)+X*math.sin(e))/2;h=round(w*H_/half)
+            a=globals()[kind](k/F);X,Y,Z=a.shape;w=px*Y;h=math.ceil((Z*px+X*dp)/2)*2;zc=Z//2
             for nt in nts:
-                im=r.shot(a,[],w,h,nt,(X/2,Y/2,Z/2),half,elev=E,yaw=0,passes=round(P*1.6) if nt else P,seed=k)
+                im=r.shot(a,[],w,h,nt,(28,Y/2,zc),Y/2,elev=math.degrees(E),yaw=0,passes=round(P*1.6) if nt else P,seed=k,aw=1.,flat=math.cos(E))
                 os.makedirs(f'{out}/{kind}{nt}',exist_ok=True);Image.fromarray(im).save(f'{out}/{kind}{nt}/{k:03d}.png',compress_level=1)
         print(kind,w,h,Y,Z,round(time.time()-t0,1),flush=True)
     os._exit(0)

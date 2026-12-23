@@ -54,14 +54,14 @@ class R:
     def __exit__(s,*a): 
         try: s.b.close();s.p.stop()
         except Exception: pass
-    def shot(s,a,q,w,h,night,center,half,elev=37,spp=4,passes=32,rects=None,yaw=45,expo=None,seed=0,look=None):
+    def shot(s,a,q,w,h,night,center,half,elev=37,spp=4,passes=32,rects=None,yaw=45,expo=None,seed=0,look=None,aw=1.,flat=1.):
         K=dict(LOOK[int(night)],**(look or {}))
         N=a.shape;a,PAL,s.used=compact(a);g=np.stack([a,dist(a)],-1).transpose(2,1,0,3).astype(np.uint8);pal=[0]*1024;mat=[0]*1024
         for i,k in enumerate(PAL):
             if i: pal[i*4:i*4+4]=m.lin(k[0])+[1];mat[i*4:i*4+4]=[k[2] if night else k[1],k[3],k[4],k[5]]
         L,nl=lights(a,night,PAL);e=math.radians(elev);yw=math.radians(yaw);D=np.array([-math.cos(yw)*math.cos(e),-math.sin(yw)*math.cos(e),-math.sin(e)]);Rr=np.cross(D,[0,0,1]);Rr/=np.linalg.norm(Rr);Up=np.cross(Rr,D)
         su=np.array([.78,-.22,.92]) if not night else np.array([.55,-.5,1.0]);su/=np.linalg.norm(su);c=np.array(center,float)
-        st=dict(seed=seed,N=list(N),vox=base64.b64encode(g.tobytes()).decode(),pal=pal,mat=mat,lights=L,nl=nl,w=w,h=h,spp=spp,passes=passes,night=int(night),camO=(c-D*400).tolist(),camD=D.tolist(),camR=Rr.tolist(),camU=Up.tolist(),ext=[half,half*h/w],sun=su.tolist(),sunR=.09 if not night else .16,baseZ=0,
+        st=dict(seed=seed,N=list(N),vox=base64.b64encode(g.tobytes()).decode(),pal=pal,mat=mat,lights=L,nl=nl,w=w,h=h,spp=spp,passes=passes,night=int(night),camO=(c-D*400).tolist(),camD=D.tolist(),camR=Rr.tolist(),camU=Up.tolist(),ext=[half,half*h/w*flat],aw=aw,sun=su.tolist(),sunR=.09 if not night else .16,baseZ=0,
           sunC=K['sunC'],skyA=K['skyA'],skyB=K['skyB'],expo=expo or K['expo'],shK=.62 if not night else .55,rects=rects,
           quads=[dict(o=k['o'],u=k['u'],v=k['v'],t=uv(ATLAS[k['tex']],k.get('sub')),e=k['e'][1 if night else 0]) for k in q])
         o,er=s.g.evaluate('s=>render(s)',st).split('|');assert er=='0',er

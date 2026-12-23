@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);os.chdir(HERE)
 import render,models as m; from models import T,G,B,H,TILES
 from pack import box,tips,once
-FR,ST='frames','out';KD='font.ttf' if os.path.exists('font.ttf') else 'kd.ttf';N=4*T+5*G;W0,H0,half,TT=1752,1232,122.,.4;E=math.radians(37)
+FR,ST='frames','out';KD='font.ttf' if os.path.exists('font.ttf') else 'kd.ttf';N=4*T+5*G;W0,H0,half,TT=1782,1254,122.,.4;E=math.radians(37)
 INK='#14181f';NAME=dict(pocket=('PocketDesk OS','#2f7bff','#ffffff'),rune=('Rune Drift','#22a565',INK),rift=('RIFT','#ef3b34','#ffffff'),workroom=('Workroom Portal','#8450e6','#ffffff'),autolabel=('AutoLabel','#ff6a1f',INK),blog=('하루의 생활연구소','#ffc21f',INK),apple=('사과 팡팡','#ef3b34','#ffffff'),codex=('Codex Agent Kit','#ff6a1f',INK),claude=('Claude Agent Kit','#8450e6','#ffffff'),pang=('Ani Pang Party','#19a7e0',INK),car=('3D 쇼룸','#ff6a1f',INK),portfolio=('포트폴리오','#2f7bff','#ffffff'),cart=('CartOCR','#22a565',INK),coloring=('오늘의 색칠','#ffc21f',INK),pyxis=('Pyxis','#2b313b','#ffffff'),plaza=('유승원','#2b313b','#ffffff'))
 def pj(x,y,z):
     """칸 좌표를 렌더 그림의 픽셀로 옮긴다."""
@@ -58,7 +58,7 @@ def make_map(out):
         for i,key in enumerate(ORDER):
             px,py=P[key];pill(d,px,py,tag(key),24,*NAME[key][1:])
             if i<15: pill(d2,px,py-14,str(i+1),50,*NAME[key][1:])
-        im.alpha_composite(R.resize((w,h),Image.LANCZOS));M.alpha_composite(R2.resize((w,h),Image.LANCZOS));t=('day','night')[nt];webp(M.resize((900,round(h*900/w)),Image.LANCZOS),f'{out}/map-{t}',80)
+        im.alpha_composite(R.resize((w,h),Image.LANCZOS));M.alpha_composite(R2.resize((w,h),Image.LANCZOS));t=('day','night')[nt];webp(M.resize((1040,round(h*1040/w)),Image.LANCZOS),f'{out}/map-{t}',80)
         for r,C in enumerate(cuts):
             for c,(_,s,e) in enumerate(C): webp(im.crop((s*2,edge[r],e*2,edge[r+1])),f'{out}/map/{t}-{r}-{c}',82)
     json.dump(dict(w=w//2,h=h//2,cuts=cuts,edge=[e//2 for e in edge]),open(out+'/map/cuts.json','w'));print('지도',(w,h),[len(c) for c in cuts],'건물 픽셀 가운데 제 건물로 가는 비율',round(good/alls,3),flush=True)
@@ -76,10 +76,10 @@ def make_seek(out):
             for n_,p,_ in IT:                             # 가까이에서 본 얼굴
                 z={'빨간 풍선':12,'강아지':8,'고무 오리':9,'여우':8,'숫자 10':10}[n_];im=r.shot(a,q,480,480,nt,(p[0],p[1],p[2]-(3 if n_=='빨간 풍선' else 0)),z,passes=140 if nt else 90,seed=3);c=Image.new('RGBA',(480,480),'#dfe6ee' if not nt else '#1b2230');c.alpha_composite(Image.fromarray(im));k=Image.new('L',(960,960),0);ImageDraw.Draw(k).ellipse([8,8,952,952],fill=255);c.putalpha(k.resize((480,480),Image.LANCZOS));C.append(c)
             for mob in (0,1):                              # PC는 다섯을 한 줄로, 휴대폰은 셋과 둘로
-                w,s=(1692,260) if not mob else (640,188);rows=[C] if not mob else [C[:3],C[3:]];h=(s+74)*len(rows);S=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d=ImageDraw.Draw(S);k=0
+                w,s,g0,u=(1692,260,74,1) if not mob else (960,282,110,1.5);rows=[C] if not mob else [C[:3],C[3:]];h=(s+g0)*len(rows);S=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d=ImageDraw.Draw(S);k=0
                 for y,row in enumerate(rows):
                     for i,c in enumerate(row):
-                        g=(w-s*len(row))/(len(row)+(0 if len(row)==5 else 1)-(1 if len(row)==5 else 0));x=i*(s+g) if len(row)==5 else g+i*(s+g);S.alpha_composite(c.resize((s*2,s*2),Image.LANCZOS),(round(x*2),round(y*(s+74)*2)));pill(d,x+s/2,y*(s+74)+s+20,IT[k][0],27 if not mob else 25,'#1f6bf2','#ffffff');k+=1
+                        g=(w-s*len(row))/(len(row)+(0 if len(row)==5 else 1)-(1 if len(row)==5 else 0));x=i*(s+g) if len(row)==5 else g+i*(s+g);S.alpha_composite(c.resize((s*2,s*2),Image.LANCZOS),(round(x*2),round(y*(s+g0)*2)));pill(d,x+s/2,y*(s+g0)+s+20*u,IT[k][0],27 if not mob else 37.5,'#1f6bf2','#ffffff');k+=1
                 webp(S.resize((w,h),Image.LANCZOS),f'{out}/seek{"-m" if mob else ""}-{t}',86)
             im=still(nt);w,h=im.size;k=w/(b[3]-b[2]);A0=np.asarray(im).astype(float)
             for mob in (0,1):                              # 정답: 동네를 어둡게 덮고 찾을 것만 밝게 남긴다
@@ -89,22 +89,22 @@ def make_seek(out):
                 v=np.asarray(L.resize((w,h),Image.LANCZOS))[...,None]/255.;a_=A0.copy();g=a_[...,:3].mean(-1,keepdims=True);dim=(a_[...,:3]*.35+g*.65)*(.34 if nt else .5)+(0 if nt else 118);a_[...,:3]=a_[...,:3]*v+dim*(1-v);o_=Image.fromarray(a_.clip(0,255).astype(np.uint8))
                 S=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d=ImageDraw.Draw(S)
                 for n_,x,y,rr,ox,oy in P: d.ellipse([(x-rr)*2,(y-rr)*2,(x+rr)*2,(y+rr)*2],outline='#1f6bf2',width=round(8*K));pill(d,x+ox,y+oy,n_,25*K,'#1f6bf2','#ffffff')
-                o_.alpha_composite(S.resize((w,h),Image.LANCZOS));o_=o_ if not mob else o_.resize((900,round(h*900/w)),Image.LANCZOS);webp(o_,f'{out}/find{"-m" if mob else ""}-{t}',80)
+                o_.alpha_composite(S.resize((w,h),Image.LANCZOS));o_=o_ if not mob else o_.resize((1040,round(h*1040/w)),Image.LANCZOS);webp(o_,f'{out}/find{"-m" if mob else ""}-{t}',80)
     print('숨은 그림',[(n,round(float(pj(*p)[0])),round(float(pj(*p)[1]))) for n,p,_ in IT],flush=True)
 def make_dusk(out):
     """왼쪽부터 건물마다 차례로 해가 지거나 뜬다. 한 번만 재생하고 반대 시간에서 멈춘다."""
-    b=frame();W=1270;ims=[]
+    b=frame();W=1692;ims=[]
     for nt in (0,1):
         im=still(nt);h=round(im.height*W/im.width)//2*2;im=im.resize((W,h),Image.LANCZOS);p=Image.new('RGBA',(W,h),('#ffffff','#0d1117')[nt]);p.alpha_composite(im);air=1-np.asarray(im)[...,3:]/255. if nt==0 else np.minimum(air,1-np.asarray(im)[...,3:]/255.);ims.append(np.asarray(p)[...,:3].astype(np.float32))
     own,K=owner(b,W,h);D=np.tile(np.linspace(0,.5,W)[None],(h,1));C={i:tilepos(k) for i,k in enumerate(K)}
     for i,(x,y) in C.items(): D[own==i]=float((pj(x,y,B)[0]-b[2])/(b[3]-b[2]))*.72+.05
-    mk=Image.new('L',(W*2,h*2),0);ImageDraw.Draw(mk).rounded_rectangle((0,0,W*2-1,h*2-1),44,fill=255);al=np.asarray(mk.resize((W,h),Image.LANCZOS));bg=np.linspace(0,1,W)[None].repeat(h,0)*0
+    mk=Image.new('L',(W*2,h*2),0);ImageDraw.Draw(mk).rounded_rectangle((0,0,W*2-1,h*2-1),58,fill=255);al=np.asarray(mk.resize((W,h),Image.LANCZOS));bg=np.linspace(0,1,W)[None].repeat(h,0)*0
     yy=np.linspace(0,1,h)[:,None,None];glow=np.array([104,72,150.])*(1-yy)+np.array([255,158,96.])*yy              # 노을은 위가 보라, 아래가 주황
     for d,(p,q) in enumerate(((0,1),(1,0))):
         F=[]
         for f in range(34):
             t=f/33*1.12;v=np.clip((t-D)/.16,0,1);v[own<0]=np.clip((t-.12)/.75,0,1);v=(v*v*(3-2*v))[...,None];c=ims[p]*(1-v)+ims[q]*v;flash=(np.clip(1-np.abs((t-D)/.16-.55)/.3,0,1)*(own>=0))[...,None]
             c=c+(glow-c)*air*(4*v*(1-v))**1.2*.85;c=c+flash*(26 if q else 16)*np.array([1,.86,.55]);F.append(Image.fromarray(np.dstack([c.clip(0,255),al]).astype(np.uint8)))
-        n=f'{out}/switch-{("day","night")[q]}';F[0].save(n+'.avif',save_all=True,append_images=F[1:],duration=[500]+[83]*33,quality=46,speed=5,subsampling='4:2:0',codec='aom',max_threads=3)
+        n=f'{out}/switch-{("day","night")[q]}';F[0].save(n+'.avif',save_all=True,append_images=F[1:],duration=[500]+[83]*33,quality=40,speed=5,subsampling='4:2:0',codec='aom',max_threads=3)
         once(n+'.avif');webp(F[-1],n,80);print(n,os.path.getsize(n+'.avif')//1024,'KB',flush=True)
 if __name__=='__main__': dict(map=make_map,seek=make_seek,dusk=make_dusk)[sys.argv[1]](os.path.abspath(sys.argv[2]) if os.path.isabs(sys.argv[2]) else os.path.join(HERE,sys.argv[2]));os._exit(0)
