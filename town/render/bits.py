@@ -1,0 +1,77 @@
+"""커밋 농장의 밭·작물과 방문자 집 스프라이트. bits.py <출력 폴더>"""
+import sys,os,subprocess
+from render import *
+from models import M,V,rounded,H,W,INK
+L=20
+def gable(s,x0,y0,x1,y1,z,m,m2=None):
+    k=0
+    while x0-1+k<x1+1-k: s.b(x0-1+k,y0-1,z+k,x1+1-k,y1+1,z+k+1,m if k%2==0 or not m2 else m2);k+=1
+    return z+k
+wn=lambda:M('#ffd98a',.12,6); dr=lambda:M('#7a4a2c')
+def mail(s,c): s.b(17,3,1,18,4,4,M('#5b6472'));s.b(16,2,4,19,5,6,M(c))
+def bush(s,x,y,r=1.8): s.sph(x,y,2,r,M('#58a64a'))
+def blue(s):
+    s.b(4,5,1,14,16,9,M(W));gable(s,4,5,14,16,9,M('#1f6bf2'),M('#1a5cd6'));s.b(6,13,12,8,15,18,M('#c9ced6'));s.b(13,9,1,14.6,12,6,dr());s.b(13,6,4,14.4,8,7,wn());s.b(13,13,4,14.4,15,7,wn());s.b(7,15,4,11,16.4,7,wn());mail(s,'#1f6bf2');s.man(16,12,1,'#1f6bf2');bush(s,16,17.5)
+def orange(s):
+    s.b(4,4,1,13,15,8,M(W));s.b(4,4,8,13,15,9,M('#ff6a1f'));s.b(4,6,9,11,15,15,M('#ffe9d6'));s.b(3,5,15,12,16,17,M('#ff6a1f'));s.b(12,6,1,13.6,9,6,dr());s.b(12,11,3,13.4,14,6,wn());s.b(10,8,11,11.4,10,14,wn());s.b(10,12,11,11.4,14,14,wn());s.b(6,14,3,10,15.4,6,wn());s.b(6,14,11,9,15.4,14,wn());mail(s,'#ff6a1f');s.man(16,10,1,'#ff6a1f',hair='#6b3a1c');bush(s,5,17.5);bush(s,16,17)
+def green(s):
+    g=M('#bfe8d6',.06,.75,f=.08,r=.1);fr=M('#1f8a5b');s.b(4,4,1,14,16,8,g)
+    for q in (4,8,12,15): s.b(13,q,1,14.5,q+1,9,fr);s.b(4,q,8,14.5,q+1,9,fr)
+    for q in (4,8,13): s.b(q,15,1,q+1,16.5,9,fr)
+    k=gable(s,5,5,13,15,9,g,fr);s.b(13,8,1,14.6,8.6+3,7,M('#2ea56e'));s.b(4,4,1,15,17,2,M('#c8b28c'));[s.sph(x,17.6,2,1.4,M(c)) for x,c in ((6,'#ff5d73'),(10,'#ffd93b'),(14,'#ff5d73'))];mail(s,'#2ea56e');s.man(16,10,1,'#2ea56e',hair='#20262f')
+def yellow(s):
+    a,b=M('#ffc53a'),M('#f0ad1c');k=0
+    for k in range(12): s.b(3+k*.55,4+k*.55,1+k,15-k*.55,16-k*.55,2+k,a if (k//2)%2==0 else b)
+    for z in range(1,7): s.b(12,10-(6-z)*.4,z,16-z*.5,10+(6-z)*.4+1,z+1,M('#5a3d12') if z<5 else a)
+    s.b(8.5,9.5,13,9.5,10.5,18,M('#8b6b3e'));s.b(8,10,15,9,14,18,M('#e2502e'));s.cyl(16.5,16.5,1,2,1.8,M('#737985'));s.cyl(16.5,16.5,2,5,1.2,M('#ff8a2a',1,9),.3);s.man(16,4,1,'#e2502e',hair='#c98a2a')
+def pink(s):
+    p,q=M('#ff9ec7'),M('#f27fb0');s.cyl(9,9,1,15,5,p);[s.cyl(9,9,z,z+1,5.3,q) for z in (1,8,14)];s.cyl(9,9,15,24,6,M('#8a4fe0'),.4);s.b(8.5,8.5,23,9.5,9.5,26,M('#ffd93b',.4,5));s.b(12,8,1,14.6,11,6,dr());s.b(13,8,10,14.4,10,13,wn());s.b(8,13,4,10,14.4,7,wn());s.b(8,13,10,10,14.4,13,wn());mail(s,'#8a4fe0');s.man(16,10,1,'#8a4fe0',hair='#e8c15a');bush(s,16,17);bush(s,4,17)
+def white(s):
+    i,j=M('#eef6ff'),M('#c7dcf2');s.sph(8.5,9.5,1,7.6,i);
+    for z in (3,6): s.f(lambda x,y,c:((x-8.5)**2+(y-9.5)**2+(c-1)**2<=7.7**2)&((x-8.5)**2+(y-9.5)**2+(c-1)**2>=6.6**2)&(np.abs(c-z-.5)<.5),j,(0,0,0),(L,L,12))
+    s.b(12,7,1,18,13,7,i);s.b(12,7,6,18,13,7,j);s.b(17,8.6,1,18.4,11.6,5,M('#ffcf7a',.3,7));s.sph(5,17,2.6,2,i);s.sph(5,17,5.6,1.4,i);s.b(6,16.6,5,8,17.4,6,M('#ff8a2a'));s.man(16,15,1,'#38b6ff',hair='#38b6ff')
+def empty(s):
+    d=M('#aeb8c6')
+    for k in range(2,18,4): s.b(k,2,1,k+2,3,2,d);s.b(k,17,1,k+2,18,2,d);s.b(2,k,1,3,k+2,2,d);s.b(17,k,1,18,k+2,2,d)
+    s.b(9,9.5,1,10,10.5,7,M('#8b6b3e'));s.b(10,5,6,11,15,14,M('#1f6bf2',.05,.9));b=M('#ffffff',.2,2.2);s.b(10.6,7,9.4,12,13,11,b);s.b(10.6,9,7,12,11,13,b)
+HOUSES=dict(blue=blue,orange=orange,green=green,yellow=yellow,pink=pink,white=white,empty=empty)
+def lot(fn):
+    n=L+2;a=np.zeros((n,n,34),np.uint8);rounded(a,0,2,M('#f4f2ec'),2.2);rounded(a,2,3,M('#2f7bff',0,2.2),2.2);rounded(a,3,4,M('#98a1b0'),2.2)
+    s=V(a,1,1,3,(L,L));s.ground(M('#9ad06a') if fn is not empty else M('#d5dce6'));import models;fn(s);return a
+def field():
+    c=6;X,Y=7*c+4,7*c+4;a=np.zeros((X,Y,8),np.uint8);rounded(a,0,3,M('#f4f2ec'),3);rounded(a,3,4,M('#2f7bff',0,2.2),3);rounded(a,4,5,M('#98a1b0'),3);a[2:-2,2:-2,4]=M('#7a5138')
+    for i in range(7):
+        for j in range(7): a[2+i*c+1:2+i*c+5,2+j*c+1:2+j*c+5,4]=M('#93664a')
+    return a
+def crop(k):
+    a=np.zeros((14,14,18),np.uint8);s=V(a,4,4,0,(10,10));x=y=3
+    g,g2=M('#57b84a'),M('#3f9a3c')
+    if k==1: s.b(2.5,2.5,0,3.5,3.5,2,g);s.b(1.5,2.5,1,4.5,3.5,2,g)
+    if k==2: s.b(1,1,0,5,5,2,g2);s.b(2,2,2,4,4,4,g)
+    if k==3: s.b(1,1,0,5,5,3,g2);s.b(2,2,3,4,4,6,g);s.b(1,1,3,2,2,5,M('#ffcf3a',.1,1.2));s.b(4,3,3,5,4,5,M('#ffcf3a',.1,1.2));s.b(2,4,3,3,5,6,M('#ffcf3a',.1,1.2))
+    if k==4: s.b(2.4,2.4,0,3.6,3.6,7,g2);s.b(1,2,2,5,4,3,g);b=M('#2f7bff',.1,3.4);s.b(1,2,7,5,4,9,b);s.b(2,1,7,4,5,9,b);s.b(2,2,8,4,4,10,M('#ffd93b',.2,5))
+    return a
+def tractor():
+    a=np.zeros((26,30,20),np.uint8);s=V(a,6,4,0,(16,24));r=M('#e8402f');k=M('#1b1f27')
+    s.b(3,4,3,9,18,7,r);s.b(3,4,7,9,10,13,M('#bfe0ff',.05,1.5,f=.08));s.b(2,3,13,10,11,14,r);s.b(5,15,7,6,16,11,k);s.b(4,18,4,8,19,6,M('#fff1c0',.8,9))
+    for x in (1,9): s.f(lambda X,Y,Z,x=x:((Y-7)**2+(Z-4)**2<=16)&(X>=x)&(X<x+2),k);s.f(lambda X,Y,Z,x=x:((Y-16)**2+(Z-2.6)**2<=6.8)&(X>=x)&(X<x+2),k)
+    s.f(lambda X,Y,Z:((Y-7)**2+(Z-4)**2<=3)&(X>=10.5)&(X<12),M('#ffc53a'));return a
+def save(im,p,q=84):
+    t=p+'.png';Image.fromarray(im).save(t);subprocess.run(['cwebp','-quiet','-q',str(q),'-alpha_q','100','-m','6',t,'-o',p+'.webp'],check=True)
+SCALE=dict(house=6.6,field=6.0,crop=6.0)      # 복셀 하나의 픽셀 수
+def shoot(r,a,sc,nt,mx,my,zh,P=70):
+    X,Y,Z=a.shape;e=math.radians(37);c=(X/2,Y/2,0);wv=(X+Y)/math.sqrt(2)+2*mx;w=int(round(wv*sc/2)*2)
+    lowv=(X+Y)/2/math.sqrt(2)*math.sin(e)+my;top=lowv+zh*math.cos(e)
+    hv=lowv+top;h=int(round(hv*sc/2)*2);cz=(top-lowv)/2/math.cos(e)
+    return r.shot(a,[],w,h,nt,(X/2,Y/2,cz),w/sc/2,passes=P),dict(w=w/sc,h=h/sc,ox=w/sc/2,oy=h/sc/2+cz*math.cos(e))
+if __name__=='__main__':
+    out=sys.argv[1];os.makedirs(out,exist_ok=True);meta={}
+    with R() as r:
+        import json
+        for nt in (0,1):
+            for k,f in HOUSES.items(): im,mt=shoot(r,lot(f),6.6,nt,6,5,27);save(im,f'{out}/house-{k}-{nt}');meta['house-'+k]=mt
+            im,mt=shoot(r,field(),6,nt,6,6,5);save(im,f'{out}/field-{nt}');meta['field']=dict(mt,side=46)
+            for k in range(1,5): im,mt=shoot(r,crop(k),6,nt,0,0,8,120);save(im,f'{out}/crop{k}-{nt}');meta[f'crop{k}']=mt
+            im,mt=shoot(r,tractor(),6,nt,0,0,13,120);save(im,f'{out}/tractor-{nt}');meta['tractor']=mt
+        json.dump(meta,open(out+'/meta.json','w'),indent=1)
+    print(meta);os._exit(0)
