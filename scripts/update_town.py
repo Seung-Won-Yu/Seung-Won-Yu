@@ -228,7 +228,7 @@ def street(residents, night, mobile):
     columns, width = (4, 420) if mobile else (8, 846)
     cell = width / columns
     scale = (cell + 8) / META['house-blue']['w']
-    row, top = (138, 34) if mobile else (134, 26)
+    row, top = (138, 62) if mobile else (134, 52)   # 위쪽 하늘로 열기구가 지나간다
     height = top + row * (LOTS // columns) + 4
     shown = residents[:1] + (residents[1:][-(LOTS - 1):] if len(residents) > 1 else [])
     free = LOTS - len(shown)
@@ -245,8 +245,12 @@ def street(residents, night, mobile):
         body.append(f'<g{mark}><use href="#house-{house}" x="{cx:.1f}" y="{cy:.1f}"/></g>')
         if name:
             body.append(f'<text class="i s" x="{cx:.1f}" y="{cy + 49:.1f}" text-anchor="middle">{escape(name)}</text>')
+    half, rest = width / 2 + 45, width * .2          # 멈춘 그림에서는 오른쪽 위에 떠 있다
+    body.append(f'<g class="b"><g class="c"><use href="#balloon" x="{width / 2 + rest:.1f}" y="{top + 60:.1f}"/></g></g>')
     css = '.n{animation:n 3.2s cubic-bezier(.3,1.5,.5,1) infinite}@keyframes n{0%,60%,to{transform:none}72%{transform:translateY(-9px)}84%{transform:none}91%{transform:translateY(-3px)}}'
-    defs = ''.join(sprite('house-' + h, night, scale) for h in sorted({h for h, _ in lots}))
+    css += (f'.b{{animation:b 44s linear -14s infinite}}@keyframes b{{from{{transform:translateX({-half - rest:.0f}px)}}to{{transform:translateX({half - rest:.0f}px)}}}}'
+            '.c{animation:c 5s ease-in-out infinite alternate}@keyframes c{to{transform:translateY(7px)}}')
+    defs = ''.join(sprite('house-' + h, night, scale) for h in sorted({h for h, _ in lots})) + sprite('balloon', night, scale)
     title = f'입주민 거리. 주민 {len(residents)}명: ' + ', '.join(r['login'] for r in shown)
     return page(width, height, night, mobile, title, defs, css, ''.join(body))
 

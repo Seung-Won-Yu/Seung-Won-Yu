@@ -56,7 +56,7 @@ void main(){vec4 A=vec4(0),B=vec4(0);
    if(b==0){float mx=max(h.em.r,max(h.em.g,h.em.b));L+=T*h.em*(mx>1.1?(1.1+.25*log(mx/1.1))/mx:1.);}else if(spec)L+=T*min(h.em,vec3(.45));
    float F=q.g+(1.-q.g)*pow(1.-max(dot(-d,h.n),0.),5.)*step(.001,q.g);
    if(R()<F){vec3 rr=reflect(d,h.n);float u=R()*6.2831853,z=R()*2.-1.,r=sqrt(1.-z*z);d=normalize(rr+vec3(r*cos(u),r*sin(u),z)*q.b*.6);if(dot(d,h.n)<0.)d=reflect(d,h.n);o=p;T*=mix(vec3(1),h.alb,q.a);spec=true;continue;}
-   T*=h.alb*(h.q>=0&&qO[h.q].w>0.?.15:1.);L+=T*direct(p,h.n);spec=false;o=p;d=cosH(h.n);
+   T*=h.alb*(h.q>=0&&qO[h.q].w>0.?.15:1.);{vec3 di=T*direct(p,h.n);if(night==1)di=min(di,vec3(b==0?3.2:.45));L+=di;}spec=false;o=p;d=cosH(h.n);
    if(b>1){float k=max(T.x,max(T.y,T.z));if(R()>k)break;T/=k;}
   }
   if(!catcher){L=min(L,vec3(24));A+=vec4(L,al);}

@@ -20,16 +20,27 @@ def dist(a,k=7):
             p=o.copy();sl=[slice(None)]*3;sr=[slice(None)]*3;sl[ax]=slice(1,None);sr[ax]=slice(None,-1);p[tuple(sl)]|=o[tuple(sr)];p[tuple(sr)]|=o[tuple(sl)];o=p
         d[(d==k)&o]=i
     return d
-def lights(a,night):
+def compact(a):
+    """장면에 실제로 쓰인 재질만 255개 안으로 추린다. 넘치면 빛나지 않는 비슷한 색부터 합친다."""
+    c=np.bincount(a.ravel(),minlength=len(m.PAL));u=[i for i in np.nonzero(c)[0] if i];to={i:i for i in u}
+    while len(set(to.values()))>254:
+        v=sorted(set(to.values()));f=[i for i in v if not m.PAL[i][1] and not m.PAL[i][2] and not m.PAL[i][5]];C=np.array([m.lin(m.PAL[i][0]) for i in f])**.45
+        d=((C[:,None]-C[None])**2).sum(-1)+np.eye(len(f))*9;x,y=divmod(int(d.argmin()),len(f));x,y=(f[x],f[y]) if c[f[x]]>=c[f[y]] else (f[y],f[x]);c[x]+=c[y]
+        for k in to:
+            if to[k]==y: to[k]=x
+    v=sorted(set(to.values()));ix={i:k+1 for k,i in enumerate(v)};l=np.zeros(len(m.PAL),np.uint8)
+    for i in u: l[i]=ix[to[i]]
+    return l[a],[None]+[m.PAL[i] for i in v],len(u)
+def lights(a,night,PAL):
     e=np.zeros(256)
-    for i,k in enumerate(m.PAL):
+    for i,k in enumerate(PAL):
         if i: e[i]=k[2] if night else k[1]
     z=e[a]>0;pad=np.pad(a>0,1);full=pad[2:,1:-1,1:-1]&pad[:-2,1:-1,1:-1]&pad[1:-1,2:,1:-1]&pad[1:-1,:-2,1:-1]&pad[1:-1,1:-1,2:]&pad[1:-1,1:-1,:-2];z&=~full
     p=np.argwhere(z);
     if len(p)>4096: r=np.random.RandomState(1).choice(len(p),4096,False);sc=len(p)/4096;p=p[np.sort(r)]
     else: sc=1
     L=[]
-    for x,y,zz in p: c=m.PAL[a[x,y,zz]];k=e[a[x,y,zz]]*sc;L+=[float(x),float(y),float(zz)]+[v*k for v in m.lin(c[0])]
+    for x,y,zz in p: c=PAL[a[x,y,zz]];k=e[a[x,y,zz]]*sc;L+=[float(x),float(y),float(zz)]+[v*k for v in m.lin(c[0])]
     return L,len(p)
 class R:
     def __enter__(s):
@@ -38,10 +49,10 @@ class R:
         try: s.b.close();s.p.stop()
         except Exception: pass
     def shot(s,a,q,w,h,night,center,half,elev=37,spp=4,passes=32,rects=None,yaw=45,expo=None,seed=0):
-        N=a.shape;g=np.stack([a,dist(a)],-1).transpose(2,1,0,3).astype(np.uint8);pal=[0]*1024;mat=[0]*1024
-        for i,k in enumerate(m.PAL):
+        N=a.shape;a,PAL,s.used=compact(a);g=np.stack([a,dist(a)],-1).transpose(2,1,0,3).astype(np.uint8);pal=[0]*1024;mat=[0]*1024
+        for i,k in enumerate(PAL):
             if i: pal[i*4:i*4+4]=m.lin(k[0])+[1];mat[i*4:i*4+4]=[k[2] if night else k[1],k[3],k[4],k[5]]
-        L,nl=lights(a,night);e=math.radians(elev);yw=math.radians(yaw);D=np.array([-math.cos(yw)*math.cos(e),-math.sin(yw)*math.cos(e),-math.sin(e)]);Rr=np.cross(D,[0,0,1]);Rr/=np.linalg.norm(Rr);Up=np.cross(Rr,D)
+        L,nl=lights(a,night,PAL);e=math.radians(elev);yw=math.radians(yaw);D=np.array([-math.cos(yw)*math.cos(e),-math.sin(yw)*math.cos(e),-math.sin(e)]);Rr=np.cross(D,[0,0,1]);Rr/=np.linalg.norm(Rr);Up=np.cross(Rr,D)
         su=np.array([.78,-.22,.92]) if not night else np.array([.55,-.5,1.0]);su/=np.linalg.norm(su);c=np.array(center,float)
         st=dict(seed=seed,N=list(N),vox=base64.b64encode(g.tobytes()).decode(),pal=pal,mat=mat,lights=L,nl=nl,w=w,h=h,spp=spp,passes=passes,night=int(night),camO=(c-D*400).tolist(),camD=D.tolist(),camR=Rr.tolist(),camU=Up.tolist(),ext=[half,half*h/w],sun=su.tolist(),sunR=.09 if not night else .16,baseZ=0,
           sunC=[2.75,2.5,2.2] if not night else [.17,.23,.42],skyA=[.62,.78,1.05] if not night else [.05,.07,.16],skyB=[.75,.72,.68] if not night else [.03,.03,.06],expo=expo or (.86 if not night else 1.7),shK=.62 if not night else .55,rects=rects,

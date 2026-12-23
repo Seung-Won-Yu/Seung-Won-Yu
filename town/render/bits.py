@@ -1,7 +1,7 @@
 """커밋 농장의 밭·작물과 방문자 집 스프라이트. bits.py <출력 폴더>"""
 import sys,os,subprocess
 from render import *
-from models import M,V,rounded,H,W,INK
+from models import M,V,rounded,balloon,H,W,INK
 L=20
 def gable(s,x0,y0,x1,y1,z,m,m2=None):
     k=0
@@ -36,15 +36,15 @@ def empty(s):
     s.b(9,9.5,1,10,10.5,7,M('#8b6b3e'));s.b(10,5,6,11,15,14,M('#1f6bf2',.05,.9));b=M('#ffffff',.2,2.2);s.b(10.6,7,9.4,12,13,11,b);s.b(10.6,9,7,12,11,13,b)
 HOUSES=dict(blue=blue,orange=orange,green=green,yellow=yellow,pink=pink,white=white,empty=empty)
 def lot(fn):
-    n=L+2;a=np.zeros((n,n,34),np.uint8);rounded(a,0,2,M('#f4f2ec'),2.2);rounded(a,2,3,M('#2f7bff',0,2.2),2.2);rounded(a,3,4,M('#98a1b0'),2.2)
+    n=L+2;a=np.zeros((n,n,34),np.uint16);rounded(a,0,2,M('#f4f2ec'),1);rounded(a,2,3,M('#2f7bff',0,2.2),1);rounded(a,3,4,M('#98a1b0'),1)
     s=V(a,1,1,3,(L,L));s.ground(M('#9ad06a') if fn is not empty else M('#d5dce6'));import models;fn(s);return a
 def field():
-    c=6;X,Y=7*c+4,7*c+4;a=np.zeros((X,Y,8),np.uint8);rounded(a,0,3,M('#f4f2ec'),3);rounded(a,3,4,M('#2f7bff',0,2.2),3);rounded(a,4,5,M('#98a1b0'),3);a[2:-2,2:-2,4]=M('#7a5138')
+    c=6;X,Y=7*c+4,7*c+4;a=np.zeros((X,Y,8),np.uint16);rounded(a,0,3,M('#f4f2ec'),1);rounded(a,3,4,M('#2f7bff',0,2.2),1);rounded(a,4,5,M('#98a1b0'),1);a[2:-2,2:-2,4]=M('#7a5138')
     for i in range(7):
         for j in range(7): a[2+i*c+1:2+i*c+5,2+j*c+1:2+j*c+5,4]=M('#93664a')
     return a
 def crop(k):
-    a=np.zeros((14,14,18),np.uint8);s=V(a,4,4,0,(10,10));x=y=3
+    a=np.zeros((14,14,18),np.uint16);s=V(a,4,4,0,(10,10));x=y=3
     g,g2=M('#57b84a'),M('#3f9a3c')
     if k==1: s.b(2.5,2.5,0,3.5,3.5,2,g);s.b(1.5,2.5,1,4.5,3.5,2,g)
     if k==2: s.b(1,1,0,5,5,2,g2);s.b(2,2,2,4,4,4,g)
@@ -52,10 +52,12 @@ def crop(k):
     if k==4: s.b(2.4,2.4,0,3.6,3.6,7,g2);s.b(1,2,2,5,4,3,g);b=M('#2f7bff',.1,3.4);s.b(1,2,7,5,4,9,b);s.b(2,1,7,4,5,9,b);s.b(2,2,8,4,4,10,M('#ffd93b',.2,5))
     return a
 def tractor():
-    a=np.zeros((26,30,20),np.uint8);s=V(a,6,4,0,(16,24));r=M('#e8402f');k=M('#1b1f27')
+    a=np.zeros((26,30,20),np.uint16);s=V(a,6,4,0,(16,24));r=M('#e8402f');k=M('#1b1f27')
     s.b(3,4,3,9,18,7,r);s.b(3,4,7,9,10,13,M('#bfe0ff',.05,1.5,f=.08));s.b(2,3,13,10,11,14,r);s.b(5,15,7,6,16,11,k);s.b(4,18,4,8,19,6,M('#fff1c0',.8,9))
     for x in (1,9): s.f(lambda X,Y,Z,x=x:((Y-7)**2+(Z-4)**2<=16)&(X>=x)&(X<x+2),k);s.f(lambda X,Y,Z,x=x:((Y-16)**2+(Z-2.6)**2<=6.8)&(X>=x)&(X<x+2),k)
     s.f(lambda X,Y,Z:((Y-7)**2+(Z-4)**2<=3)&(X>=10.5)&(X<12),M('#ffc53a'));return a
+def sky():
+    a=np.zeros((22,22,46),np.uint16);balloon(a,.05,(11,11,31),.68);return a
 def save(im,p,q=84):
     t=p+'.png';Image.fromarray(im).save(t);subprocess.run(['cwebp','-quiet','-q',str(q),'-alpha_q','100','-m','6',t,'-o',p+'.webp'],check=True)
 SCALE=dict(house=6.6,field=6.0,crop=6.0)      # 복셀 하나의 픽셀 수
@@ -73,5 +75,6 @@ if __name__=='__main__':
             im,mt=shoot(r,field(),6,nt,6,6,5);save(im,f'{out}/field-{nt}');meta['field']=dict(mt,side=46)
             for k in range(1,5): im,mt=shoot(r,crop(k),6,nt,0,0,8,120);save(im,f'{out}/crop{k}-{nt}');meta[f'crop{k}']=mt
             im,mt=shoot(r,tractor(),6,nt,0,0,13,120);save(im,f'{out}/tractor-{nt}');meta['tractor']=mt
+            im,mt=shoot(r,sky(),6.6,nt,0,0,46,120);im=im.copy();im[...,3]=np.clip((im[...,3].astype(int)-176)*255//79,0,255);save(im,f'{out}/balloon-{nt}');meta['balloon']=mt
         json.dump(meta,open(out+'/meta.json','w'),indent=1)
     print(meta);os._exit(0)

@@ -1,38 +1,55 @@
-"""프레임을 앞뒤로 섞어 노이즈를 없애고 투명 AVIF로 묶는다. pack.py <폴더> <출력.avif> <fps> <화질> [폭] [순환=1]"""
+"""프레임의 노이즈를 지우고 투명 AVIF로 묶는다.
+pack.py <프레임 폴더> <출력 이름> <fps> <폭:화질[,폭:화질…]> [시작 지점 0~1]
+출력: <이름>.avif, <이름>-s.avif(둘째 크기, 휴대폰용), <이름>-still.png(움직임을 끈 사람이 보는 첫 장면)
+환경 변수 LABEL은 그림 아래 이름표, BOX는 여러 그림을 똑같이 자를 위,아래,왼,오른쪽 좌표"""
 import sys,glob,os,numpy as np,cv2
-d,out,fps,crf=sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4];W=int(sys.argv[5]) if len(sys.argv)>5 else 0;loop=int(sys.argv[6]) if len(sys.argv)>6 else 1
-cv2.setNumThreads(5)
-fs=sorted(glob.glob(d+'/*.png'));F=[]
-for f in fs:
-    a=cv2.imread(f,cv2.IMREAD_UNCHANGED).astype(np.float32);a[...,:3]*=a[...,3:]/255;F.append(a)
-h,w=F[0].shape[:2];W=W or w;H=round(h*W/w);H-=H%2;W-=W%2;n=len(F);R=min(7,n//3)
-small=[cv2.blur(a,(5,5)) for a in F]
-def one(i):
-    acc=F[i].copy();ws=np.ones((h,w,1),np.float32)
-    for k in list(range(-R,0))+list(range(1,R+1)):
-        j=i+k
-        if not loop and not 0<=j<n: continue
-        j%=n;df=np.abs(small[i]-small[j]).max(-1);df=cv2.dilate(df,np.ones((3,3)));k_=np.exp(-(df/float(os.environ.get('SIG','6')))**2)[...,None];acc+=F[j]*k_;ws+=k_
-    o=acc/ws;c=1-np.clip((ws-1)/6,0,1)      # 섞을 이웃이 없는 움직이는 곳만 공간 방향으로 정리
-    if c.max()>.05:
-        b=cv2.bilateralFilter(np.clip(o[...,:3],0,255),5,16,2.2);o[...,:3]=o[...,:3]*(1-c*.8)+b*c*.8
-    return cv2.resize(o,(W,H),interpolation=cv2.INTER_AREA)
-from PIL import Image
-def frames():
-    for i in range(n):
-        o=one(i);al=np.clip(o[...,3:],0,255);al=np.where(al<44,al*al/44,al);rgb=np.where(al>0,o[...,:3]*255/np.maximum(al,1),0).clip(0,255)
+from PIL import Image,ImageDraw,ImageFont
+HERE=os.path.dirname(os.path.abspath(__file__))
+def box(dirs,step=6):
+    """여러 폴더를 함께 봐서 빈 가장자리를 뺀 공통 영역을 구한다. 좌우는 가운데를 지킨다."""
+    al=None
+    for d in dirs:
+        for f in sorted(glob.glob(d.rstrip('/')+'/*.png'))[::step]:
+            a=cv2.imread(f,cv2.IMREAD_UNCHANGED)[...,3]>12;al=a if al is None else al|a
+    h,w=al.shape;ys=np.where(al.any(1))[0];xs=np.where(al.any(0))[0];m=max(0,min(xs[0],w-1-xs[-1])-4)
+    return max(0,int(ys[0])-6),min(h,int(ys[-1])+7),int(m),int(w-m)
+if __name__=='__main__':
+    d,out,fps=sys.argv[1].rstrip('/'),sys.argv[2],float(sys.argv[3]);SIZES=[tuple(int(v) for v in s.split(':')) for s in sys.argv[4].split(',')]
+    start=float(sys.argv[5]) if len(sys.argv)>5 else 0;LABEL=os.environ.get('LABEL');cv2.setNumThreads(3)
+    fs=sorted(glob.glob(d+'/*.png'));k0=round(start*len(fs))%len(fs);fs=fs[k0:]+fs[:k0]
+    y0,y1,x0,x1=[int(v) for v in os.environ['BOX'].split(',')] if os.environ.get('BOX') else box([d])
+    F=[cv2.imread(f,cv2.IMREAD_UNCHANGED)[y0:y1,x0:x1] for f in fs];n=len(F);h,w=F[0].shape[:2]
+    def pre(i): a=F[i].astype(np.float32);a[...,:3]*=a[...,3:]/255;return a
+    mean=sum(pre(i) for i in range(n))/n
+    small=[cv2.blur(pre(i),(5,5)).round().astype(np.uint8) for i in range(n)]
+    ms=cv2.blur(mean,(5,5));D=np.zeros((h,w),np.float32)
+    night=d.endswith('1');lim=4.2 if night else 2.6;soft=9. if night else 6.       # 밤은 빛이 적어 잔 노이즈가 더 크다
+    for i in range(n):                                                            # 앞뒤 다섯 장을 먼저 섞어야 노이즈를 움직임으로 착각하지 않는다
+        D=np.maximum(D,cv2.blur(np.abs(sum(small[(i+k)%n].astype(np.float32) for k in (-2,-1,0,1,2))/5-ms).max(-1),(5,5)))
+    move=np.clip((cv2.dilate(D,np.ones((5,5)))-lim)/lim,0,1)[...,None]            # 0이면 한 바퀴 내내 멈춘 곳
+    floor=(cv2.erode((np.max([f[...,3] for f in F],0)<235).astype(np.uint8),np.ones((3,3)))).astype(np.float32)   # 그림자와 불빛만 비치는 바닥
+    fw=np.maximum(cv2.GaussianBlur(floor,(0,0),3.5),1e-3)[...,None]
+    OFF=[k for k in list(range(-7,8))+[s*v for v in (10,14,19,25,32) for s in (-1,1)] if k and abs(k)<=n//2]
+    def one(i):
+        acc=pre(i);ws=np.ones((h,w,1),np.float32);si=small[i].astype(np.int16)
+        for k in OFF:
+            j=(i+k)%n;df=cv2.dilate(np.abs(si-small[j]).max(-1).astype(np.float32),np.ones((3,3)));q=np.exp(-(df/soft)**2)[...,None];acc+=pre(j)*q;ws+=q
+        o=acc/ws;c=1-np.clip((ws-1)/7,0,1)
+        if c.max()>.05: b=cv2.bilateralFilter(np.clip(o[...,:3],0,255),5,18,2.4);o[...,:3]=o[...,:3]*(1-c*.85)+b*c*.85
+        o=mean*(1-move)+o*move;b=cv2.GaussianBlur(o*floor[...,None],(0,0),3.5)/fw;return np.where(floor[...,None]>0,b,o)   # 멈춘 곳은 모든 장면이 똑같아져 다시 저장되지 않는다
+    def frame(o,W,small=False):
+        W-=W%2;H=round(h*W/w);H-=H%2;o=cv2.resize(o,(W,H),interpolation=cv2.INTER_AREA);al=np.clip(o[...,3:],0,255);al=np.where(al<44,al*al/44,al)
+        rgb=np.where(al>0,o[...,:3]*255/np.maximum(np.clip(o[...,3:],0,255),1),0).clip(0,255)
         mk=(al[...,0]>8).astype(np.uint8);bl=cv2.blur(rgb*mk[...,None],(9,9))/np.maximum(cv2.blur(mk.astype(np.float32),(9,9)),1e-3)[...,None];rgb=np.where(mk[...,None]>0,rgb,bl)
-        im=np.concatenate([rgb[...,::-1],al],-1).round().clip(0,255).astype(np.uint8)
-        yield Image.fromarray(im)
-from PIL import ImageDraw,ImageFont
-LABEL=os.environ.get('LABEL')
-def labeled(it):
-    """그림 아래에 이름을 붙인다. 글자는 움직이지 않아 용량이 거의 늘지 않는다."""
-    if not LABEL: yield from it;return
-    f=ImageFont.truetype(os.path.dirname(os.path.abspath(__file__))+'/font.ttf',46);ink=(240,246,252) if d.rstrip('/').endswith('1') else (31,35,40)
-    m=Image.new('L',(W*2,72*2),0);ImageDraw.Draw(m).text((W,72),LABEL,font=f.font_variant(size=92),fill=255,anchor='mm');m=m.resize((W,72),Image.LANCZOS)
-    t=Image.new('RGBA',(W,72),ink+(0,));t.putalpha(m)
-    for im in it: o=Image.new('RGBA',(W,H+72),(0,0,0,0));o.paste(im,(0,0));o.paste(t,(0,H));yield o
-g=labeled(frames());a=next(g);a.save(out.rsplit('.',1)[0]+'-still.png')
-a.save(out,save_all=True,append_images=g,duration=round(1000/float(fps)),quality=int(crf),speed=6,subsampling='4:2:0',codec='aom',max_threads=5)
-print(out,n,'프레임',W,H,os.path.getsize(out)//1024,'KB')
+        im=Image.fromarray(np.concatenate([rgb[...,::-1],al],-1).round().clip(0,255).astype(np.uint8))
+        if not LABEL: return im
+        # 밤의 작은 그림은 밝은 바탕에 놓이는 경우에도 읽히도록 이름을 회색으로 쓴다
+        L=round(W*.135);L-=L%2;ink=((139,148,158) if small else (240,246,252)) if night else (31,35,40);f=ImageFont.truetype(HERE+'/'+('font.ttf' if os.path.exists(HERE+'/font.ttf') else 'kd.ttf'),round(W*.084)*2)
+        t=Image.new('L',(W*2,L*2),0);ImageDraw.Draw(t).text((W,L),LABEL,font=f,fill=255,anchor='mm');b=Image.new('RGBA',(W,L),ink+(0,));b.putalpha(t.resize((W,L),Image.LANCZOS))
+        r=Image.new('RGBA',(W,H+L),(0,0,0,0));r.paste(im,(0,0));r.paste(b,(0,H));return r
+    den=[one(i).astype(np.float16) for i in range(n)]
+    for k,(W,q) in enumerate(SIZES):
+        name=out+('' if k==0 else '-s')+'.avif';g=(frame(o.astype(np.float32),W,k>0) for o in den);a=next(g)
+        if k==0: a.save(out+'-still.png')
+        a.save(name,save_all=True,append_images=g,duration=round(1000/fps),quality=q,speed=int(os.environ.get('SPEED','5')),subsampling='4:2:0',codec='aom',max_threads=3)
+        print(os.path.basename(name),n,'장',a.size,os.path.getsize(name)//1024,'KB','멈춘 곳',round(float((move<.01).mean()),2),flush=True)
