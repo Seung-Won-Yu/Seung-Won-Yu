@@ -178,7 +178,7 @@ for k,l,c,h in (('find','숨은 그림 찾기','yellow','강아지, 풍선, 오�
     for t in (0,1): svg(f'hint-{k}-{("day","night")[t]}',width(h,15,'m')+4,48,text(0,29.5,h,15,'m',SOFT[t]),h)
 open(f'{OUT}/blank.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')
 # ---- 지은 방법 ----
-HOW=[('건물','orange','파이썬으로 작은 정육면체를 쌓았습니다. 한~채가 가로세로~40칸입니다.'),('빛','yellow','경로 추적 렌더러를 직접 썼습니다. 낮은 해와 하늘, 밤은 창문과 가로등이 비춥니다.'),('움직임','blue','한 바퀴를 72장에서~90장으로 그려 투명한 그림~한~장으로 묶었습니다.'),('농장과 거리','green','GitHub Actions가 기여 기록과 입주 신청을 읽어 새로 그립니다.')]
+HOW=[('건물','orange','작은 정육면체를 파이썬으로 쌓았습니다. 한 채는 가로세로 40칸입니다.'),('빛','yellow','경로 추적 렌더러를 직접 썼습니다. 낮은 해와 하늘, 밤은 창문과 가로등이 비춥니다.'),('움직임','blue','한 바퀴를 72장에서 90장까지 그린 뒤 투명한 그림 한~장으로 묶었습니다.'),('농장과 거리','green','GitHub Actions가 기여 기록과 입주 신청을 읽어 새로 그립니다.')]
 def cube(x,y,s,c):
     a,b=C[c];h=s*.5;p=lambda *q:' '.join(f'{num(u)},{num(v)}' for u,v in q);return f'<polygon points="{p((x+s,y),(x+2*s,y+h),(x+s,y+2*h),(x,y+h))}" fill="{a}"/><polygon points="{p((x+s,y),(x+2*s,y+h),(x+s,y+2*h),(x,y+h))}" fill="#fff" opacity=".35"/><polygon points="{p((x,y+h),(x+s,y+2*h),(x+s,y+2*h+s),(x,y+h+s))}" fill="{a}"/><polygon points="{p((x+2*s,y+h),(x+s,y+2*h),(x+s,y+2*h+s),(x+2*s,y+h+s))}" fill="{b}"/>'
 def how(t,m):
