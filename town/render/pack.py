@@ -60,10 +60,10 @@ if __name__=='__main__':
         im=Image.fromarray(np.concatenate([rgb[...,::-1],al],-1).round().clip(0,255).astype(np.uint8))
         if not (LABEL and small): return im                                           # 이름표는 휴대폰 그림에만 넣는다. PC는 옆에 벡터 글자를 따로 둔다
         # 간판은 바탕색을 스스로 가져 어느 테마에서도 읽힌다. 한 줄 소개는 양쪽 바탕에서 모두 읽히는 회색으로 쓴다
-        name,desc,bg,ink=LABEL.split('|');L=round(W*.25);L-=L%2;f=lambda z:ImageFont.truetype(HERE+'/'+('font.ttf' if os.path.exists(HERE+'/font.ttf') else 'kd.ttf'),round(W*z)*2);f1,f2=f(.09),f(.088)
+        name,desc,bg,ink=LABEL.split('|');L=round(W*.29);L-=L%2;f=lambda z,a,b:ImageFont.truetype(HERE+'/'+(a if os.path.exists(HERE+'/'+a) else b),round(W*z)*2);f1,f2=f(.09,'font.ttf','kd.ttf'),f(.093,'font5.ttf','kd5.ttf')
         b=Image.new('RGBA',(W*2,L*2),(118,128,140,0));d=ImageDraw.Draw(b);hw=d.textlength(name,font=f1)/2+W*.055;hh=W*.134
         dark=tuple(round(int(bg[k:k+2],16)*.72) for k in (1,3,5));d.rounded_rectangle([W-hw,W*.012,W+hw,W*.012+hh*2],W*.03,fill=dark);d.rounded_rectangle([W-hw,0,W+hw,hh*2-W*.012],W*.03,fill=bg);d.text((W,hh-W*.006),name,font=f1,fill=ink,anchor='mm')
-        d.text((W,hh*2+W*.105),desc,font=f2,fill=(139,148,158) if night else (101,109,118),anchor='mm');b=b.resize((W,L),Image.LANCZOS)
+        d.text((W,hh*2+W*.19),desc,font=f2,fill=(139,148,158) if night else (101,109,118),anchor='mm');b=b.resize((W,L),Image.LANCZOS)
         r=Image.new('RGBA',(W,H+L),(0,0,0,0));r.paste(im,(0,0));r.paste(b,(0,H));return r
     den=[one(i).astype(np.float16) for i in range(n)]
     for k,(W,q) in enumerate(SIZES):

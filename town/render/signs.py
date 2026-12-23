@@ -99,27 +99,27 @@ for i,(k,l,c,x,w) in enumerate(NAV):
     if i==0: svg('nav-'+k+'-m',MW,60,brick(0,2,MW,52,c,l,19,press=.8),l);continue
     j=i-1;w=(MW-20)/3;svg('nav-'+k+'-m',MW/3,56,brick(j*(w+10)-j*MW/3,2,w,48,c,l,15.5,press=.8+i*.12),l)
 # ---- 구역 제목 ----
-HEAD=[('six','자랑 좀 할게요','이 여섯 개는 꼭 눌러 보세요.','cup',62),
- ('nine','이것도 만들었어요','작은 게임이랑 일할 때 쓰는 도구예요.','bucket',66),
- ('capsule','캡슐 뽑기','고르기 귀찮으면 뽑으세요. 셋~다 설치 없이 바로 놀 수 있어요.','capsule',46),
- ('farm','커밋 농장','커밋을 많이 한 날일수록 크게 자라요. 매일 아침 새로 그려요.','tractor',50),
- ('street','집 짓고 가세요','마음에 드는 집을 골라 제출하세요. 잠시~뒤 아이디를 달고 거리에 생겨요.','house-pink',68),
- ('how','어떻게 만들었냐면','프로필에는 자바스크립트도 CSS도 못 써요. 그래서 그림이랑 GitHub 기능만으로 했어요.','bricks',62)]
+HEAD=[('six','자랑 좀 할게요','이 여섯 개는 꼭 눌러 보세요.','cup',62,64,40),
+ ('nine','이것도 만들었어요','작은 게임이랑 일할 때 쓰는 도구예요.','bucket',66,25,0),
+ ('capsule','캡슐 뽑기','고르기 귀찮으면 뽑으세요. 셋~다 설치 없이 바로 놀 수 있어요.','capsule',46,0,42),
+ ('farm','커밋 농장','커밋을 많이 한 날일수록 크게 자라요. 하루에 한~번 새로 그려요.','tractor',50,47,6),
+ ('street','집 짓고 가세요','마음에 드는 집을 누르면 신청 글이 열려요. 그대로 제출하면 잠시~뒤 거리에 집이 생겨요.','house-pink',68,38,36),
+ ('how','어떻게 만들었냐면','여기 있는 블록 그림은 전부 제가 짠 렌더러로 그렸어요. 프로필에는 자바스크립트도 CSS도 못 쓰거든요.','bricks',62,44,50)]      # 마지막 두 숫자는 앞 구역과의 사이를 맞추려고 PC와 휴대폰에서 위에 더 두는 여백
 from PIL import Image
-def prop(a,sp,sh,t,m):
+def prop(a,sp,sh,t,m,up=0):
     """구역 제목과 그 옆의 소품. 열기구는 떠다니고 트랙터는 오가고 나머지는 뛴다."""
-    z=31 if m else 44;im=Image.open(f'{SPR}{sp}-{t}.webp');h=sh*(.74 if m else 1);w=h*im.width/im.height;y=60 if m else 78;mv=dict(balloon='f',tractor='v').get(sp,'h')
+    z=31 if m else 44;im=Image.open(f'{SPR}{sp}-{t}.webp');h=sh*(.74 if m else 1);w=h*im.width/im.height;y=(60 if m else 78)+up;mv=dict(balloon='f',tractor='v').get(sp,'h')
     return jump(0,y,a,z,'x',INK[t],TILT)+f'<g class="{mv}"><image href="{sprite(sp,t)}" x="{num(width(a,z,"x")+(8 if m else 12))}" y="{num(y+5-h)}" width="{num(w)}" height="{num(h)}"/></g>'
-def head(k,t_,note,sp,sh):
+def head(k,t_,note,sp,sh,*ups):
     def fn(t,m):
-        o=prop(t_,sp,sh,t,m);y=60 if m else 78
+        up=ups[m];o=prop(t_,sp,sh,t,m,up);y=(60 if m else 78)+up
         if m: p,y=para(0,y+34,note,16,'m',SOFT[t],MW,1.6);return MW,y+12,o+p
         x,c=col(2,1);L=wrap(note,17,'m',c);o+=''.join(text(x,y-2-(len(L)-1-i)*26,l,17,'m',SOFT[t]) for i,l in enumerate(L));return W,y+20,o
     both('head-'+k,fn,t_)
 def intro(t,m):
-    a,b='나의 저장소','공개해 둔 열다섯 개, 전부 여기 있어요. 지도를 펼쳐서 아무 건물이나 눌러 보세요. 다크~모드에서는 밤이 되고 불꽃이 터져요.'
-    if m: p,y=para(0,94,b,16,'m',INK[t],MW,1.65);return MW,y+14,prop(a,'balloon',74,t,m)+p
-    x,c=col(2,1);p,y=para(x,26,b,17,'m',INK[t],c,1.65);return W,122,f'<g transform="translate(0 24)">{prop(a,"balloon",74,t,m)}{p}</g>'
+    a,b='나의 저장소','공개해 둔 열다섯 개, 전부 여기 있어요. 지도를 펼쳐서 아무~데나 들어가 보세요. 다크~모드에서는 밤이 되고 불꽃이 터져요.'
+    if m: p,y=para(0,94+34,b,16,'m',SOFT[t],MW,1.65);return MW,y+14,prop(a,'balloon',74,t,m,34)+p
+    x,c=col(2,1);L=wrap(b,17,'m',c);return W,122,prop(a,'balloon',74,t,m,24)+''.join(text(x,100-(len(L)-1-i)*28,l,17,'m',SOFT[t]) for i,l in enumerate(L))
 both('intro',intro,'나의 저장소')
 for q in HEAD: head(*q)
 # ---- 대표 저장소 여섯 개 ----
@@ -129,15 +129,18 @@ def rows(x,y,w,t):                                                 # 학습한 �
     for i,(a,v) in enumerate((('0장',0),('42장',.571),('300장',.963))):
         yy=y+i*27;o+=text(x,yy+15,a,15,'s',SOFT[t])
         o+=''.join(hop(k+i*3,26,r(x+lab+k*bw,yy+1,bw-2.4,17,C['orange'][0],2)) if k<round(v*n) else r(x+lab+k*bw,yy+1,bw-2.4,17,LINE[t],2) for k in range(n))
-        o+=text(x+w,yy+15,f'{v:.3f}' if v else '0',15,'x',INK[t],'end')
+        o+=text(x+w,yy+15,f'{v:.3f}' if v else '거의 0',15,'x',INK[t],'end')
     return o,76
 PIX=dict(wave=('........','.##...##','#..#.#..','....#...','.##...##','#..#.#..','....#...','........'),rail=('.#....#.','########','.#....#.','.#....#.','########','.#....#.','.#....#.','########'),anchor=('...##...','...##...','.######.','...##...','#..##..#','#..##..#','.######.','...##...'))
 def stage(x,y,w,t):
-    o='';g=10;b=(w-2*g)/3
-    for i,(l,c,p) in enumerate((('해안','yellow','wave'),('철도','orange','rail'),('항구','sky','anchor'))):
-        q=brick(x+i*(b+g),y,b,60,c);s=3;tw=width(l,18,'x');x0=x+i*(b+g)+(b-(8*s+9+tw))/2
-        q+=''.join(r(x0+u*s,y+17.5+v*s,s+.2,s+.2,'#14181f') for v,row in enumerate(PIX[p]) for u,ch in enumerate(row) if ch=='#')+text(x0+8*s+9,y+36,l,18,'x','#14181f');o+=hop(i*3,9,q)
-    return o,60
+    """전장 셋을 철길로 잇는다. 누르는 것으로 보이지 않게 벽돌을 쓰지 않는다."""
+    k=3.5;S=8*k;Q=[(l,NUM[c][t],p,S+9+width(l,18,'x')) for l,c,p in (('해안','yellow','wave'),('철도','orange','rail'),('항구','blue','anchor'))]
+    g=11;gap=(w-sum(q[3] for q in Q)-4*g)/2;X=x;cy=y+13+S/2;o=''
+    for i,(l,c,p,n) in enumerate(Q):
+        o+=hop(i*3,9,pix(X,cy-S/2,PIX[p],k,c)+text(X+S+9,cy+6.5,l,18,'x',INK[t]));X+=n+g
+        if i<2:
+            u=round(gap/11);o+=''.join(r(X+(v+.5)*gap/u-1.5,cy-7,3,14,LINE[t],1) for v in range(u))+r(X,cy-4.5,gap,2.4,SOFT[t],1)+r(X,cy+2.1,gap,2.4,SOFT[t],1);X+=gap+g
+    return o,S+18
 APPS=[('blue','..####.. .#.##.#. #..##..# ######## #..##..# #..##..# .#.##.#. ..####..'),('gray','.######. .#....#. .######. .#.#.##. .######. .#.#.##. .######. ........'),('dark','..####.. .#..#.#. #...#..# #...#..# #...##.# #......# .#....#. ..####..'),('purple','######## #......# #.#.##.# #......# #.#.##.# #......# #.#.##.# ########'),('yellow','........ .###.... ######## #......# #......# #......# ######## ........'),('red','...##... .#.##.#. ..####.. ######## ######## ..####.. .#.##.#. ...##...'),
  ('sky','.#.#.#.. #######. #.....#. #.###.#. #.....#. #.###.#. #.....#. #######.'),('pink','......## .....### ....###. ...###.. ..##.... .###.... ####.... ##......'),('green','######## #.#....# #......# #...#..# #.#.##.# ######## ........ ........'),('gray','..####.. ######## .#....#. .#.##.#. .#.##.#. .#.##.#. .#....#. .######.'),('orange','###..... ###.###. ....###. ###.###. ###..... ###.###. ....###. ....###.'),('dark','...##... .######. .##..##. ##....## ##....## .##..##. .######. ...##...'),
  ('red','#......# .#....#. ..#..#.. ...##... ..####.. .#.##.#. #.#..#.# .#....#.'),('yellow','#######. #.....#. #.###.#. #.....#. #.##..#. #...###. #...##.. #####...'),('green','........ ......#. ..#...#. ..#.#.#. #.#.#.#. #.#.#.#. #.#.#.#. ########'),('dark','######## #......# #.#....# #..#...# #.#....# #...##.# #......# ########'),('blue','######## #......# #......# #......# ######## ...##... ..####.. ........')]
@@ -175,11 +178,11 @@ def bars(x,y,w,t):
         o+=r(x,yy,w,28,LINE[t],4,' opacity=".55"')+f'<g class="{cl}">{r(x,yy,q,28,C[c][1],4)}{r(x,yy,q,25,C[c][0],4)}</g>'
         o+=text(x+10,yy+18.5,lz,14.5,'x',f if width(lz,14.5,'x')<q-14 else INK[t],cls=f' class="{la}"')
     return o,64
-MAIN=[('autolabel','AutoLabel','라벨링은 모델한테 먼저 시키고, 저는~헷갈리는~것만~봐요. 승인한 데이터로 전용~모델까지 학습해요. 전부~제~컴퓨터에서 돌아가요.','300장으로 0.963','orange','회로 기판 결함을 찾는 점수(mAP50)예요. 따로 떼어 둔 데이터로 M4~Pro~한~대에서 쟀어요.',rows,(820,754),['구경하기','측정 방법','코드']),
- ('rift','RIFT','해안에서 장비를 줍고 철도랑 항구 보스까지 뚫는 서바이버 게임이에요. 설치~없이 바로 시작돼요.','대원 둘, 전장 셋','red','무기를 키우고 합쳐서 나만의 조합을 만들어요.',stage,(820,822),['지금 플레이','코드']),
- ('pocket','PocketDesk OS','브라우저 탭 안에 컴퓨터 한~대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.','앱 17개','blue','검사 아홉 단계 중에 하나라도 걸리면 멈춰요.',apps,(820,826),['켜 보기','검사 목록','코드']),
- ('claude','Claude Agent Kit','제가 매일 쓰는 Claude~Code 설정이에요. 요청에 맞는 스킬과 에이전트를 고르고, 위험한~명령은 실행하기 전에 막아요.','시험 28개 다 통과','purple','스킬, 에이전트, 허용 범위, 확인 여부까지 전부 채점했어요.',marbles,(820,654),['구경하기','코드']),
- ('codex','Codex Agent Kit','Codex에서 쓰는 설정이에요. 스킬~122개 중에서 지금~할~일에 맞는 하나만 골라요.','105문제 전부 정답','orange','권한이나 안전을 잘못 판단한 적도 없었어요.',tickets,(820,642),['티켓 뽑기','코드']),
+MAIN=[('autolabel','AutoLabel','라벨링은 모델한테 먼저 시키고, 저는~헷갈리는~것만~봐요. 승인한 데이터로 전용~모델까지 학습해요. 기본~기능은 전부 제~컴퓨터에서 돌아가요.','300장으로 0.963','orange','회로 기판에서 결함을 찾는 점수(mAP50)예요. 1점이 만점이고, 학습에 안 쓴 데이터로 쟀어요.',rows,(820,754),['구경하기','측정 방법','코드']),
+ ('rift','RIFT','해안에서 장비를 줍고 철도랑 항구 보스까지 뚫는 서바이버 게임이에요. 설치~없이 바로 시작돼요.','보스 무기를 뺏어 써요','red','해안, 철도, 항구에 보스가 하나씩 있어요. 잡으면 분해해서 회복하거나, 챙겨서 제 무기로 써요.',stage,(820,822),['지금 플레이','코드']),
+ ('pocket','PocketDesk OS','브라우저 탭 안에 컴퓨터 한~대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.','앱 17개','blue','커밋하기 전에 검사 아홉 개를 돌려요. 하나라도 걸리면 거기서 멈춰요.',apps,(820,826),['켜 보기','검사 목록','코드']),
+ ('claude','Claude Agent Kit','제가 매일 쓰는 Claude~Code 설정이에요. 요청에 맞는 스킬과 에이전트를 고르고, 위험한~명령은 실행하기 전에 막아요.','시험 28개 다 통과','purple','제가 만든 한국어 문제예요. 스킬이랑 권한을 맞게 골랐는지 38개 항목으로 채점했어요.',marbles,(820,654),['구경하기','코드']),
+ ('codex','Codex Agent Kit','Codex에서 쓰는 설정이에요. 스킬~122개를 담아 두고, 지금~할~일에 맞는 걸 골라요.','105문제 전부 정답','orange','한국어로 시킨 일 105개예요. 이~시험에서 권한이나 안전 판단을 틀린 적은 없었어요.',tickets,(820,642),['티켓 뽑기','코드']),
  ('portfolio','포트폴리오','뭐가 문제였고 왜~그렇게~고쳤는지 하나씩 적어 놨어요.','600ms를 217ms로','blue','관리자 홈 응답 시간이에요. 로컬에서 쟀고, 막대도 딱 그 속도로 차요.',bars,(820,704),['포트폴리오','217ms 이야기'])]
 BTN=dict(autolabel='orange',rift='red',pocket='blue',claude='purple',codex='orange',portfolio='blue')
 def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
@@ -201,7 +204,7 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
         svg(f'btn-{k}-{j}-m',w+8,50,brick(0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
 for i,q in enumerate(MAIN): main(i,*q)
 # ---- 작은 저장소 아홉 개의 이름 ----
-MORE=[('rune','Rune Drift','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','글감 찾기부터 화면~검수까지, 블로그 작업실'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('cart','CartOCR','장바구니 화면을 구매신청서로'),('car','3D 쇼룸','빙글빙글 돌려 보는 자동차'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','Ani Pang Party','동물 블록 맞추기'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
+MORE=[('rune','Rune Drift','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','블로그 글감 찾고 글 다듬는 곳'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('cart','CartOCR','장바구니 화면을 구매신청서로'),('car','3D 쇼룸','빙글빙글 돌려 보는 자동차'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','Ani Pang Party','동물 블록 맞추기'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
 for i,(k,n,d) in enumerate(MORE):
     s=W/3;x,c=col(3,i%3);cx=x+c/2-(i%3)*s
     for t in (0,1): p,y=para(cx,51,d,15,'m',SOFT[t],c-30,1.5,'middle');svg(f'more-{k}-{("day","night")[t]}',s,102,text(cx,26,n,20,'x',INK[t],'middle')+p,n)
@@ -209,7 +212,7 @@ for i,(k,n,d) in enumerate(MORE):
 META=json.load(open(SPR+'meta.json'))
 def house(k,l,c,t,s,x,w,z):
     """집터 양끝과 벽돌 양끝을 같은 정렬선에 세운다. x는 이 칸 안에서 왼쪽 선의 자리다."""
-    q=META['house-'+k];a=w/(22*math.sqrt(2));cy=6+q['oy']*a-4;y=cy+w*.36;e=x+w;rest=s-e                          # 옆 칸으로 넘어가는 그림자는 칸 끝에서 서서히 사라지게 한다
+    q=META['house-'+k];a=w/(22*math.sqrt(2));cy=2+q['oy']*a-10*a;y=cy+w*.36;e=x+w;rest=s-e                          # 옆 칸으로 넘어가는 그림자는 칸 끝에서 서서히 사라지게 한다
     fade=f'<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="{num(e)}" x2="{num(s)}"><stop stop-color="#fff"/><stop offset="1"/></linearGradient><mask id="k" maskUnits="userSpaceOnUse" x="0" y="-20" width="{num(s)}" height="{num(y+40)}"><rect y="-20" width="{num(s)}" height="{num(y+40)}" fill="url(#g)"/></mask></defs>' if rest>2 else ''
     msk=' mask="url(#k)"' if fade else ''
     return s,y+44,fade+hop('blue orange green yellow pink white'.split().index(k),6,f'<image href="{sprite("house-"+k,t)}" x="{num(x+w/2-q["ox"]*a)}" y="{num(cy-q["oy"]*a)}" width="{num(q["w"]*a)}" height="{num(q["h"]*a)}"{msk}/>')+brick(x,y,w,42,c,l,z)
@@ -219,14 +222,14 @@ for i,(k,l,c) in enumerate((('blue','파란 집','blue'),('orange','이층집','
         j=i%3;w=(MW-24)/3;svg(f'house-{k}-m-{T}',*house(k,l,c,t,MW/3,j*(w+12)-j*MW/3,w,15.5),l+' 짓기')
 # ---- 접힌 내용을 여는 벽돌과 안내 ----
 w=col(4,0)[1]-14.8                                                 # 앞에 붙는 펼침 표시 14.8px를 빼야 옆 글이 정렬선에 선다
-for k,l,c,h in (('map','지도 펼치기','red','누르면 그 저장소로 바로 가요.'),('find','숨은 그림 찾기','yellow','강아지, 풍선, 오리, 여우, 숫자 10'),('answer','정답 보기','gray','정말 못 찾겠으면 누르세요.'),('switch','낮밤 바꾸기','purple','지금이랑 반대 시간이 돼요.'),('read','글로 읽기','gray','그림 빼고 글자만 모았어요.')):
+for k,l,c,h in (('map','지도 펼치기','red','가고 싶은 곳을 누르면 바로 열려요.'),('find','숨은 그림 찾기','yellow','강아지, 풍선, 오리, 여우, 숫자 10'),('answer','정답 보기','gray','정말 못 찾겠으면 누르세요.'),('switch','낮밤 바꾸기','purple','건물이 하나씩 차례로 바뀌어요.'),('read','글로 읽기','gray','그림 빼고 글자만 모았어요.')):
     svg('fold-'+k,w+G,48,brick(0,1,w,44,c,l,16,press=1.2 if k=='map' else None),l)
     for t in (0,1): svg(f'hint-{k}-{("day","night")[t]}',298,48,text(0,29.5,h,15,'m',SOFT[t]),h)      # 폭이 모두 같아야 좁은 화면에서 셋이 함께 아랫줄로 내려간다
 for i,(k,l,c) in enumerate((('red','빨간 캡슐','red'),('yellow','노란 캡슐','yellow'),('blue','파란 캡슐','blue'))): w1=col(2,1)[1]-30;svg('cap-'+k,w1,58,brick(0,2,w1-4,52,c,l,18,press=1+i*.12),l);svg('cap-'+k+'-m',280,56,brick(0,2,276,50,c,l,17,press=1+i*.12),l)
 for k,l,c in (('red','사과 팡팡 하러 가기','red'),('yellow','Rune Drift 하러 가기','yellow'),('blue','3D 쇼룸 보러 가기','blue')): w2=width(l,16,'x')+34;svg('play-'+k,w2+8,50,brick(0,2,w2,44,c,l,16,press=2.6),l)
 open(f'{OUT}/blank.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')
 # ---- 지은 방법 ----
-HOW=[('쌓기','orange','파이썬으로 블록을 쌓았어요. 한~채가 가로세로 40칸이에요.'),('빛','yellow','경로 추적 렌더러를 직접~썼어요. 밤에는 가로등이 조명이에요.'),('움직임','blue','한 바퀴에 72장에서 96장이에요. 투명한 그림 한~장으로 묶었어요.'),('농장과 거리','green','GitHub Actions가 기록이랑 신청을 읽고 알아서 다시 그려요.')]
+HOW=[('쌓기','orange','파이썬으로 블록을 쌓았어요. 한~채가 가로세로 40칸이에요.'),('빛','yellow','경로 추적 렌더러를 직접~짰어요. 밤에는 창문이랑 가로등이 조명이에요.'),('움직임','blue','그림 72장에서 96장을 이어서 움직여요. 배경은 투명하게 뺐어요.'),('농장과 거리','green','GitHub Actions가 기록이랑 신청을 읽고 알아서 다시 그려요.')]
 def how(t,m):
     """장면마다 짓는 단계를 하나씩 보여 준다."""
     o='';Y=8 if m else 0                                           # 뛰어오르는 블록이 위에서 잘리지 않게 비운다

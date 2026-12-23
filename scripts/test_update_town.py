@@ -25,9 +25,11 @@ class Parse(unittest.TestCase):
         self.assertEqual(town.parse(issue()), ('octocat', 'blue'))
         self.assertEqual(town.parse(issue('입주 신청: 이사 나가기')), ('octocat', None))
         self.assertEqual(town.parse(issue(' 입주신청 : 주황  이층집 ')), ('octocat', 'orange'))
+        for title in ('입주 신청： 파란 집', '입주 신청 파란 집', '입주신청:파란집'):                         # 전각 콜론, 콜론 없음, 띄어쓰기 없음
+            self.assertEqual(town.parse(issue(title)), ('octocat', 'blue'), title)
         for title in ('안녕하세요', '파란 집', '입주 신청서 문의', None, 3):
             self.assertIsNone(town.parse(issue(title)), title)
-        for title in ('입주 신청: 금색 성', '입주 신청: ', '입주 신청: 파란 집"; rm -rf / #', '입주 신청: <script>alert(1)</script>', '입주 신청: $(id)'):
+        for title in ('입주 신청: 금색 성', '입주 신청: ', '입주 신청', '입주 신청: 파란 집"; rm -rf / #', '입주 신청: <script>alert(1)</script>', '입주 신청: $(id)'):
             self.assertEqual(town.parse(issue(title)), ('octocat', town.WRONG), title)
 
     def test_rejects_bad_accounts(self):
@@ -59,7 +61,7 @@ class MoveIn(unittest.TestCase):
 
     def test_state_is_checked_again(self):
         bad = [OWNER, {'login': '<b>', 'house': 'blue', 'since': '2026-01-01'}, {'login': 'ok', 'house': 'castle', 'since': '2026-01-01'}]
-        self.assertEqual(town.valid_state(bad), [OWNER])
+        self.assertEqual(town.valid_state(bad), [OWNER, {'login': 'ok', 'house': 'blue', 'since': '2026-01-01'}])      # 없어진 집이라도 사람은 남긴다
         self.assertEqual(town.valid_state([{'login': 'a', 'house': 'pink', 'since': '2026-12-24'}, None, {}, {'login': 'b', 'house': 'pink', 'since': 'x'}]),
                          [OWNER, {'login': 'a', 'house': 'pink', 'since': '2026-12-24'}])
         self.assertEqual(town.valid_state({}), [OWNER])
@@ -86,11 +88,40 @@ class Draw(unittest.TestCase):
                 lines = town.label(login, limit)
                 self.assertTrue(0 < len(lines) <= 2 and all(lines), login)
 
+    def test_names_never_touch(self):
+        names = ['hyeonwoo-lee', 'minsoo-kim-92', 'frontend-dev01', 'HONGGILDONG', 'W' * 39, 'MMMM-WWWW-MMMM', 'kim', 'a-very-long-user-name', '1111111111111', 'GGGGGGGGGG', 'OOOOOOOOOOOO', 'Q' * 20, 'x' * 39, 'mw' * 19, 'HELLO-WORLD-2026']
+        rows = town.move_in([OWNER], [(n, 'blue') for n in names], '2026-12-24')
+        for mobile, columns, width in ((False, 8, 846), (True, 4, 420)):
+            lines = {}
+            for t in ET.fromstring(town.street(rows, False, mobile)).iter('{http://www.w3.org/2000/svg}text'):
+                if t.get('text-anchor') == 'middle':
+                    half = town.breadth(t.text) * float(t.get('style')[10:-2]) / 2
+                    lines.setdefault(float(t.get('y')), []).append((float(t.get('x')) - half, float(t.get('x')) + half, t.text))
+            for row in lines.values():
+                row.sort()
+                self.assertGreaterEqual(row[0][0], 0, row[0]); self.assertLessEqual(row[-1][1], width, row[-1])
+                for a, b in zip(row, row[1:]):
+                    self.assertGreater(b[0] - a[1], 8, (a, b))
+
+    def test_width_table_matches_the_font(self):
+        try:
+            from fontTools.ttLib import TTFont
+        except ImportError:
+            self.skipTest('fonttools가 있을 때만 검사한다')
+        font = TTFont(town.SPRITES / 'display.woff2')
+        for c, w in town.WIDTH.items():
+            self.assertAlmostEqual(font['hmtx'][font.getBestCmap()[ord(c)]][0] / font['head'].unitsPerEm * 100, w, delta=.6, msg=c)
+
+    def test_street_says_when_houses_are_left_out(self):
+        for count, said in ((town.LOTS - 1, False), (town.LOTS, True)):
+            rows = town.move_in([OWNER], [(f'u{k}', 'pink') for k in range(count)], '2026-12-24')
+            for mobile in (False, True):
+                self.assertEqual('만 보여요' in town.street(rows, False, mobile), said, (count, mobile))
+
     def test_street_shows_owner_and_newest(self):
         people = town.move_in([OWNER], [(f'u{k}', 'blue') for k in range(40)], '2026-12-24')
         svg = town.street(people, False, False)
-        self.assertIn('>Seung-Won-Yu<', svg); self.assertIn('>u39<', svg); self.assertNotIn('>u10<', svg); self.assertIn('41명', svg)
-
+        self.assertIn('>Seung-<', svg); self.assertIn('>Won-Yu<', svg); self.assertIn('>u39<', svg); self.assertNotIn('>u10<', svg); self.assertIn('41명', svg)
 
     def test_empty_land_stays_in_one_row(self):
         for count, mobile, lots in ((0, False, 8), (6, False, 8), (7, False, 16), (40, False, 16), (0, True, 4), (3, True, 8), (40, True, 16)):
@@ -113,17 +144,22 @@ class Save(unittest.TestCase):
             run('init', '--bare', str(hub)); run('init', str(work)); run('remote', 'add', 'origin', str(hub), cwd=work)
             path = work / town.STATE; path.parent.mkdir(parents=True)
             with mock.patch.object(town, 'ROOT', work):
-                self.assertEqual(town.load_residents(['git']), [OWNER])                      # 아직 브랜치가 없을 때
+                self.assertEqual(town.load_residents(['git']), ([OWNER], None))                      # 아직 브랜치가 없을 때
                 people = town.move_in([OWNER], [('a', 'pink')], '2026-12-24')
                 path.write_text(json.dumps(people)); (path.parent / 'farm-light.svg').write_text('농장')
-                town.publish(['git'], [town.STATE, 'assets/activity/farm-light.svg'])
-                self.assertEqual(town.load_residents(['git']), people)
+                town.publish(['git'], [town.STATE, 'assets/activity/farm-light.svg'], None)
+                saved, first = town.load_residents(['git']); self.assertEqual(saved, people)
                 people = town.move_in(people, [('b', 'green')], '2026-12-25'); path.write_text(json.dumps(people))
-                town.publish(['git'], [town.STATE])                                          # 거리만 저장해도 농장은 남는다
+                town.publish(['git'], [town.STATE], first)                                   # 거리만 저장해도 농장은 남는다
                 self.assertEqual(run('show', town.BRANCH + ':assets/activity/farm-light.svg', cwd=hub), '농장')
-                self.assertEqual(town.load_residents(['git']), people)
-                town.publish(['git'], [town.STATE])                                          # 바뀐 것이 없으면 커밋하지 않는다
+                saved, second = town.load_residents(['git']); self.assertEqual(saved, people)
+                town.publish(['git'], [town.STATE], second)                                  # 바뀐 것이 없으면 커밋하지 않는다
                 self.assertEqual(run('rev-list', '--count', town.BRANCH, cwd=hub).strip(), '2')
+                path.write_text(json.dumps(town.move_in([OWNER], [('late', 'white')], '2026-12-26')))
+                for stale in (first, None):                                                  # 그사이에 다른 실행이 저장했으면 덮어쓰지 않는다
+                    with self.assertRaises(RuntimeError):
+                        town.publish(['git'], [town.STATE], stale)
+                self.assertEqual(town.load_residents(['git'])[0], people)
 
     def test_reads_joined_and_separate_pages(self):
         self.assertEqual(town.pages('[1, 2]\n[3]'), [1, 2, 3]); self.assertEqual(town.pages('[1][]'), [1]); self.assertEqual(town.pages('[]'), [])
@@ -168,7 +204,7 @@ class Run(unittest.TestCase):
             root = Path(folder); (root / 'hidden.txt').write_text(away)
             with mock.patch.object(town, 'command', fake), mock.patch.object(town, 'OUTPUT', root / 'x'), mock.patch.object(town, 'ROOT', root), \
                     mock.patch.object(town, 'HIDDEN', root / 'hidden.txt'), \
-                    mock.patch.object(town, 'publish', publish or (lambda git, files: calls.append(['published', *files]))), \
+                    mock.patch.object(town, 'publish', publish or (lambda git, files, parent: calls.append(['published', *files]))), \
                     mock.patch.dict('os.environ', GITHUB_REPOSITORY=town.REPOSITORY, ISSUE=event), mock.patch.object(sys, 'argv', ['x', '--publish']), \
                     open(os.devnull, 'w') as quiet, mock.patch.object(sys, 'stderr', quiet), mock.patch.object(sys, 'stdout', quiet):
                 try:
@@ -195,10 +231,15 @@ class Run(unittest.TestCase):
         self.assertEqual(calls[-1], ['ok'])
 
     def test_leaves_issue_open_when_saving_fails(self):
-        def reject(git, files):
+        def reject(git, files, parent):
             raise RuntimeError('push rejected')
         calls, _ = self.run_main([issue()], reject, event='7')
         self.assertEqual(calls[-1], ['failed']); self.assertFalse(self.closed(calls)); self.assertIn('다시 지을게요', self.said(calls)[7])
+        early = lambda args: 'ls-remote' in args or '--paginate' in args                 # 신청 목록을 읽기도 전에 실패해도 알린다
+        calls, _ = self.run_main([], broken=early, event='7', single=issue())
+        self.assertEqual(calls[-1], ['failed']); self.assertFalse(self.closed(calls)); self.assertIn('다시 지을게요', self.said(calls)[7])
+        calls, _ = self.run_main([], broken=early, event='7', single=issue('입주 신청서 문의'))
+        self.assertFalse(self.said(calls))
         calls, _ = self.run_main([issue()], reject)                    # 매일 도는 갱신에서는 같은 말을 되풀이하지 않는다
         self.assertFalse(self.said(calls))
 
@@ -209,7 +250,9 @@ class Run(unittest.TestCase):
 
     def test_one_failure_does_not_stop_the_rest(self):
         calls, state = self.run_main([issue(), issue(login='lee', number=9)], broken=lambda a: 'state=closed' in a and a[4].endswith('/7'))
-        self.assertEqual(len(state), 3); self.assertEqual(set(self.said(calls)), {9}); self.assertEqual(calls[-1], ['red'])
+        self.assertEqual(len(state), 3); self.assertEqual(self.closed(calls)[-1], 9); self.assertEqual(calls[-1], ['red'])
+        calls, _ = self.run_main([issue(), issue(login='lee', number=9)], broken=lambda a: a[2:3] == [f'repos/{town.REPOSITORY}/issues/7/comments'])
+        self.assertEqual(self.closed(calls), [9]); self.assertEqual(calls[-1], ['red'])          # 답하지 못한 신청은 닫지 않는다
 
     def test_street_survives_when_contributions_fail(self):
         calls, state = self.run_main([issue()], broken=lambda a: 'graphql' in a)

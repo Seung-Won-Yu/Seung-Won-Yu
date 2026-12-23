@@ -24,12 +24,13 @@ TOPZ=100
 def pill(d,x,y,t,z,bg,ink,S=2):
     f=ImageFont.truetype(KD,round(z*S));w=d.textlength(t,font=f)/2+z*.62*S;h=z*.86*S;x*=S;y*=S;dk=tuple(round(int(bg[k:k+2],16)*.7) for k in (1,3,5));d.rounded_rectangle([x-w,y-h+z*.16*S,x+w,y+h+z*.16*S],z*.34*S,fill=dk);d.rounded_rectangle([x-w,y-h,x+w,y+h-z*.06*S],z*.34*S,fill=bg);d.text((x,y-z*.05*S),t,font=f,fill=ink,anchor='mm');return w/S,h/S
 def webp(im,p,q=84): im.save(p+'.png');subprocess.run(['cwebp','-quiet','-q',str(q),'-alpha_q','90','-m','6',p+'.png','-o',p+'.webp'],check=True);os.remove(p+'.png')
+def tag(k): i=ORDER.index(k);return f'{i+1}  {NAME[k][0]}' if i<15 else NAME[k][0]      # 지도 아래 목록과 같은 번호를 이름 앞에 붙인다
 def tilepos(k): return next((G+i*(T+G)+T/2,G+j*(T+G)+T/2) for (i,j),f in TILES.items() if f.__name__==k)
 def make_map(out):
     b=frame();w,h=still(0).size;own,K=owner(b,w,h);k=w/(b[3]-b[2]);P={};good=alls=0
     for key in ORDER: q=pj(*(v+T*.36 for v in tilepos(key)),B+1);P[key]=((q[0]-b[2])*k,(q[1]-b[0])*k)
     d0=ImageDraw.Draw(Image.new('RGBA',(4,4)));wt=np.ones((h,w),np.int64)
-    for key,(px,py) in P.items(): hw,hh=pill(d0,px,py,NAME[key][0],24,*NAME[key][1:]);s=np.s_[max(0,int(py-hh)):int(py+hh),max(0,int(px-hw)):int(px+hw)];own[s]=K.index(key) if key in K else -1;wt[s]=6      # 간판이 있는 자리는 그 건물의 것
+    for key,(px,py) in P.items(): hw,hh=pill(d0,px,py,tag(key),24,*NAME[key][1:]);s=np.s_[max(0,int(py-hh)):int(py+hh),max(0,int(px-hw)):int(px+hw)];own[s]=K.index(key) if key in K else -1;wt[s]=6      # 간판이 있는 자리는 그 건물의 것
     ys=sorted({round(q[1]) for q in P.values()});ys=[y for i,y in enumerate(ys) if not i or y-ys[i-1]>20];cut=[0,(ys[0]+44)*.42]+[y+30 for y in ys[:-1]]+[h]      # 가로 띠를 간판 줄에 맞춘다
     edge=[round(v/2)*2 for v in cut];n=len(edge)-1;cuts=[];os.makedirs(out+'/map',exist_ok=True)
     for r in range(n):                                     # 띠마다 어느 건물이 많이 보이는지로 세로 칸을 나눈다
@@ -55,7 +56,7 @@ def make_map(out):
     for nt in (0,1):
         im=still(nt);R=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d=ImageDraw.Draw(R);k=w/(b[3]-b[2]);M=im.copy();R2=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d2=ImageDraw.Draw(R2)
         for i,key in enumerate(ORDER):
-            px,py=P[key];pill(d,px,py,NAME[key][0],24,*NAME[key][1:])
+            px,py=P[key];pill(d,px,py,tag(key),24,*NAME[key][1:])
             if i<15: pill(d2,px,py-14,str(i+1),50,*NAME[key][1:])
         im.alpha_composite(R.resize((w,h),Image.LANCZOS));M.alpha_composite(R2.resize((w,h),Image.LANCZOS));t=('day','night')[nt];webp(M.resize((900,round(h*900/w)),Image.LANCZOS),f'{out}/map-{t}',80)
         for r,C in enumerate(cuts):

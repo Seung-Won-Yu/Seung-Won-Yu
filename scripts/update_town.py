@@ -22,7 +22,7 @@ REPOSITORY = OWNER + '/' + OWNER
 BRANCH = 'profile-stats'
 STATE = 'assets/activity/residents.json'
 PREFIX = '입주 신청: '
-ASKED = re.compile(r'\s*입주\s*신청\s*[::]\s*(.*?)\s*', re.S)
+ASKED = re.compile(r'\s*입주\s*신청(?:\s*[:\uff1a]\s*|\s+|$)(.*?)\s*', re.S)     # 콜론을 빼먹거나 전각으로 적어도 받는다
 WRONG = '?'                               # 목록에 없는 집을 적은 신청
 LEAVE = '이사 나가기'
 HOUSES = {'파란 집': 'blue', '주황 이층집': 'orange', '초록 온실': 'green',
@@ -59,6 +59,8 @@ def fetch_calendar():
     calendar = reply['data']['user']['contributionsCollection']['contributionCalendar']
     days = [(d['date'], int(d['contributionCount']), LEVELS[d['contributionLevel']])
             for w in calendar['weeks'] for d in w['contributionDays']]
+    if not days:
+        raise RuntimeError('기여 기록이 비어 있습니다')
     return {'total': int(calendar['totalContributions']), 'days': days}
 
 
@@ -108,12 +110,13 @@ def move_in(residents, applicants, today):
 
 
 def valid_state(rows):
-    """저장된 목록을 다시 검사한다. 집주인은 언제나 맨 앞에 한 번만 있다."""
+    """저장된 목록을 다시 검사한다. 집주인은 언제나 맨 앞에 한 번만 있다. 없어진 집에 살던 사람은 기본 집으로 옮긴다."""
     good = []
     for r in rows if isinstance(rows, list) else []:
         try:
-            if LOGIN.fullmatch(r['login']) and r['house'] in HOUSES.values():
-                good.append({'login': r['login'], 'house': r['house'], 'since': str(date.fromisoformat(r['since']))})
+            if LOGIN.fullmatch(r['login']):
+                house = r['house'] if r['house'] in HOUSES.values() else FIRST['house']
+                good.append({'login': r['login'], 'house': house, 'since': str(date.fromisoformat(r['since']))})
         except (KeyError, TypeError, ValueError):
             continue
     owner = next((r for r in good if r['login'].casefold() == OWNER.casefold()), dict(FIRST))
@@ -126,12 +129,14 @@ def hidden():
 
 
 def load_residents(git):
+    """주민 목록과, 그 목록을 읽은 커밋. 저장할 때 이 커밋 위에 쌓아야 그사이에 저장된 주민을 덮어쓰지 않는다."""
     if not command(git + ['ls-remote', '--heads', 'origin', 'refs/heads/' + BRANCH]):
-        return valid_state([])
+        return valid_state([]), None
     command(git + ['fetch', '--no-tags', '--depth=1', 'origin', 'refs/heads/' + BRANCH])
-    if not command(['git', 'ls-tree', '--name-only', 'FETCH_HEAD', STATE]):
-        return valid_state([])
-    return valid_state(json.loads(command(['git', 'show', 'FETCH_HEAD:' + STATE])))
+    parent = command(['git', 'rev-parse', 'FETCH_HEAD'])
+    if not command(['git', 'ls-tree', '--name-only', parent, STATE]):
+        return valid_state([]), parent
+    return valid_state(json.loads(command(['git', 'show', parent + ':' + STATE]))), parent
 
 
 def pages(text):
@@ -160,8 +165,21 @@ def say(number, text):
     command(['gh', 'api', f'repos/{REPOSITORY}/issues/{number}/comments', '-f', 'body=' + text, '--silent'])
 
 
+def sorry(number, queue):
+    """이번 신청을 처리하지 못했다고 알린다. 목록을 읽기도 전에 실패했으면(None) 신청이 맞는지 직접 확인한다."""
+    try:
+        if queue is None:
+            asked = parse(json.loads(command(['gh', 'api', f'repos/{REPOSITORY}/issues/{number}'])))
+        else:
+            asked = any(str(k) == number for k, _ in queue)
+        if asked:
+            say(number, '지금은 집을 못 지었어요. 신청은 그대로 남아 있고, 다음에 갱신할 때 다시 지을게요.')
+    except (RuntimeError, ValueError) as error:
+        print(f'{number}번 신청에 답하지 못했습니다: {error}', file=sys.stderr)
+
+
 def answer(queue, away=()):
-    """신청마다 닫고 답한다. 하나가 실패해도 나머지는 계속하고, 실패한 번호를 돌려준다."""
+    """신청마다 답하고 닫는다. 답이 먼저여야 중간에 실패해도 다음에 다시 답할 수 있다. 하나가 실패해도 나머지는 계속하고, 실패한 번호를 돌려준다."""
     link = lambda name: f'[{name}](https://github.com/{REPOSITORY}/issues/new?title={quote(PREFIX + name)})'
     built = f'집이 다 지어졌어요. 몇 분 뒤에 [입주민 거리](https://github.com/{OWNER}#user-content-street)에서 볼 수 있어요.\n\n다시 신청하면 집이 바뀌고, {link(LEAVE)}를 제출하면 지워져요.'
     left = '거리에서 집을 치웠어요. 놀러 와 주셔서 고마워요.'
@@ -172,9 +190,9 @@ def answer(queue, away=()):
         text = wrong if house == WRONG else built if house else left
         reason = 'not_planned' if quiet or house == WRONG else 'completed'
         try:
-            command(['gh', 'api', '-X', 'PATCH', f'repos/{REPOSITORY}/issues/{number}', '-f', 'state=closed', '-f', 'state_reason=' + reason, '--silent'])
             if not quiet:
                 say(number, text)
+            command(['gh', 'api', '-X', 'PATCH', f'repos/{REPOSITORY}/issues/{number}', '-f', 'state=closed', '-f', 'state_reason=' + reason, '--silent'])
         except RuntimeError as error:
             print(f'{number}번 신청에 답하지 못했습니다: {error}', file=sys.stderr)
             failed.append(number)
@@ -240,16 +258,23 @@ def weather(day, night, width, top, height, count):
 
 def fit(login, cell, full, least):
     """아이디를 한 줄에 넣을 수 있는 글자 크기. 너무 작아지면 0을 돌려주고 두 줄로 나눈다."""
-    size = min(full, (cell + 10) / max(.1, breadth(login)))
+    size = min(full, (cell + 6) / max(.1, breadth(login)))
     return size if size >= least else 0
 
 
+WIDTH = dict(zip('-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz…', [
+    43, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 78, 77, 74, 84, 67, 66, 78, 82, 31, 54, 75,
+    60, 97, 82, 86, 74, 86, 74, 64, 62, 80, 75, 119, 72, 68, 67, 63, 71, 60, 71, 64, 39, 72,
+    71, 30, 30, 67, 30, 109, 71, 67, 71, 71, 43, 54, 44, 70, 61, 97, 61, 61, 55, 89]))      # Paperlogy ExtraBold 글자 폭. 글자 크기의 100분의 1 단위
+
+
 def breadth(text):
-    return sum(.34 if c in 'iljtfrI1-' else .92 if c in 'mwMW' else .64 for c in text)
+    """글자 크기를 1로 본 실제 폭. 자간 -.022em까지 더한다."""
+    return sum(WIDTH.get(c, 100) / 100 - .022 for c in text)
 
 
 def label(login, limit):
-    """아이디가 집터보다 길면 하이픈 자리에서 두 줄로 나눈다. 폭은 글자 크기를 1로 본 어림값이다."""
+    """아이디가 집터보다 길면 하이픈 자리에서 두 줄로 나눈다. 폭은 글자 크기를 1로 본 값이다."""
     size = breadth
     lines = ['']
     for part in re.findall(r'[^-]*-|[^-]+', login):
@@ -279,7 +304,7 @@ def korean(day):
     return f'{d.month}월 {d.day}일'
 
 
-def farm(calendar, night, mobile):
+def farm(calendar, night, mobile, today=None):
     info, days = summarize(calendar), calendar['days']
     weeks, start = [], 0
     for k, (day, *_rest) in enumerate(days):           # 일요일마다 새 주
@@ -296,7 +321,7 @@ def farm(calendar, night, mobile):
     body = [f'<text class="d" x="-4" y="46" style="font-size:{number}px">{info["total"]:,}</text>']
     wide = 10 + sum(.27 if c == ',' else .63 for c in f'{info["total"]:,}') * number
     body.append(f'<text x="{wide:.0f}" y="24" class="s">최근 1년 공개 기여</text><text x="{wide:.0f}" y="45" class="s">밭에는 최근 {len(weeks)}주</text>')
-    facts = [(f'제일 바빴던 날, {korean(info["best_date"])}', f'{info["best"]}번'), ('하루도 안 쉰 기간', f'{info["streak"]}일')]
+    facts = [(f'제일 바빴던 날, {korean(info["best_date"])}' if info['best'] else '제일 바빴던 날', f'{info["best"]}번'), ('제일 오래 이어 간 기록', f'{info["streak"]}일')]
     for k, (name, value) in enumerate(facts):
         x, y = (column(width, 2, k)[0], 86) if mobile else (column(width, 4, 2 + k)[0], 18)
         body.append(f'<text class="s" x="{x:.1f}" y="{y}">{name}</text><text class="i" x="{x:.1f}" y="{y + 28}" style="font-size:24px">{value}</text>')
@@ -324,7 +349,7 @@ def farm(calendar, night, mobile):
     for f in range(4):
         x, y = column(width, columns, f % columns)[0] + cell / 2 + dx, top + row * (f // columns) + 88 + dy
         body.append(f'<g class="t{"" if f == 3 else " o"}" style="animation-delay:{f * 3.5}s"><use href="#tractor" x="{x:.1f}" y="{y:.1f}"/></g>')
-    snow, drift = weather(info['as_of'], night, width, top - 6, height, 12 if mobile else 20)
+    snow, drift = weather(today or info['as_of'], night, width, top - 6, height, 12 if mobile else 20)
     body.append(snow)
     css = drift + ('.w{animation:g 14s infinite}@keyframes g{0%,10.5%,to{opacity:1;transform:none}1.4%{opacity:0;transform:translateY(5px)}3.4%{opacity:0;transform:translateY(9px);animation-timing-function:cubic-bezier(.2,.8,.3,1)}'
            '6.2%{opacity:1;transform:translateY(-4px)}8.4%{transform:translateY(1px)}}'
@@ -346,7 +371,12 @@ def street(residents, night, mobile, today='2026-12-23'):
     shown = residents[:1] + (residents[1:][-(LOTS - 1):] if len(residents) > 1 else [])
     free = lots_shown - len(shown)
     body = [f'<text class="d" x="0" y="28" style="font-size:28px">주민 {len(residents):,}명</text>']
-    note = '첫 이웃을 기다리는 중' if len(residents) == 1 else '맨 뒤가 방금 온 이웃' if not mobile else '맨 뒤가 새 이웃'
+    if len(residents) == 1:
+        note = '아직 저 혼자 살아요'
+    elif len(residents) > LOTS:
+        note = f'최근에 온 {LOTS - 1}명만 보여요' if mobile else f'자리가 모자라서 최근에 온 {LOTS - 1}명만 보여요'
+    else:
+        note = '맨 뒤가 새 이웃' if mobile else '맨 뒤가 방금 온 이웃'
     body.append(f'<text x="{column(width, 2, 1)[0]:.0f}" y="27">{note}</text>')
     lots = [(r['house'], r['login']) for r in shown] + [('empty', '')] * free
     for k, (house, login) in enumerate(lots):
@@ -381,7 +411,7 @@ def render(calendar, residents, today):
         for mobile in (False, True):
             tail = ('mobile-' if mobile else '') + ('dark' if night else 'light') + '.svg'
             if calendar:
-                files['farm-' + tail] = farm(calendar, night, mobile)
+                files['farm-' + tail] = farm(calendar, night, mobile, today)
             files['street-' + tail] = street(residents, night, mobile, today)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
@@ -391,12 +421,8 @@ def render(calendar, residents, today):
 
 # ── 저장 ──────────────────────────────────────────────────────────────
 
-def publish(git, files):
-    """임시 인덱스로 결과 파일만 커밋한다. 작업 브랜치는 건드리지 않는다."""
-    parent = None
-    if command(git + ['ls-remote', '--heads', 'origin', 'refs/heads/' + BRANCH]):
-        command(git + ['fetch', '--no-tags', '--depth=1', 'origin', 'refs/heads/' + BRANCH])
-        parent = command(['git', 'rev-parse', 'FETCH_HEAD'])
+def publish(git, files, parent):
+    """임시 인덱스로 결과 파일만 커밋한다. 작업 브랜치는 건드리지 않는다. 그사이에 다른 실행이 먼저 저장했으면 push가 거절된다."""
     with tempfile.TemporaryDirectory(prefix='town-index-') as folder:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(folder) / 'index'))
         for role in ('AUTHOR', 'COMMITTER'):
@@ -423,17 +449,17 @@ def main():
         calendar = fetch_calendar()
     except (RuntimeError, ValueError, KeyError, TypeError) as error:
         print(f'기여 기록을 읽지 못해 농장은 그대로 둡니다: {error}', file=sys.stderr)
-    queue = []
+    queue = None
     try:
-        residents, queue, away = load_residents(git), pending(), hidden()
+        (residents, parent), queue, away = load_residents(git), pending(), hidden()
         residents = move_in(residents, [who for _, who in queue if who[0].casefold() not in away], today)
         residents = residents[:1] + [r for r in residents[1:] if r['login'].casefold() not in away]
         files = render(calendar, residents, today)
         if args.publish:
-            publish(git, files)
+            publish(git, files, parent)
     except Exception:
-        if args.publish and any(str(number) == now for number, _ in queue):
-            say(now, '지금은 집을 못 지었어요. 신청은 그대로 남아 있고, 다음에 갱신할 때 다시 지을게요.')
+        if args.publish and now.isdigit():
+            sorry(now, queue)
         raise
     failed = answer(queue, away) if args.publish else []        # 저장에 성공한 뒤에만 닫는다
     print(json.dumps({'total': calendar and calendar['total'], 'residents': len(residents), 'applications': len(queue), 'failed': failed}))
