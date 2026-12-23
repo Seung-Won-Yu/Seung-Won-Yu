@@ -1,10 +1,8 @@
 {
-  "source": "https://github.com/Seung-Won-Yu",
-  "fetched_at": "2026-12-23T06:19:34+00:00",
-  "as_of_date": "2026.12.23",
-  "period_start": "2025-12-23T06:19:34Z",
-  "period_end": "2026-12-23T06:19:34Z",
-  "contributions_last_year": 1365,
-  "public_repositories": 17,
-  "stars_received": 2
+ "total": 1365,
+ "best_date": "2026-07-13",
+ "best": 81,
+ "active": 91,
+ "streak": 13,
+ "as_of": "2026-12-23"
 }
