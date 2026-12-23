@@ -4,7 +4,7 @@
 
 안녕하세요, 유승원입니다. AI 도구와 웹 제품, 브라우저 게임을 만듭니다. 이곳은 공개 저장소 열다섯 개를 건물로 지은 제 놀이터입니다. 낮에는 연을 날리고, 어두운 테마로 보면 밤이 되어 불꽃놀이가 시작됩니다.
 
-**[포트폴리오](https://seung-won-yu.github.io/portfolio/)** &emsp; **[내 집 짓기](#입주민-거리)** &emsp; **[커밋 농장](#커밋-농장)** &emsp; **[이메일](mailto:a98857283@gmail.com)**
+**[포트폴리오](https://seung-won-yu.github.io/portfolio/)** &emsp; **[내 집 짓기](#user-content-입주민-거리)** &emsp; **[커밋 농장](#user-content-커밋-농장)** &emsp; **[이메일](mailto:a98857283@gmail.com)**
 
 <details>
 <summary><b>숨은 그림 찾기</b> &nbsp;강아지, 빨간 풍선, 고무 오리, 여우, 잠든 고양이. 다 찾았다면 정답 확인</summary>
