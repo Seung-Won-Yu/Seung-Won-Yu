@@ -204,7 +204,7 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
         svg(f'btn-{k}-{j}-m',w+8,50,brick(0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
 for i,q in enumerate(MAIN): main(i,*q)
 # ---- 작은 저장소 여덟 개의 이름 ----
-MORE=[('rune','Rune Drift','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','블로그 글감 찾고 글 다듬는 곳'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('car','3D 쇼룸','빙글빙글 돌려 보는 자동차'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','Ani Pang Party','동물 블록 맞추기'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
+MORE=[('rune','잿빛의 숲','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','블로그 글감 찾고 글 다듬는 곳'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('car','3D 쇼룸','빙글빙글 돌려 보는 자동차'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','말랑','동물 인형 맞추기'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
 for i,(k,n,d) in enumerate(MORE):
     s=W/4;x,c=col(4,i%4);cx=x+c/2-(i%4)*s
     for t in (0,1): p,y=para(cx,51,d,15,'m',SOFT[t],c-16,1.5,'middle');svg(f'more-{k}-{("day","night")[t]}',s,102,text(cx,26,n,20,'x',INK[t],'middle')+p,n)
@@ -226,7 +226,7 @@ for k,l,c,h in (('map','지도 펼치기','red','가고 싶은 곳을 누르면 
     svg('fold-'+k,w+G,48,brick(0,1,w,44,c,l,16,press=1.2 if k=='map' else None),l)
     for t in (0,1): svg(f'hint-{k}-{("day","night")[t]}',298,48,text(0,29.5,h,15,'m',SOFT[t]),h)      # 폭이 모두 같아야 좁은 화면에서 셋이 함께 아랫줄로 내려간다
 for i,(k,l,c) in enumerate((('red','빨간 캡슐','red'),('yellow','노란 캡슐','yellow'),('blue','파란 캡슐','blue'))): w1=col(2,1)[1]-30;svg('cap-'+k,w1,58,brick(0,2,w1-4,52,c,l,18,press=1+i*.12),l);svg('cap-'+k+'-m',280,56,brick(0,2,276,50,c,l,17,press=1+i*.12),l)
-for k,l,c in (('red','사과 팡팡 하러 가기','red'),('yellow','Rune Drift 하러 가기','yellow'),('blue','3D 쇼룸 보러 가기','blue')): w2=width(l,16,'x')+34;svg('play-'+k,w2+8,50,brick(0,2,w2,44,c,l,16,press=2.6),l)
+for k,l,c in (('red','사과 팡팡 하러 가기','red'),('yellow','잿빛의 숲 하러 가기','yellow'),('blue','3D 쇼룸 보러 가기','blue')): w2=width(l,16,'x')+34;svg('play-'+k,w2+8,50,brick(0,2,w2,44,c,l,16,press=2.6),l)
 open(f'{OUT}/blank.svg','w').write('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')
 # ---- 지은 방법 ----
 HOW=[('쌓기','orange','파이썬으로 블록을 쌓았어요. 한~채가 가로세로 40칸이에요.'),('빛','yellow','경로 추적 렌더러를 직접~짰어요. 밤에는 창문이랑 가로등이 조명이에요.'),('움직임','blue','그림 72장에서 96장을 이어서 움직여요. 배경은 투명하게 뺐어요.'),('농장과 거리','green','GitHub Actions가 기록이랑 신청을 읽고 알아서 다시 그려요.')]

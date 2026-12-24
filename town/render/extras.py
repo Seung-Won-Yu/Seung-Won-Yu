@@ -6,7 +6,7 @@ import render,models as m; from models import T,G,B,H,TILES
 from pack import box,tips,once
 m.FN=2                              # anim.py가 동네를 그릴 때와 같은 배율
 FR,ST='frames','out';KD='font.ttf' if os.path.exists('font.ttf') else 'kd.ttf';N=4*T+5*G;W0,H0,half,TT=1782,1254,122.,.4;E=math.radians(37)
-INK='#14181f';NAME=dict(pocket=('PocketDesk OS','#2f7bff','#ffffff'),rune=('Rune Drift','#22a565',INK),rift=('RIFT','#ef3b34','#ffffff'),workroom=('Workroom Portal','#8450e6','#ffffff'),autolabel=('AutoLabel','#ff6a1f',INK),blog=('하루의 생활연구소','#ffc21f',INK),apple=('사과 팡팡','#ef3b34','#ffffff'),codex=('Codex Agent Kit','#ff6a1f',INK),claude=('Claude Agent Kit','#8450e6','#ffffff'),pang=('Ani Pang Party','#19a7e0',INK),car=('3D 쇼룸','#ff6a1f',INK),portfolio=('포트폴리오','#2f7bff','#ffffff'),coloring=('오늘의 색칠','#ffc21f',INK),pyxis=('Pyxis','#2b313b','#ffffff'),plaza=('유승원','#2b313b','#ffffff'),yard=('놀이터','#2b313b','#ffffff'))
+INK='#14181f';NAME=dict(pocket=('PocketDesk OS','#2f7bff','#ffffff'),rune=('잿빛의 숲','#22a565',INK),rift=('RIFT','#ef3b34','#ffffff'),workroom=('Workroom Portal','#8450e6','#ffffff'),autolabel=('AutoLabel','#ff6a1f',INK),blog=('하루의 생활연구소','#ffc21f',INK),apple=('사과 팡팡','#ef3b34','#ffffff'),codex=('Codex Agent Kit','#ff6a1f',INK),claude=('Claude Agent Kit','#8450e6','#ffffff'),pang=('말랑','#19a7e0',INK),car=('3D 쇼룸','#ff6a1f',INK),portfolio=('포트폴리오','#2f7bff','#ffffff'),coloring=('오늘의 색칠','#ffc21f',INK),pyxis=('Pyxis','#2b313b','#ffffff'),plaza=('유승원','#2b313b','#ffffff'),yard=('놀이터','#2b313b','#ffffff'))
 def pj(x,y,z):
     """칸 좌표를 렌더 그림의 픽셀로 옮긴다."""
     sx=(np.asarray(y)-x)/math.sqrt(2);c=(N/2,N/2,12);sy=-((x-c[0])+(y-c[1]))/math.sqrt(2)*math.sin(E)+(z-c[2])*math.cos(E);return (sx/half+1)*W0/2,(1-sy/(half*H0/W0))*H0/2

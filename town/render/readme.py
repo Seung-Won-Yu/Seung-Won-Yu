@@ -100,13 +100,13 @@ MAIN=[
   [('포트폴리오',L+'portfolio/'),('217ms 이야기',L+'portfolio/cases/education/')]),
 ]
 MORE=[
- ('rune','Rune Drift',L+'rune-drift-survivors/','한 판 5분짜리 숲 서바이버','rune-drift-survivors'),
+ ('rune','잿빛의 숲',L+'rune-drift-survivors/','한 판 5분짜리 숲 서바이버','rune-drift-survivors'),
  ('workroom','Workroom Portal',G+'workroom-portal-public','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal-public'),
  ('blog','하루의 생활연구소',L+'blog-writing/','블로그 글감 찾고 글 다듬는 곳','blog-writing'),
  ('coloring','오늘의 색칠',L+'today-coloring/','도안 40개짜리 색칠 놀이','today-coloring'),
  ('car','3D 쇼룸',L+'car-3d-showroom/','빙글빙글 돌려 보는 자동차','car-3d-showroom'),
  ('apple','사과 팡팡',L+'apple-burst/','합이 10이면 터지는 사과 퍼즐','apple-burst'),
- ('pang','Ani Pang Party',G+'pangpang-anipang','동물 블록 맞추기','pangpang-anipang'),
+ ('pang','말랑',L+'pangpang-anipang/','동물 인형 맞추기','pangpang-anipang'),
  ('pyxis','Pyxis',G+'crawl','기업 정보를 모아서 찾아보는 도구','crawl'),
 ]
 HOUSES=[('blue','파란 집'),('orange','주황 이층집'),('green','초록 온실'),('yellow','노란 텐트'),('pink','분홍 탑'),('white','하얀 이글루')]
@@ -114,7 +114,7 @@ issue=lambda t:G+'Seung-Won-Yu/issues/new?title='+quote('입주 신청: '+t)+'&b
 MAIL='mailto:a98857283@gmail.com'
 INTRO='AI 도구랑 웹 제품, 브라우저 게임을 만들어요. 공개해 둔 저장소 열네 개를 여기 모아 놨어요.'
 URL={k:u for k,_,u,*_ in MAIN+MORE};URL['plaza']=ME;URL['yard']='#user-content-capsule';NAME={k:n for k,n,*_ in MAIN+MORE};NAME['plaza']='광장, 유승원의 GitHub';NAME['yard']='놀이터, 캡슐 뽑으러 가기'
-CAP=[('red','빨간 캡슐','apple','사과 팡팡 하러 가기','빨간 캡슐이 굴러와 흔들리다가 열리고, 웃는 사과가 튀어나온다.'),('yellow','노란 캡슐','rune','Rune Drift 하러 가기','노란 캡슐이 굴러와 흔들리다가 열리고, 검사가 나와 칼을 휘두른다.'),('blue','파란 캡슐','car','3D 쇼룸 보러 가기','파란 캡슐이 굴러와 흔들리다가 열리고, 자동차가 한 바퀴 돌며 전조등을 켠다.')]
+CAP=[('red','빨간 캡슐','apple','사과 팡팡 하러 가기','빨간 캡슐이 굴러와 흔들리다가 열리고, 웃는 사과가 튀어나온다.'),('yellow','노란 캡슐','rune','잿빛의 숲 하러 가기','노란 캡슐이 굴러와 흔들리다가 열리고, 검사가 나와 칼을 휘두른다.'),('blue','파란 캡슐','car','3D 쇼룸 보러 가기','파란 캡슐이 굴러와 흔들리다가 열리고, 자동차가 한 바퀴 돌며 전조등을 켠다.')]
 def town_map():
     """그림 한 장을 조각으로 나눠 조각마다 다른 저장소로 보낸다. README에서는 이미지맵을 쓸 수 없어서다.
     휴대폰에서는 글자가 너무 작아지므로 번호를 붙인 그림과 번호 목록을 보여 준다."""
@@ -190,7 +190,7 @@ body=f"""
 
 #### 캡슐 뽑기
 
-고르기 귀찮으면 뽑으세요. 셋 다 설치 없이 바로 놀 수 있어요. 빨간 캡슐은 [사과 팡팡]({URL['apple']}), 노란 캡슐은 [Rune Drift]({URL['rune']}), 파란 캡슐은 [3D 쇼룸]({URL['car']})이에요.
+고르기 귀찮으면 뽑으세요. 셋 다 설치 없이 바로 놀 수 있어요. 빨간 캡슐은 [사과 팡팡]({URL['apple']}), 노란 캡슐은 [잿빛의 숲]({URL['rune']}), 파란 캡슐은 [3D 쇼룸]({URL['car']})이에요.
 
 #### 커밋 농장
 
