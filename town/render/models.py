@@ -316,27 +316,52 @@ def portfolio(s,t):
     if .66<t<.88: p=p+np.array([1.1*S(t*22),0,0])          # 지우개는 비비며 간다
     d=np.array([-.42,.5,.76]);n=np.array([.766,.643,0]);ph=math.pi*flip;v=d*math.cos(ph)+n*math.sin(ph);v/=np.linalg.norm(v);c=p+d*14+np.array([0,0,3.5*math.sin(ph)]);e=lambda k:c+v*(k-14)
     s.seg(e(0),e(2.5),.7,nv);s.seg(e(2.5),e(5),1.3,M('#efcf9f'));s.seg(e(5),e(24),1.9,og);s.seg(e(24),e(26),1.9,M('#c9ced6',f=.3,r=.2));s.seg(e(26),e(28),1.8,M('#ff9fb0'))
-def cart(s,t):
-    s.ground(M('#8fd3b8'),M('#76c2a4'));w=M('#8e99a8',f=.25,r=.3);r=M('#e53d3d')
-    bx=[(8,11,6,7,'#ff8a3c'),(8,19,7,8,'#3b7bff'),(15,11,6,8,'#f2c53d'),(15,20,6,6,'#25a878')];T0=[.06,.18,.3,.42];FALL=.075
-    dip=-1 if any(a+FALL<=t<a+FALL+.03 for a in T0) else 0       # 상자가 떨어질 때마다 바구니가 눌린다
-    for x in (6,21):
-        for y in (9,27): s.cyl(x+.5,y+.5,1,3,1.6,M('#23262e'));s.b(x,y,3,x+1,y+1,6+dip,w)
-    b=lambda x0,y0,z0,x1,y1,z1,m:s.b(x0,y0,z0+dip,x1,y1,z1+dip,m)
-    b(5,8,6,23,29,7,w)
-    for z in (9,12,15): b(5,8,z,23,9,z+1,w);b(5,28,z,23,29,z+1,w);b(5,8,z,6,29,z+1,w);b(22,8,z,23,29,z+1,w)
-    for k in range(5,23,3): b(k,8,7,k+1,9,16,w);b(k,28,7,k+1,29,16,w)
-    for k in range(8,29,4): b(5,k,7,6,k+1,16,w);b(22,k,7,23,k+1,16,w)
-    b(4,2,17,22,4,19,r);b(5,4,15,6,9,18,w);b(20,4,15,21,9,18,w)
-    s.b(25,4,1,35,18,2,M('#ffffff',.05,.5));done=pulse(t,.6,.93);out=ease(t,.9,.97)
-    for i,(x,y,a,b_,c) in enumerate(bx):
-        p=(t-T0[i])/FALL
-        if p<0: continue
-        h=9-i%2*2;z=round(7+dip+22*(1-min(1,p)**2));q=a/2*out,b_/2*out
-        if out<.9: s.b(x+q[0],y+q[1],z,x+a-q[0],y+b_-q[1],z+h*(1-out),M(c));s.b(x+q[0],y+b_//2-1,z,x+a-q[0],y+b_//2+1,z+h*(1-out),M('#f4e3c4'))
-        g=ease(t,T0[i]+FALL,T0[i]+FALL+.05)*(1-out)          # 담긴 물건이 신청서 한 줄로 옮겨 적힌다
-        if g>.05: s.b(26.5+i*2,5.5,2,27.5+i*2,5.5+2,3,M(c,.1,2));s.b(26.5+i*2,8.4,2,27.5+i*2,8.4+(8-i%3*1.6)*g,3,M('#5c6a7c'))
-    if done: s.b(26,21,1,35,33,2,M('#25a878',.5,4));s.b(31,23,2,33,29,3,M('#ffffff',.5,4));s.b(27,27,2,33,29,3,M('#ffffff',.5,4))
+def yard(s,t):
+    """동네 안의 작은 놀이터. 그네 둘, 미끄럼틀, 모래밭이 있다."""
+    s.ground(M('#8fd3b8'),M('#76c2a4'));rd,yl,bl=M('#ef3b34',0,.45,f=.08),M('#ffc21f',0,.5,f=.08),M('#2f7bff',0,.5,f=.08);wh=M('#fbf7ee');rope=M('#f1e6cf');sk=M('#f0c09a')
+    # 그네. 둘이 엇갈려 흔들린다
+    X,Z,L=9,20.5,14
+    bar=lambda x0,x1,y,z0,z1,w,m:s.f(lambda x,q,z:(np.abs(x-x0-(x1-x0)*(z-z0)/(z1-z0))<=w)&(np.abs(q-y)<=w),m,(min(x0,x1)-w-1,y-w,z0),(max(x0,x1)+w+1,y+w+.4,z1))      # 비스듬한 네모 막대
+    for y in (1.9,17.9):
+        for e in (-5.2,5.2): bar(X+e,X,y,1,Z,.85,rd)
+    s.b(X-1,1,Z-.6,X+1,18.8,Z+1,rd)
+    for k in range(4): s.b(X-.7,2.8+k*4.3,Z+1,X+.7,4.2+k*4.3,Z+2.3,M(('#ffe2a0','#ff9d4d')[k%2],.25,9))
+    for y,ph,top,hair,seat in ((5.8,0,'#19a7e0','#2a2020',yl),(12.9,.5,'#ff6fae','#6b3a1c',bl)):
+        th=math.radians(30)*math.sin(2*math.pi*(3*t+ph));x,z=X+L*math.sin(th),Z-L*math.cos(th)
+        for e in (-2.1,2.1): bar(x,X,y+e,z,Z,.36,rope)
+        s.b(x-1.5,y-2.4,z-.7,x+1.7,y+2.4,z+.2,seat);h=M(hair)
+        s.b(x-1,y-1.5,z,x+1,y+1.5,z+4,M(top));s.b(x+1,y-1.5,z,x+3.6,y-.4,z+1.1,M('#2b3345'));s.b(x+1,y+.4,z,x+3.6,y+1.5,z+1.1,M('#2b3345'))
+        s.b(x-1,y-1.5,z+4,x+1.8,y+1.5,z+7,sk);s.b(x-1.3,y-1.6,z+6,x+1.8,y+1.6,z+8,h);s.b(x-1.3,y-1.6,z+4.6,x,y+1.6,z+7,h)
+    # 미끄럼틀. 오른쪽 사다리로 올라가 앞으로 내려온다
+    h=14;slope=lambda p:(11+20.5*p,2.2+(h-2.2)*(1-ease(p,-.12,1.02,1.7)))
+    for x in (5,10):
+        for y in (25.5,31): s.b(x,y,1,x+1.3,y+1.3,h+8,rd)
+    s.b(5,25.5,h-1,11.3,32.3,h+.3,yl);s.f(lambda x,y,z:(z-h-8)<=(4.6-np.maximum(np.abs(x-8.1),np.abs(y-28.9)))*1.25,bl,(3.5,24,h+8),(13,34,h+14))
+    s.b(7.4,28.2,h+13.3,8.8,29.6,h+14.8,M('#ffe2a0',.25,10))
+    for x in (6.4,9.6): s.b(x,33,1,x+.8,33.8,h+3,rd)
+    for z in range(3,h,2): s.b(6.4,33,z,10.4,33.8,z+.7,wh)
+    n=round(20.5*FN)
+    for k in range(n):
+        x,z=slope(k/n);d=1/FN;s.b(x,26.4,z-1.4,x+d,31.4,z,yl)
+        for y in (25.7,31.1): s.b(x,y,z-1.4,x+d,y+1,z+1.7,rd)
+    for ph,top,hair in ((.05,'#ff6a1f','#2a2020'),(.55,'#8450e6','#e8c15a')):
+        q=(t+ph)%1
+        if q<.3: s.man(7.4,33,1+(h-1)*q/.3,top,hair=hair,step=int(q*40)%2)
+        elif q<.38: s.man(7.4,33-5.6*(q-.3)/.08,h,top,hair=hair)
+        elif q<.54:
+            x,z=slope(((q-.38)/.16)**1.5);y=28.9;H_=M(hair);s.b(x-1,y-1.5,z,x+1,y+1.5,z+4,M(top));s.b(x+1,y-1.4,z,x+3.4,y+1.4,z+1.1,M('#2b3345'));s.b(x-1,y-1.5,z+4,x+1.8,y+1.5,z+7,sk);s.b(x-1.3,y-1.6,z+6,x+1.8,y+1.6,z+8,H_);s.b(x-1.3,y-1.6,z+4.6,x,y+1.6,z+7,H_)
+        elif q<.6: s.man(32,28+5*(q-.54)/.06,1,top,hair=hair,step=int(q*50)%2)
+        else: s.man(32-24.6*(q-.6)/.4,33,1+int(q*36)%2*.7,top,hair=hair,step=int(q*36)%2)
+    # 모래밭. 양동이를 엎을 때마다 성이 한 채씩 서고, 끝에는 평평해진다
+    wd=M('#c98a4e');sd=M('#f7dfa2');cs=M('#efc877');s.b(19,3.5,1,34,20,3.4,wd);s.b(20.2,4.7,1,32.8,18.8,3.4,0);s.b(20.2,4.7,1,32.8,18.8,2.6,sd);down=ease(t,.88,.98)
+    for k,(x,y) in enumerate(((26,8),(26,14.6),(30,11.3))):
+        u=ease(t,.1+k*.24,.16+k*.24)*(1-down)
+        if u<=.03: continue
+        z=2.6+5.2*u;s.cyl(x,y,2.6,z,2.35,cs)
+        if u>.9:
+            for a in range(4): s.b(x+(-2,.66,-2,.66)[a],y+(-2,-2,.66,.66)[a],z,x+(-.66,2,-.66,2)[a],y+(-.66,-.66,2,2)[a],z+1.2,cs)
+            if k==2: s.b(x-.2,y-.2,z,x+.2,y+.2,z+5,wh);s.b(x-.2,y,z+3,x+.2,y+2.6+.4*S(t*4),z+5,rd)
+    pat=.5+.5*S(t,10);s.man(21,10,2.6,'#22a565',hair='#2a2020');s.b(23,12.6,4.8+pat,25,13.6,5.8+pat,sk);s.cyl(22.2,16.8,2.6,5.6,1.6,bl);s.seg((31.5,16.5,2.8),(29,17.6,3.6),.5,rd)
 def coloring(s,t):
     s.ground(M('#fff0c9'),M('#f1dca6'));s.b(6,3,1,33,24,2,M('#d9b98c'));s.b(7,4,2,32,23,3,M('#ffffff'))
     # 크레용이 지그재그로 지나간 칸만 색이 드러난다
@@ -384,7 +409,7 @@ def plaza(s,t):
                 if bl>120:
                     lv=min(3,max(0,(g-60)//45));glow=((u*.03+v*.01+.5-t)%1)<.1
                     s.b(i,j,1,i+e,j+e,5,M('#0a3cc2',0,.5));s.b(i,j,5,i+e,j+e,6,M(['#3f97ff','#66b4ff','#93d0ff','#c4e8ff'][lv],.1,1.5) if not glow else M('#ffffff',.25,2.6))
-TILES={(0,0):pocket,(1,0):rune,(0,1):rift,(2,0):workroom,(1,1):autolabel,(0,2):blog,(3,0):apple,(2,1):codex,(1,2):claude,(0,3):pang,(3,1):car,(2,2):portfolio,(1,3):cart,(3,2):coloring,(2,3):pyxis,(3,3):plaza}
+TILES={(0,0):pocket,(1,0):rune,(0,1):rift,(2,0):workroom,(1,1):autolabel,(0,2):blog,(3,0):apple,(2,1):codex,(1,2):claude,(0,3):pang,(3,1):car,(2,2):portfolio,(1,3):yard,(3,2):coloring,(2,3):pyxis,(3,3):plaza}
 def rounded(a,z0,z1,m,r,inset=0):
     n0,n1=[v/FN for v in a.shape[:2]];x,y=np.meshgrid((np.arange(a.shape[0])+.5)/FN,(np.arange(a.shape[1])+.5)/FN,indexing='ij');lo=inset
     dx=np.maximum(np.maximum(lo+r-x,x-(n0-lo-r)),0);dy=np.maximum(np.maximum(lo+r-y,y-(n1-lo-r)),0)

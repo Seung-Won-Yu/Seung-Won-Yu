@@ -117,7 +117,7 @@ def head(k,t_,note,sp,sh,*ups):
         x,c=col(2,1);L=wrap(note,17,'m',c);o+=''.join(text(x,y-2-(len(L)-1-i)*26,l,17,'m',SOFT[t]) for i,l in enumerate(L));return W,y+20,o
     both('head-'+k,fn,t_)
 def intro(t,m):
-    a,b='나의 저장소','공개해 둔 열다섯 개, 전부 여기 있어요. 지도를 펼쳐서 아무~데나 들어가 보세요. 다크~모드에서는 밤이 되고 불꽃이 터져요.'
+    a,b='나의 저장소','공개해 둔 열네 개를 여기 모아 놨어요. 지도를 펼쳐서 아무~데나 들어가 보세요. 다크~모드에서는 밤이 되고 불꽃이 터져요.'
     if m: p,y=para(0,94+34,b,16,'m',SOFT[t],MW,1.65);return MW,y+14,prop(a,'balloon',74,t,m,34)+p
     x,c=col(2,1);L=wrap(b,17,'m',c);return W,122,prop(a,'balloon',74,t,m,24)+''.join(text(x,100-(len(L)-1-i)*28,l,17,'m',SOFT[t]) for i,l in enumerate(L))
 both('intro',intro,'나의 저장소')
@@ -203,11 +203,11 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
         w=width(b,16,'x')+30;side=i%2 and k!='rift';svg(f'btn-{k}-{j}',w+8+(OFF if side and j==0 else 0),50,brick(OFF if side and j==0 else 0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
         svg(f'btn-{k}-{j}-m',w+8,50,brick(0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
 for i,q in enumerate(MAIN): main(i,*q)
-# ---- 작은 저장소 아홉 개의 이름 ----
-MORE=[('rune','Rune Drift','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','블로그 글감 찾고 글 다듬는 곳'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('cart','CartOCR','장바구니 화면을 구매신청서로'),('car','3D 쇼룸','빙글빙글 돌려 보는 자동차'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','Ani Pang Party','동물 블록 맞추기'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
+# ---- 작은 저장소 여덟 개의 이름 ----
+MORE=[('rune','Rune Drift','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','블로그 글감 찾고 글 다듬는 곳'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('car','3D 쇼룸','빙글빙글 돌려 보는 자동차'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','Ani Pang Party','동물 블록 맞추기'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
 for i,(k,n,d) in enumerate(MORE):
-    s=W/3;x,c=col(3,i%3);cx=x+c/2-(i%3)*s
-    for t in (0,1): p,y=para(cx,51,d,15,'m',SOFT[t],c-30,1.5,'middle');svg(f'more-{k}-{("day","night")[t]}',s,102,text(cx,26,n,20,'x',INK[t],'middle')+p,n)
+    s=W/4;x,c=col(4,i%4);cx=x+c/2-(i%4)*s
+    for t in (0,1): p,y=para(cx,51,d,15,'m',SOFT[t],c-16,1.5,'middle');svg(f'more-{k}-{("day","night")[t]}',s,102,text(cx,26,n,20,'x',INK[t],'middle')+p,n)
 # ---- 입주 신청용 집 ----
 META=json.load(open(SPR+'meta.json'))
 def house(k,l,c,t,s,x,w,z):

@@ -7,7 +7,7 @@ python3 anim.py town 0,1 1782 1254 0 90 90 26 frames   # 이름, 낮·밤, 크�
 python3 anim.py autolabel 0,1 960 940 0 72 72 22 frames                          # 큰 건물
 python3 anim.py portfolio,claude,codex 0,1 960 830 0 72 72 22 frames
 python3 anim.py rift,pocket 0,1 960 960 0 72 72 22 frames
-python3 anim.py rune,workroom,blog,coloring,cart,car,apple,pang,pyxis 0,1 640 700 0 72 72 22 frames      # 작은 건물
+python3 anim.py rune,workroom,blog,coloring,car,apple,pang,pyxis 0,1 640 700 0 72 72 22 frames      # 작은 건물
 python3 title.py wide 0,1 5 0 90 90 26 frames          # 입체 글자 제목. 모형 한 칸이 5픽셀
 python3 title.py tall 0,1 7 0 90 90 26 frames          # 휴대폰용 두 줄 제목. 한 칸이 7픽셀
 python3 pano.py 0,1 1744 0 96 96 22 frames              # 해안, 철도, 항구가 이어진 긴 장면
@@ -20,7 +20,7 @@ python3 signs.py <Paperlogy 글꼴 폴더> ../../assets/ui   # 글, 버튼, 성�
 cd ../.. && python3 town/render/readme.py              # 프로필 README.md
 ```
 
-- `models.py` 건물 열다섯 채와 광장, 기차, 열기구, 연, 불꽃놀이. 시간 `t`가 0에서 1로 가면 한 바퀴를 돌아 처음으로 이어집니다.
+- `models.py` 건물 열네 채와 작은 놀이터, 광장, 기차, 열기구, 연, 불꽃놀이. 시간 `t`가 0에서 1로 가면 한 바퀴를 돌아 처음으로 이어집니다.
 - 모형의 자리와 크기는 한 칸을 1로 적고, 그릴 때 `models.FN`배로 잘게 쪼갭니다. 동네와 파노라마는 2, 나머지는 3입니다. 값을 키우면 고양이나 열기구처럼 둥근 것이 더 매끈해집니다.
 - `trace.html` WebGL2 경로 추적기. 라이브러리를 쓰지 않습니다.
 - `title.py` 입체 글자 '나의 놀이터'와 나무 그네, 시소, 미끄럼틀, 그 앞을 지나는 기차. 글자는 블록으로 쌓지 않고 윤곽까지의 거리를 재어 모서리가 둥근 입체로 바로 그립니다.

@@ -3,14 +3,14 @@ import shutil,os,subprocess
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw
 O='out/';D='../../assets/town/';os.makedirs(D,exist_ok=True)
-T9='rune workroom blog coloring cart car apple pang pyxis'.split();N='town autolabel rift pocket claude codex portfolio pano machine cap-red cap-yellow cap-blue'.split()+T9
+SMALL='rune workroom blog coloring car apple pang pyxis'.split();N='town autolabel rift pocket claude codex portfolio pano machine cap-red cap-yellow cap-blue'.split()+SMALL
 def web(src,dst,q): subprocess.run(['cwebp','-quiet','-q',str(q),'-alpha_q','90','-m','6',src,'-o',dst],check=True)
 def go(a):
     n,k=a;t=('day','night')[k];f=f'{O}{n}{k}'
     if not os.path.exists(f+'.avif'): return print('없음',f)
     shutil.copy(f+'.avif',f'{D}{n}-{t}.avif');web(f+'-still.png',f'{D}{n}-{t}.webp',84)
     if n!='pano': shutil.copy(f+'-s.avif',f'{D}{n}-{t}-s.avif')
-    if n in T9: web(f+'-s-still.png',f'{D}{n}-{t}-s.webp',82)
+    if n in SMALL: web(f+'-s-still.png',f'{D}{n}-{t}-s.webp',82)
 with ThreadPoolExecutor(6) as e: list(e.map(go,[(n,k) for n in N for k in (0,1)]))
 for k,t in enumerate(('day','night')):
     for n in ('wide','tall'):

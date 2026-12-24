@@ -1,5 +1,5 @@
 """복셀 장면을 WebGL2 경로 추적기(trace.html)로 그리는 껍데기."""
-import sys,os,json,base64,math,numpy as np,time
+import sys,os,json,base64,math,numpy as np,time,threading,http.server
 from PIL import Image
 from playwright.sync_api import sync_playwright
 import models as m

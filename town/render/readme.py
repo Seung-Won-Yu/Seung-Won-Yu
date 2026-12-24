@@ -4,31 +4,31 @@ from urllib.parse import quote
 RAW='https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/'
 A=RAW+'main/assets/town/';U=RAW+'main/assets/ui/';S=RAW+'profile-stats/assets/activity/'
 G='https://github.com/Seung-Won-Yu/';L='https://seung-won-yu.github.io/';ME='https://github.com/Seung-Won-Yu'
-TAB='(max-width: 1199px)';MID='(max-width: 1011px)';BIG='(min-width: 1012px)';PH='(max-width: 767px)'      # 본문 폭: 1280px 이상 846, 1024에서 590, 768에서 398, 390에서 308
+TAB='(max-width: 1199px)';MID='(max-width: 1011px)';BIG='(min-width: 1012px)';PH='(max-width: 767px)';NAR='(max-width: 899px)'      # 본문 폭: 1280px 이상 846, 1024에서 590, 768에서 398, 390에서 308
 def plain(t): return re.sub(r'\s+',' ',re.sub(r'</?sub>|[*][*]','',t)).strip()
 def pc(w): return f'{w/8.46:.3f}%'                                   # 846px 격자에서의 폭
 def view(px): return re.search(r'viewBox="0 0 ([\d.]+) (\d+)"',open('assets/ui/'+px+'.svg').read()).groups()
 def art(name,alt,width,phone=None,tab=False,extra='',small='-s',only=None):
     """움직이는 그림. GitHub은 테마를 직접 고른 사람에게 'prefers-color-scheme: dark' 조건을 통째로 켜고 끈다.
     다른 조건과 묶은 줄에는 빈칸 없이 적어 그 처리에서 빠지게 한다. only는 그 화면에서만 보이게 한다."""
-    d,n=A+name+'-day',A+name+'-night';q=[]
+    d,n=A+name+'-day',A+name+'-night';q=[];P=NAR if tab else PH      # 넷이 한 줄에 서면 이름표가 작아지는 폭까지는 둘씩 세운다
     hide=lambda m:f'<source media="{m}" srcset="{U}blank.svg" width="0" height="0">'
     if only=='wide': q.append(hide(MID))
     if only=='phone': q.append(hide(BIG))
-    if small!='-s': q+=[f'<source media="{PH} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{A}{small}-night.webp" width="100%">',f'<source media="{PH} and (prefers-reduced-motion: reduce)" srcset="{A}{small}-day.webp" width="100%">']
+    if small!='-s': q+=[f'<source media="{P} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{A}{small}-night.webp" width="100%">',f'<source media="{P} and (prefers-reduced-motion: reduce)" srcset="{A}{small}-day.webp" width="100%">']
     w=f' width="{phone}"' if phone else ''
-    if tab: q+=[f'<source media="{PH} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}-s.webp"{w}>',f'<source media="{PH} and (prefers-reduced-motion: reduce)" srcset="{d}-s.webp"{w}>',f'<source media="{TAB} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}-s.webp">',f'<source media="{TAB} and (prefers-reduced-motion: reduce)" srcset="{d}-s.webp">']
+    if tab: q+=[f'<source media="{P} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}-s.webp"{w}>',f'<source media="{P} and (prefers-reduced-motion: reduce)" srcset="{d}-s.webp"{w}>',f'<source media="{TAB} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}-s.webp">',f'<source media="{TAB} and (prefers-reduced-motion: reduce)" srcset="{d}-s.webp">']
     q+=[f'<source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}.webp">',f'<source media="(prefers-reduced-motion: reduce)" srcset="{d}.webp">'] if only!='phone' else [
-        f'<source media="{PH} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}.webp" width="{phone}">',f'<source media="{PH} and (prefers-reduced-motion: reduce)" srcset="{d}.webp" width="{phone}">',
+        f'<source media="{P} and (prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}.webp" width="{phone}">',f'<source media="{P} and (prefers-reduced-motion: reduce)" srcset="{d}.webp" width="{phone}">',
         f'<source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{n}.webp">',f'<source media="(prefers-reduced-motion: reduce)" srcset="{d}.webp">']
-    if tab: q+=[f'<source type="image/avif" media="(min-width: 768px) and {TAB} and (prefers-color-scheme:dark)" srcset="{n}-s.avif">',f'<source type="image/avif" media="(min-width: 768px) and {TAB}" srcset="{d}-s.avif">']      # 태블릿에는 이름표가 들어간 그림을 쓴다
+    if tab: q+=[f'<source type="image/avif" media="(min-width: 900px) and {TAB} and (prefers-color-scheme:dark)" srcset="{n}-s.avif">',f'<source type="image/avif" media="(min-width: 900px) and {TAB}" srcset="{d}-s.avif">']      # 태블릿에는 이름표가 들어간 그림을 쓴다
     if phone and small is not None:
-        q+=[f'<source type="image/avif" media="{PH} and (prefers-color-scheme:dark)" srcset="{A}{name if small=="-s" else small}-night{"-s" if small=="-s" else ""}.avif" width="{phone}">']
-    if tab: q+=[f'<source media="{PH} and (prefers-color-scheme:dark)" srcset="{n}-s.webp"{w}>']
+        q+=[f'<source type="image/avif" media="{P} and (prefers-color-scheme:dark)" srcset="{A}{name if small=="-s" else small}-night{"-s" if small=="-s" else ""}.avif" width="{phone}">']
+    if tab: q+=[f'<source media="{P} and (prefers-color-scheme:dark)" srcset="{n}-s.webp"{w}>']
     q+=[f'<source type="image/avif" media="(prefers-color-scheme: dark)" srcset="{n}.avif">',f'<source media="(prefers-color-scheme: dark)" srcset="{n}.webp">']
     if phone and small is not None:
-        q+=[f'<source type="image/avif" media="{PH}" srcset="{A}{name if small=="-s" else small}-day{"-s" if small=="-s" else ""}.avif" width="{phone}">']
-    if tab: q+=[f'<source media="{PH}" srcset="{d}-s.webp"{w}>']
+        q+=[f'<source type="image/avif" media="{P}" srcset="{A}{name if small=="-s" else small}-day{"-s" if small=="-s" else ""}.avif" width="{phone}">']
+    if tab: q+=[f'<source media="{P}" srcset="{d}-s.webp"{w}>']
     q+=[f'<source type="image/avif" srcset="{d}.avif">',f'<img {extra}src="{d}.webp" width="{width}" alt="{alt}">']
     return '<picture>'+''.join(q)+'</picture>'
 def words(name,alt,to,width='100%',tab=380,mid=None,phone='100%',base=U,mobile=True,title='',big=''):
@@ -104,7 +104,6 @@ MORE=[
  ('workroom','Workroom Portal',G+'workroom-portal-public','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal-public'),
  ('blog','하루의 생활연구소',L+'blog-writing/','블로그 글감 찾고 글 다듬는 곳','blog-writing'),
  ('coloring','오늘의 색칠',L+'today-coloring/','도안 40개짜리 색칠 놀이','today-coloring'),
- ('cart','CartOCR',L+'cart-ocr/','장바구니 화면을 구매신청서로','cart-ocr'),
  ('car','3D 쇼룸',L+'car-3d-showroom/','빙글빙글 돌려 보는 자동차','car-3d-showroom'),
  ('apple','사과 팡팡',L+'apple-burst/','합이 10이면 터지는 사과 퍼즐','apple-burst'),
  ('pang','Ani Pang Party',G+'pangpang-anipang','동물 블록 맞추기','pangpang-anipang'),
@@ -113,8 +112,8 @@ MORE=[
 HOUSES=[('blue','파란 집'),('orange','주황 이층집'),('green','초록 온실'),('yellow','노란 텐트'),('pink','분홍 탑'),('white','하얀 이글루')]
 issue=lambda t:G+'Seung-Won-Yu/issues/new?title='+quote('입주 신청: '+t)+'&body='+quote('이대로 제출하면 돼요. 제목은 바꾸지 말아 주세요.')
 MAIL='mailto:a98857283@gmail.com'
-INTRO='AI 도구랑 웹 제품, 브라우저 게임을 만들어요. 공개해 둔 저장소 열다섯 개를 여기 전부 모아 놨어요.'
-URL={k:u for k,_,u,*_ in MAIN+MORE};URL['plaza']=ME;NAME={k:n for k,n,*_ in MAIN+MORE};NAME['plaza']='광장, 유승원의 GitHub'
+INTRO='AI 도구랑 웹 제품, 브라우저 게임을 만들어요. 공개해 둔 저장소 열네 개를 여기 모아 놨어요.'
+URL={k:u for k,_,u,*_ in MAIN+MORE};URL['plaza']=ME;URL['yard']='#user-content-capsule';NAME={k:n for k,n,*_ in MAIN+MORE};NAME['plaza']='광장, 유승원의 GitHub';NAME['yard']='놀이터, 캡슐 뽑으러 가기'
 CAP=[('red','빨간 캡슐','apple','사과 팡팡 하러 가기','빨간 캡슐이 굴러와 흔들리다가 열리고, 웃는 사과가 튀어나온다.'),('yellow','노란 캡슐','rune','Rune Drift 하러 가기','노란 캡슐이 굴러와 흔들리다가 열리고, 검사가 나와 칼을 휘두른다.'),('blue','파란 캡슐','car','3D 쇼룸 보러 가기','파란 캡슐이 굴러와 흔들리다가 열리고, 자동차가 한 바퀴 돌며 전조등을 켠다.')]
 def town_map():
     """그림 한 장을 조각으로 나눠 조각마다 다른 저장소로 보낸다. README에서는 이미지맵을 쓸 수 없어서다.
@@ -127,7 +126,7 @@ def town_map():
             o+=f'<a href="{URL[k]}" title="{NAME[k]}"><picture><source media="{PH}" srcset="{U}blank.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="{A}map/night-{r}-{c}.webp"><img src="{A}map/day-{r}-{c}.webp" width="{p:.3f}%" align="top" alt="{NAME[k]}"></picture></a>'
     o+=f'<picture><source media="(min-width: 768px)" srcset="{U}blank.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="{A}map-night.webp"><img src="{A}map-day.webp" width="100%" alt="건물마다 번호를 붙인 동네 지도"></picture></p>\n\n'
     keep=lambda n:re.sub(r'(?<=[가-힣])(?=[가-힣])','\u2060',n).replace(' ','&nbsp;')            # 이름이 줄 끝에서 쪼개지지 않게 한다
-    return o+'&emsp; '.join(f'**{i+1}**&nbsp;[{keep(NAME[k])}]({URL[k]})' for i,k in enumerate('autolabel rift pocket claude codex portfolio rune workroom blog coloring cart car apple pang pyxis'.split()))+'\n<br><br>\n'
+    return o+'&emsp; '.join(f'**{i+1}**&nbsp;[{keep(NAME[k])}]({URL[k]})' for i,k in enumerate('autolabel rift pocket claude codex portfolio rune workroom blog coloring car apple pang pyxis'.split()))+'\n<br><br>\n'
 def capsules():
     o=f"""{art('machine','','47%',extra='align="right" ',only='wide').replace('alt=""','alt="빨강, 노랑, 파랑 캡슐이 가득한 뽑기 기계. 손잡이가 돌면 캡슐이 하나 굴러 나온다."')}{art('machine','빨강, 노랑, 파랑 캡슐이 가득한 뽑기 기계','380','100%',only='phone')}
 
@@ -152,11 +151,11 @@ o.append(f"""<h3>{art('title-wide','나의 놀이터','100%','100%',small='title
 
 <p align="center">{words('who','유승원. AI 도구랑 웹 제품, 브라우저 게임을 만들어요.',L+'portfolio/')}</p>
 
-<a href="#user-content-map" title="지도 펼치기">{art('town','공개 저장소 열다섯 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 항구, 커다란 모니터, 사과나무, 자동차 전시장이 움직인다. 하늘에는 열기구가 떠 있다. 누르면 건물마다 이름을 붙인 지도가 펼쳐진다.','100%','100%')}</a>
+<a href="#user-content-map" title="지도 펼치기">{art('town','공개 저장소 열네 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 항구, 커다란 모니터, 사과나무, 자동차 전시장이 움직이고, 작은 놀이터에서는 아이들이 그네와 미끄럼틀을 탄다. 하늘에는 열기구가 떠 있다. 누르면 건물마다 이름을 붙인 지도가 펼쳐진다.','100%','100%')}</a>
 
 <p align="center">{nav()}</p>
 
-{words('intro','나의 저장소. 공개해 둔 열다섯 개, 전부 여기 있어요. 지도를 펼쳐서 아무 데나 들어가 보세요. 다크 모드에서는 밤이 되고 불꽃이 터져요.',ME)}
+{words('intro','나의 저장소. 공개해 둔 열네 개를 여기 모아 놨어요. 지도를 펼쳐서 아무 데나 들어가 보세요. 다크 모드에서는 밤이 되고 불꽃이 터져요.',ME)}
 """)
 o.append(fold('map','지도 펼치기','가고 싶은 곳을 누르면 바로 열려요.',town_map(),'play'))
 o.append(fold('find','숨은 그림 찾기','강아지, 풍선, 오리, 여우, 숫자 10',pair('seek-day','seek-night','찾을 것 다섯 가지. 강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10을 가까이에서 본 그림','-m')+'\n<br><br>\n'+fold('answer','정답 보기','정말 못 찾겠으면 누르세요.',pair('find-day','find-night','강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10의 자리를 표시한 정답 그림','-m')),'play'))
@@ -172,7 +171,7 @@ for k,(key,name,url,alt,text,links) in enumerate(MAIN):
 <br clear="both">{tail if key=='pocket' else ''}<br>
 """)
 o.append(head('nine','이것도 만들었어요',ME+'?tab=repositories','nine')+'\n\n<p align="center">'+''.join(
-    ''.join(f'<a href="{u}" title="{n}">{art(k,n+". "+d,"33.333%","50%",tab=True)}</a>' for k,n,u,d,r in MORE[i:i+3])+''.join(words('more-'+k,n+'. '+d,u,'33.333%',mobile='hide') for k,n,u,d,r in MORE[i:i+3]) for i in (0,3,6))+'</p>\n')
+    ''.join(f'<a href="{u}" title="{n}">{art(k,n+". "+d,"25%","50%",tab=True)}</a>' for k,n,u,d,r in MORE[i:i+4])+''.join(words('more-'+k,n+'. '+d,u,'25%',mobile='hide') for k,n,u,d,r in MORE[i:i+4]) for i in (0,4))+'</p>\n')
 o.append(head('capsule','캡슐 뽑기',ME,'capsule')+'\n\n'+capsules())
 o.append(head('farm','커밋 농장',ME,'farm')+'\n\n'+svg('farm','최근 1년 공개 기여를 심은 농장. 위에는 최근 1년의 숫자가 있고, 아래 밭에는 최근 28주 동안 날마다 기여한 만큼 작물이 자라 있다.',ME+'?tab=overview','GitHub 활동 보기')+'\n')
 o.append(head('street','집 짓고 가세요',ME,'street')+'\n\n'+''.join(
