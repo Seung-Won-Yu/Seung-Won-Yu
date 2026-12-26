@@ -101,7 +101,7 @@ MAIN=[
 ]
 MORE=[
  ('rune','잿빛의 숲',L+'rune-drift-survivors/','한 판 5분짜리 숲 서바이버','rune-drift-survivors'),
- ('workroom','Workroom Portal',G+'workroom-portal-public','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal-public'),
+ ('workroom','Workroom Portal',G+'workroom-portal','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal'),
  ('blog','하루의 생활연구소',L+'blog-writing/','블로그 글감 찾고 글 다듬는 곳','blog-writing'),
  ('coloring','오늘의 색칠',L+'today-coloring/','도안 40개짜리 색칠 놀이','today-coloring'),
  ('car','3D 쇼룸',L+'car-3d-showroom/','빙글빙글 돌려 보는 자동차','car-3d-showroom'),
