@@ -62,7 +62,7 @@ def pair(light,dark,alt,m='',avif=False):
 def svg(name,alt,to,title):
     one=lambda t:f'<a href="{to}#gh-{t}-mode-only" title="{title}"><picture><source media="{PH}" srcset="{S}{name}-mobile-{t}.svg" width="100%"><source media="{TAB}" srcset="{S}{name}-mobile-{t}.svg" width="420"><img width="100%" src="{S}{name}-{t}.svg" alt="{alt}"></picture></a>'
     return one('light')+one('dark')
-PANO='왼쪽부터 야자수가 있는 해안, 화물열차가 선 철도, 크레인이 있는 항구. 빨간 모자를 쓴 대원이 왼쪽에서 오른쪽으로 달리며 상자 로봇 셋을 쏘아 부순다.'
+PANO='왼쪽부터 은행나무와 초가집이 있는 장터골, 나룻배가 뜬 갈대나루, 땅이 말라 갈라진 가문 산성. 파란 도깨비가 방망이를 들고 달리며 귀신 떼를 차례로 터뜨리고, 산성 위로 머리를 내민 강철이까지 쓰러뜨리면 비가 내린다.'
 MAIN=[
  ('autolabel','AutoLabel',L+'autolabel/','회로 기판 위를 스캐너가 오가며 부품에 색 상자를 씌우는 건물',
   '''라벨링은 모델한테 먼저 시키고, 저는 헷갈리는 것만 봐요. 승인한 데이터로 전용 모델까지 학습해요. 기본 기능은 전부 제 컴퓨터에서 돌아가요.
@@ -71,11 +71,11 @@ MAIN=[
 
 <sub>mAP50 기준이고 1점이 만점이에요. 학습에 안 쓴 데이터로 M4 Pro 한 대에서 쟀어요.</sub>''',
   [('구경하기',L+'autolabel/'),('측정 방법',G+'autolabel#얼마나-잘-되나'),('코드',G+'autolabel')]),
- ('rift','RIFT',L+'woodland-survivors/','빨간 모자를 쓴 대원이 항구에서 총을 쏘고, 크레인이 컨테이너를 옮기고, 물 위에 고무 오리가 떠 있는 건물',
-  '''해안에서 장비를 줍고 철도랑 항구 보스까지 뚫는 서바이버 게임이에요. 설치 없이 바로 시작돼요.
+ ('hanbatang','한바탕',L+'hanbatang/','파란 도깨비가 방망이로 땅을 치면 달걀귀신들이 줄줄이 터지는 건물. 뒤에 은행나무와 초가집이 있고, 연못에 고무 오리가 떠 있다',
+  '''도깨비로 귀신 떼를 때려잡으면서 고을 셋을 넘는 서바이버 게임이에요. 설치 없이 바로 시작돼요.
 
-**보스 무기를 뺏어 써요.** 해안, 철도, 항구에 보스가 하나씩 있어요. 잡으면 분해해서 회복하거나, 챙겨서 제 무기로 써요. 대원은 마르코랑 피오 중에 골라요.''',
-  [('지금 플레이',L+'woodland-survivors/'),('코드',G+'woodland-survivors')]),
+**하나 잡으면 줄줄이 쓰러져요.** 처음엔 도망 다니기 바빠요. 보물을 모으면 귀신 하나가 쓰러질 때 옆 귀신도 따라 쓰러져요. 주인공은 여섯이고, 구미호랑 저승사자는 직접 찾아야 나와요.''',
+  [('지금 플레이',L+'hanbatang/'),('코드',G+'hanbatang')]),
  ('pocket','PocketDesk OS',L+'pocket-desk-os/','커다란 모니터와 키보드, 그 앞에 선 사람이 있는 건물',
   '''브라우저 탭 안에 컴퓨터 한 대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.
 
@@ -122,11 +122,11 @@ def town_map():
     for r,C in enumerate(m['cuts']):
         acc=0
         for c,(k,a,b) in enumerate(C):
-            e=int(b/w*1e5)/1e3 if b<w else 100.;p=e-acc;acc=e;k='rift' if k=='balloon' else k
+            e=int(b/w*1e5)/1e3 if b<w else 100.;p=e-acc;acc=e;k='hanbatang' if k=='balloon' else k
             o+=f'<a href="{URL[k]}" title="{NAME[k]}"><picture><source media="{PH}" srcset="{U}blank.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="{A}map/night-{r}-{c}.webp"><img src="{A}map/day-{r}-{c}.webp" width="{p:.3f}%" align="top" alt="{NAME[k]}"></picture></a>'
     o+=f'<picture><source media="(min-width: 768px)" srcset="{U}blank.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="{A}map-night.webp"><img src="{A}map-day.webp" width="100%" alt="건물마다 번호를 붙인 동네 지도"></picture></p>\n\n'
     keep=lambda n:re.sub(r'(?<=[가-힣])(?=[가-힣])','\u2060',n).replace(' ','&nbsp;')            # 이름이 줄 끝에서 쪼개지지 않게 한다
-    return o+'&emsp; '.join(f'**{i+1}**&nbsp;[{keep(NAME[k])}]({URL[k]})' for i,k in enumerate('autolabel rift pocket claude codex portfolio rune workroom blog coloring car apple pang pyxis'.split()))+'\n<br><br>\n'
+    return o+'&emsp; '.join(f'**{i+1}**&nbsp;[{keep(NAME[k])}]({URL[k]})' for i,k in enumerate('autolabel hanbatang pocket claude codex portfolio rune workroom blog coloring car apple pang pyxis'.split()))+'\n<br><br>\n'
 def capsules():
     o=f"""{art('machine','','47%',extra='align="right" ',only='wide').replace('alt=""','alt="빨강, 노랑, 파랑 캡슐이 가득한 뽑기 기계. 손잡이가 돌면 캡슐이 하나 굴러 나온다."')}{art('machine','빨강, 노랑, 파랑 캡슐이 가득한 뽑기 기계','380','100%',only='phone')}
 
@@ -151,7 +151,7 @@ o.append(f"""<h3>{art('title-wide','나의 놀이터','100%','100%',small='title
 
 <p align="center">{words('who','유승원. AI 도구랑 웹 제품, 브라우저 게임을 만들어요.',L+'portfolio/')}</p>
 
-<a href="#user-content-map" title="지도 펼치기">{art('town','공개 저장소 열네 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 항구, 커다란 모니터, 사과나무, 자동차 전시장이 움직이고, 작은 놀이터에서는 아이들이 그네와 미끄럼틀을 탄다. 하늘에는 열기구가 떠 있다. 누르면 건물마다 이름을 붙인 지도가 펼쳐진다.','100%','100%')}</a>
+<a href="#user-content-map" title="지도 펼치기">{art('town','공개 저장소 열네 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 방망이를 든 도깨비, 커다란 모니터, 사과나무, 자동차 전시장이 움직이고, 작은 놀이터에서는 아이들이 그네와 미끄럼틀을 탄다. 하늘에는 열기구가 떠 있다. 누르면 건물마다 이름을 붙인 지도가 펼쳐진다.','100%','100%')}</a>
 
 <p align="center">{nav()}</p>
 
@@ -162,7 +162,7 @@ o.append(fold('find','숨은 그림 찾기','강아지, 풍선, 오리, 여우, 
 o.append(fold('switch','낮밤 바꾸기','건물이 하나씩 차례로 바뀌어요.',pair('switch-night','switch-day','건물마다 차례로 시간이 바뀌어 지금 테마와 반대되는 시간이 되는 동네',avif=True),'play'))
 o.append(head('six','자랑 좀 할게요',ME+'?tab=repositories','six')+'\n')
 for k,(key,name,url,alt,text,links) in enumerate(MAIN):
-    side='right' if k%2==0 else 'left';bricks=''.join(brick(f'btn-{key}-{j}',a,b) for j,(a,b) in enumerate(links));wide=key=='rift'
+    side='right' if k%2==0 else 'left';bricks=''.join(brick(f'btn-{key}-{j}',a,b) for j,(a,b) in enumerate(links));wide=key=='hanbatang'
     gap=''.join(f'<picture><source media="{BIG} and {TAB}" srcset="{U}blank.svg" width="{v}" height="1"><img src="{U}blank.svg" width="0" height="0" alt=""></picture>' for v in ('47%','20')) if side=='left' else ''      # 이 폭에서는 글이 그림보다 길어 버튼이 그림 밑으로 떨어지므로 그림 폭과 여백만큼 밀어 준다
     tail=f'<picture><source media="{MID}" srcset="{U}blank.svg" width="0" height="0"><img src="{U}blank.svg" width="1" height="40" alt=""></picture>'      # PC에서는 모니터 받침과 다음 그림이 유난히 가까워 조금 더 띄운다
     big=art('pano',PANO,'100%',only='wide') if wide else art(key,alt,'47%',extra=f'align="{side}" ',only='wide')

@@ -1,7 +1,7 @@
 """프레임의 노이즈를 지우고 투명 AVIF로 묶는다.
 pack.py <프레임 폴더> <출력 이름> <fps> <폭:화질[,폭:화질…]> [시작 지점 0~1]
 출력: <이름>.avif, <이름>-s.avif(둘째 크기, 휴대폰용), <이름>-still.png(움직임을 끈 사람이 보는 첫 장면)
-환경 변수 LABEL은 휴대폰 그림 아래 간판(이름|한 줄 소개|벽돌색|글자색), ONCE는 한 번만 재생하고 마지막 장면에 멈추기, BOX는 자를 위,아래,왼,오른쪽 좌표, SUB는 그 안에서 크기마다 다시 자를 왼:폭[,왼:폭]"""
+환경 변수 LABEL은 휴대폰 그림 아래 간판(이름|한 줄 소개|벽돌색|글자색), ONCE는 한 번만 재생하고 마지막 장면에 멈추기, BOX는 자를 위,아래,왼,오른쪽 좌표, ROUND는 불빛을 타원으로 옅게 하기, SUB는 그 안에서 크기마다 다시 자를 왼:폭[,왼:폭]"""
 import sys,glob,os,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -51,6 +51,7 @@ if __name__=='__main__':
     def frame(o,W,small=False):
         if SUB: a,c=SUB[int(small)];l,q=max(0,-a),max(0,a+c-o.shape[1]);o=np.pad(o,((0,0),(l,q),(0,0)))[:,a+l:a+l+c]
         gw=o.shape[1];gh=o.shape[0];nn=gw*.05;X,Y=np.meshgrid(np.arange(gw),np.arange(gh));dd=np.clip(np.minimum(np.minimum(X,gw-1-X),np.minimum(Y,gh-1-Y))/nn,0,1);dd=(dd*dd*(3-2*dd))[...,None]
+        if os.environ.get('ROUND'): rr=np.hypot((X-gw/2)/(gw/2),(Y-gh/2)/(gh/2));rr=np.clip((1.1-rr)/.34,0,1);dd=dd*(rr*rr*(3-2*rr))[...,None]          # 밤 불빛이 네모난 판처럼 보이지 않게 타원으로 옅어진다
         o=np.where(o[...,3:]<250,o*dd,o)                                              # 그림자가 그림 끝에서 네모나게 잘리지 않게 옅어진다
         W-=W%2;d=W-gw
         if abs(d)<=2: l=max(0,d//2);r=max(0,d-l);H=gh-gh%2;o=np.pad(o,((0,0),(l,r),(0,0)))[:H,:W]          # 폭이 맞으면 줄이거나 늘리지 않는다. 다시 맞추는 순간 모서리가 번진다

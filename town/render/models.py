@@ -101,35 +101,127 @@ def rune(s,t):
             g=math.radians(80-235*k);w=2.6*math.sin(math.pi*min(1,.12+k*.88))*(1-f*.55)
             for r_ in np.arange(12-w,12.01,.7): s.sph(*(c0+r_*(math.cos(g)*R0+math.sin(g)*U0)),.62,M('#fff0b8',1.2,10) if r_>11 else M('#ffc04d',.9,7))
     fox(s,8,30,t)
-def rift(s,t):
-    s.ground(M('#c9a873'),M('#b08f5c'))
-    n=s.n[0];wa=M('#1d6f94',f=.06,r=.08);wb=M('#3b93b4',f=.06,r=.08);o=s.o
-    s.b(0,23,0,n,n,1,wa)
-    for i in range(0,n,2):
-        for j in range(24,n,3):
-            if math.sin(i*.55+j*.9+2*math.pi*t)>.72: s.b(i,j,0,i+2,j+1,1,wb)
-    s.b(0,21,0,n,23,2,M('#6b5136'));[s.b(i,21,1,i+1,23,3,M('#4c3826')) for i in range(2,n,8)]
-    c=M('#e4682a');c2=M('#b94e1c')
-    for x in (4,12):
-        for y in (4,12): s.b(x,y,1,x+2,y+2,20,c)
-    s.b(4,4,19,14,14,21,c2);s.b(4,4,10,14,5,11,c);s.b(4,4,10,5,14,11,c);s.b(6,6,21,12,12,27,c);s.b(12,7,23,13,11,26,M('#bfe6ff',.1,4))
-    s.b(8,0,27,10,35,28,c);s.b(8,2,31,10,33,32,c2);[s.b(8,q,28,10,q+1,31,c) for q in range(2,35,5)];s.b(8,0,24,10,3,27,M('#4b5160'))
-    # 줄이 먼저 움직이고 컨테이너는 조금 늦게 따라온다
-    y=29+1.6*S(t-.03);yr=29+1.6*S(t);z=11+3*S(t,1,.25);s.seg((9,30,27),(9,(y+yr)/2,(z+32)/2),.9,M('#2b2b30'));s.seg((9,(y+yr)/2,(z+32)/2),(9,y,z+5),.9,M('#2b2b30'));s.b(7,y-1,z+5,11,y+1,z+6,M('#4b5160'))
-    s.b(5,y-3,z,13,y+3,z+5,M('#2f6fd0'));s.b(5,y-1,z,13,y,z+5,M('#2458a8'))
-    for (x,y,k) in [(16,3,0),(16,8,0),(16,5,5),(4,16,0)]: s.b(x,y,1+k,x+5,y+5,6+k,M('#7c7438'));s.b(x+4,y+2,1+k,x+5,y+3,6+k,M('#ffc53a'))
-    s.b(18,8,11,19,9,20,M('#d8d8d8'));w=1 if S(t,2)>0 else 0;s.b(18,9,16,19,13,20,M('#ffc53a'));s.b(18,13,16+w,19,16,19+w,M('#ffc53a'))
-    duck(s,17,28,t)
-    # 마르코: 달려 나가며 세 발씩 끊어 쏜다
-    x,y=27,8;st=S(t,3)>0;fire=pulse(t*2,.12,.62);kick=1 if fire and pulse(t*18,0,.4) else 0
-    s.b(x,y+(0 if st else 1),1,x+3,y+2,5,M('#8b6b3e'));s.b(x,y+(4 if st else 3),1,x+3,y+6,5,M('#8b6b3e'));s.b(x,y,5,x+4,y+6,11,M('#a5281e'));s.b(x+3,y+1,6,x+4,y+5,10,M('#e9b184'))
-    s.b(x-1,y,11,x+4,y+6,16,M('#e9b184'));s.b(x-1,y-1,14,x+5,y+6,16,M('#c8202a'));s.b(x-1,y-1,16,x+4,y+6,19,M('#f3c33c'));s.b(x,y-3,14,x+1,y-1,15,M('#c8202a'));s.b(x+4,y+4,12,x+5,y+5,14,M(INK))
-    s.b(x+4,y+3-kick,8,x+6,y+13-kick,10,M('#3a3f48',f=.2,r=.3))
-    for h_ in (0,.5):
-        for k in range(3):
-            p=((t-h_-.07-k*.075)%1)/.16
-            if 0<=p<1: yy=y+14+p*16;s.b(x+4,yy,8,x+6,yy+3,9,M('#ffd35a',1.5,10))
-            if 0<=p<.12: s.b(x+3,y+13,7,x+7,y+15,11,M('#ffd35a',1.5,10))
+def beat(t,n=24):
+    """가만히 있을 때의 흔들림은 한 바퀴를 n번으로 끊어 바꾼다. 장난감 느낌이 나고 그림 용량이 크게 준다."""
+    return math.floor(t*n+1e-6)/n
+def taper(s,p,q,r0,r1,m):
+    """굵기가 고르게 변하는 막대. 방망이, 불꽃 머리칼, 뿔에 쓴다."""
+    p,q=np.array(p,float),np.array(q,float);d=q-p;L=max((d*d).sum(),1e-6);R=max(r0,r1)
+    def fn(x,y,z):
+        k=np.clip(((x-p[0])*d[0]+(y-p[1])*d[1]+(z-p[2])*d[2])/L,0,1)
+        return (x-p[0]-k*d[0])**2+(y-p[1]-k*d[1])**2+(z-p[2]-k*d[2])**2<=(r0+(r1-r0)*k)**2
+    s.f(fn,m,np.minimum(p,q)-R-1,np.maximum(p,q)+R+1)
+def flame(s,p,q,r,t,ph=0,c=('#2f8bff','#62c4ff','#c8f3ff'),e=(.25,.5,.8),n=(3,6,9)):
+    """끝으로 갈수록 밝고 가는 불꽃 한 가닥. 끝이 살짝 흔들린다."""
+    p,q=np.array(p,float),np.array(q,float);q=q+np.array([.5*S(t,4,ph),.9*S(t,3,ph),.7*S(t,5,ph)]);k=lambda v:p+(q-p)*v
+    taper(s,k(0),k(.5),r,r*.72,M(c[0],e[0],n[0]));taper(s,k(.42),k(.8),r*.74,r*.4,M(c[1],e[1],n[1]));taper(s,k(.72),k(1),r*.44,.22,M(c[2],e[2],n[2]))
+def ell(s,c,r,m,sq=(1,1,1),yaw=0.):
+    """z축으로 yaw만큼 돌린 타원체. sq는 앞뒤, 양옆, 위아래 비율이다."""
+    co,si=math.cos(yaw),math.sin(yaw);rx,ry,rz=[r*k for k in sq];R_=max(rx,ry)
+    s.f(lambda X,Y,Z:(((X-c[0])*co+(Y-c[1])*si)/rx)**2+((-(X-c[0])*si+(Y-c[1])*co)/ry)**2+((Z-c[2])/rz)**2<=1,m,(c[0]-R_,c[1]-R_,c[2]-rz),(c[0]+R_+1,c[1]+R_+1,c[2]+rz+1))
+def dokkaebi(s,x,y,z,t,up=0.,lean=0.,step=0.,k=1.,yaw=0.):
+    """파란 도깨비 뚝딱. yaw가 0이면 +x를 본다. up은 방망이를 치켜든 정도(0 내려침, 1 머리 위), lean은 앞으로 기운 정도, step은 발걸음."""
+    co,si=math.cos(yaw),math.sin(yaw)
+    def P(a,b,c): a=a+lean*c*.3;return (x+(a*co-b*si)*k,y+(a*si+b*co)*k,z+c*k)
+    E_=lambda c,r,m,sq=(1,1,1):ell(s,P(*c),r*k,m,sq,yaw);T_=lambda p,q,r0,r1,m:taper(s,P(*p),P(*q),r0*k,r1*k,m)
+    bl,bd,wh,red,gold,navy=M('#2b67d6'),M('#1d459c'),M('#f6f0e2'),M('#dc3a2c'),M('#ffc04d',.12,1.6,f=.12,r=.25),M('#2a2f6e')
+    for i,b in ((0,-2.3),(1,2.3)):
+        g=step if i else -step;l=max(0,g)*1.8;f=g*2.2;T_((0,b,4.8),(f*.7,b,2.3+l),1.95,1.6,navy);E_((f+.9,b,1.3+l),1.75,bl,(1.25,.95,.75))
+    E_((0,0,7.7),4.1,wh,(.86,1.04,.98));E_((1.6,0,8.4),3.,bl,(.84,.55,1.));E_((0,0,5.7),4.1,red,(.95,1.06,.27));T_((3.6,-1.4,5.3),(4.1,-2.6,2.2),.8,.55,red);T_((3.6,-.8,5.3),(4.4,-.6,2.8),.7,.5,red);E_((3.7,-1.,5.7),1.05,gold)
+    # 머리: 노란 눈, 엄니, 파란 수염, 불꽃 머리칼
+    H_=lambda a,b,c:(a,b,c+14.2);F_=lambda p,q,r,ph,*a:flame(s,P(*p),P(*q),r*k,t,ph,*a);E_(H_(0,0,0),4.8,bl,(.95,1.1,.95))
+    for b in (-1,1): T_(H_(-.2,b*4.4,.6),H_(-.8,b*7.8,2.4),1.35,.35,bl);E_(H_(.2,b*5.4,-.9),.55,gold)
+    for i,(a,b,c) in enumerate(((-.6,0,11.8),(.2,-3.3,10.3),(.2,3.3,10.5),(-.6,-6.4,7.8),(-.6,6.4,8.),(-2.6,-1.8,10.8),(-2.6,2.4,11.),(1.4,-1.3,8.),(1.4,1.7,8.1))): F_(H_(a*.5,b*.42,3.1),H_(a,b,c),1.75 if i<7 else 1.3,i*.17)
+    for i,b in enumerate((-3.2,-1.6,0,1.6,3.2)): F_(H_(2.6-abs(b)*.35,b,-3.2),H_(3.4-abs(b)*.35,b*1.2,-6.9+abs(b)*.6),1.05,i*.21,('#3b9bff','#4fb0ff','#86d6ff'),(.1,.15,.25),(1.5,2.5,4))
+    E_(H_(3.6,0,-1.9),1.75,M('#3a1420'),(.75,1.8,.78));E_(H_(4.6,0,-2.5),.8,M('#e8486a'),(.6,1.2,.6))
+    for b in (-2.2,2.2): T_(H_(4.5,b,-3.),H_(5.1,b*1.04,-.5),.8,.34,M('#fff8e6'))
+    for b in (-1.1,0,1.1): E_(H_(4.6,b,-.95),.58,M('#fff8e6'))
+    E_(H_(4.6,0,.5),1.,bd,(.8,1.35,.8))
+    for b in (-1,1): E_(H_(3.7,b*2.15,1.55),1.5,M('#ffd84a',.35,4),(.8,1.05,.95));E_(H_(4.95,b*1.95,1.5),.62,M('#241208'),(.6,.75,1.3));T_(H_(4.7,b*.7,2.6),H_(3.5,b*4.2,4.5),.78,.5,M('#a5e6ff',.4,5))
+    # 방망이: 옆으로 크게 치켜들었다가 앞으로 내리친다
+    v=np.array([-.25,.62,.95])*up+np.array([.95,.12,-.42])*(1-up)+np.array([.55,.35,.35])*4*up*(1-up)*.5;v/=np.linalg.norm(v)
+    sh=np.array([.3,4.2,10.]);hand=sh+np.array([1.+2.2*(1-up),2.8-1.8*(1-up),1.9*up-1.4*(1-up)]);C=lambda d:tuple(hand+v*d);wood=M('#8f4b29')
+    T_(sh,hand,1.9,1.5,wh);E_(hand,1.75,bl);T_(C(-2.4),C(4),.95,1.2,M('#6e381f'));T_(C(3.8),C(10.6),1.55,2.8,wood);E_(C(10.8),2.8,wood)
+    for d in (3.7,5.7): T_(C(d),C(d+.35),1.7+(d-3.7)*.2,1.7+(d-3.7)*.2,gold)
+    u=np.cross(v,[0,0,1.]) if abs(v[2])<.95 else np.array([1.,0,0]);u/=np.linalg.norm(u);w=np.cross(v,u)
+    for i in range(11): g=i*2.4;d=7.+(i%3)*2.;R_=1.9+(d-5)*.19;o=u*math.cos(g)+w*math.sin(g);c=hand+v*d;T_(tuple(c+o*(R_-.4)),tuple(c+o*(R_+1.3)),.66,.24,gold if i%2 else M('#2a2233'))
+    ot=np.array([.3,-4.2,10.]);oh=ot+np.array([2.2,-1.6-.8*up,-2.4+3.4*up]);T_(ot,oh,1.9,1.45,wh);E_(oh,1.7,bl);[T_(tuple(oh),tuple(oh+np.array([.9,-1.+j*1.,1.3])),.6,.3,bl) for j in range(3)]
+def egg(s,x,y,z,t,ph=0.,k=1.,yaw=0.,robe='#6a4bd0',tz=None,f=('#2f9bff','#63d2ff','#d2f8ff'),head='#fff9ee'):
+    """달걀귀신. 얼굴이 없고 이마에 부적, 정수리에 푸른 불이 있다. t는 불꽃, tz는 몸이 떠오르는 때다."""
+    co,si=math.cos(yaw),math.sin(yaw);z=z+.4+.5*S(t if tz is None else tz,3,ph);v=M(robe);w=M(head,.06,.7);P=lambda a,b,c:(x+(a*co-b*si)*k,y+(a*si+b*co)*k,z+c*k)
+    s.cyl(x,y,z,z+3.8*k,2.9*k,v,1.5*k)
+    for b in (-1,1): taper(s,P(.4,b*1.4,3.4),P(1.5,b*3.,1.9),1.1*k,1.*k,v);ell(s,P(1.9,b*3.3,1.5),.7*k,w)
+    ell(s,P(0,0,6.6),2.75*k,w,(.98,.98,1.2),yaw)
+    for c in np.arange(5.,8.2,.3): d=2.72*math.sqrt(max(0,1-((c-6.6)/3.3)**2));[ell(s,P(d,b,c),.42*k,M('#c43a2b') if abs(b)<.2 and 5.4<c<7.9 else M('#f5c64f',.05,.6)) for b in (-.7,-.35,0,.35,.7)]
+    for i,(a,b,c) in enumerate(((0,.2,6.),(.3,-1.5,3.7),(-.3,1.6,4.1))): flame(s,P(a*.5,b*.5,9.2),P(a,b,9.2+c),1.25*k,t,ph+i*.3,f,(.4,.7,1.),(5,8,11))
+def puff(s,x,y,z,q,m=None,R_=6.):
+    """귀신이 터진 자리에 하얀 연기와 구슬이 퍼진다. q는 0에서 1."""
+    if not 0<=q<1: return
+    if q<.4: s.sph(x,y,z+3,1.5+R_*.62*(q/.4)**.6,M('#dff6ff',1.6,12) if q<.16 else M('#c4ecff',.7,7))
+    for i in range(9):
+        g=i*2.4;d=R_*(.42+.58*(1-(1-q)**2.2));h=2.4+5*q-7*q*q+(i%3)*1.8;r_=(1.1+(i%2)*.5)*min(1,.45+q*3)*(1-q)**.7;s.sph(x+d*math.cos(g),y+d*math.sin(g),max(r_,z+h-1),r_,M(('#ffffff','#bfe9ff','#ffd84a')[i%3],.3,3))
+def lantern(s,x,y,z,k=1.,sw=0.):
+    """위는 붉고 아래는 푸른 청사초롱. z는 매단 자리의 높이다."""
+    y=y+sw;g=M('#c98a2e');s.sph(x,y,z-3.4*k,2.6*k,lambda X,Y,Z:np.where(Z>z-3.4*k,M('#f0432f',.18,7),M('#4d62f0',.18,6)),(1,1,1.12));s.cyl(x,y,z-1.1*k,z-.2*k,1.2*k,g);s.cyl(x,y,z-6.7*k,z-5.9*k,1.1*k,g);s.b(x-.3,y-.3,z-9.*k,x+.3,y+.3,z-6.6*k,M('#e2452f'))
+def choga(s,x0,y0,x1,y1,h=9.,rise=6.5):
+    """초가집. 둥근 볏짚 지붕을 새끼줄로 눌러 묶었다. 앞(+x)에 툇마루와 창호 문이 있다."""
+    wl,wd,pa=M('#efdcb4'),M('#74482a'),M('#fff3d2',.12,6.5);cx,cy=(x0+x1)/2,(y0+y1)/2;s.b(x0-.6,y0-.6,1,x1+2.4,y1+.6,2.2,M('#9b9384'));s.b(x0,y0,2,x1,y1,h+1,wl)
+    n=3;w=(y1-y0)/n
+    for i in range(n+1): yy=min(y0+i*w,y1-1);s.b(x1-.4,yy,2,x1+.7,yy+1,h+1,wd)
+    s.b(x1,y0,2.2,x1+2.,y1,3.2,M('#a56b3c'));s.b(x1-.3,y0,h-.4,x1+.6,y1,h+.6,wd)
+    for i in range(n):
+        a=y0+i*w+1.6;e=y0+(i+1)*w-.7;s.b(x1-.2,a,3.6,x1+.3,e,h-1,pa)
+        for q in np.arange(a+1.1,e-.3,1.5): s.b(x1,q,3.6,x1+.55,q+.35,h-1,wd)
+        for q in (5.2,6.9): s.b(x1,a,q,x1+.55,e,q+.35,wd)
+    a=y1-.3;s.b(x0+2.6,a,3.6,x1-2.4,a+.6,h-1.4,pa);[s.b(q,a,3.6,q+.35,a+.95,h-1.4,wd) for q in np.arange(x0+3.6,x1-2.6,1.5)];s.b(x0+2.6,a,5.4,x1-2.4,a+.95,5.8,wd)
+    rx,ry=(x1-x0)/2+2.8,(y1-y0)/2+2.8;c=[M(v) for v in ('#e9bd58','#d9a642','#f3cd72')];rp=M('#9c6d2c')
+    def roof(X,Y,Z): u=((X-cx)/rx)**2;v=((Y-cy)/ry)**2;return (Z>=h-.6)&(np.abs((X-cx)/rx)**2.6+np.abs((Y-cy)/ry)**2.6+np.clip((Z-h)/rise,0,2)**2<=1)
+    def straw(X,Y,Z):
+        g=np.floor(np.arctan2((Y-cy)/ry,(X-cx)/rx)*13+np.sin(Z*1.7)).astype(int)%3;m=np.array(c,np.uint16)[g];top=np.abs((X-cx)/rx)**2.6+np.abs((Y-cy)/ry)**2.6
+        return np.where((np.abs(((Y-cy)/ry*3.+30)%1-.5)<.06)&(Z>h+.4),rp,m)
+    s.f(roof,straw,(cx-rx-1,cy-ry-1,h-1),(cx+rx+2,cy+ry+2,h+rise+2));taper(s,(cx,cy-ry*.5,h+rise-.2),(cx,cy+ry*.5,h+rise-.2),1.1,1.1,M('#b98434'))
+def ginkgo(s,x,y,z,h,r,t,ph=0.):
+    """노란 은행나무. 잎이 몇 장씩 떨어진다."""
+    tr=M('#6d4630');taper(s,(x,y,z),(x+.3,y,z+h),2.1,1.2,tr);taper(s,(x,y,z+h*.55),(x+3.2,y-2.6,z+h),1.,.6,tr);taper(s,(x,y,z+h*.6),(x-1.,y+3.2,z+h),1.,.6,tr);C=[M(v) for v in ('#ffc21f','#f7a81b','#ffd95a')]
+    B_=((0,0,.5,1.),(.5,-.62,.1,.68),(.42,.6,.16,.7),(-.45,.1,.9,.72),(.2,-.2,1.12,.62),(.72,.02,-.12,.55))
+    for i,(a,b,c,q) in enumerate(B_): s.sph(x+a*r,y+b*r,z+h+c*r*.9,q*r*.86,C[i%3])
+    rs=np.random.RandomState(7)
+    for a,b,c,q in B_:
+        for i in range(26):
+            v=rs.normal(size=3);v/=np.linalg.norm(v);g=q*r*.88;s.sph(x+a*r+v[0]*g,y+b*r+v[1]*g,z+h+c*r*.9+v[2]*g,.75+rs.rand()*.55,C[(i*5)%3])
+    for i in range(7):
+        q=(t+i/7+ph)%1;a=i*2.4;s.sph(x+(r*.75+1.5*q)*math.cos(a)+.8*S(q,2),y+(r*.75+1.5*q)*math.sin(a)+.8*S(q,2,.25),max(z+.4,z+h*(1.1-1.25*q)),.55,C[i%3])
+def reeds(s,x,y,z,n,t,seed=0,R_=3.,h=8.):
+    rs=np.random.RandomState(seed)
+    for i in range(n):
+        g=i*2.4+rs.rand();d=R_*math.sqrt((i+.5)/n);a,b=d*math.cos(g),d*math.sin(g);k=h*rs.uniform(.62,1.1);w=.8*S(t,2,(x+y)*.02+i*.07);q=(x+a+.2,y+b+w,z+k);taper(s,(x+a,y+b,z),q,.34,.26,M(('#6f9f4e','#8bb85c')[i%2]));taper(s,q,(q[0],q[1]+w*.6+.4,q[2]+2.6),.62,.3,M(('#e9d3a0','#d8b878')[i%2]))
+def jar(s,x,y,z,k=1.,gold=False):
+    b=M('#7a3f22');s.sph(x,y,z+2.9*k,2.9*k,b,(1,1,1.02));s.cyl(x,y,z+5.*k,z+6.2*k,1.9*k,M('#5f2e18'));s.sph(x,y,z+6.2*k,1.6*k,M('#ffd23f',.3,5,f=.12,r=.2) if gold else M('#5f2e18'),(1,1,.55))
+def hanbatang(s,t):
+    """한바탕: 도깨비가 방망이로 땅을 치면 달걀귀신이 가까운 쪽부터 줄줄이 터진다."""
+    if not .43<t<.58: t=beat(t,36)                           # 내려치고 터지는 때만 매 장 바꾸고, 느린 동작은 두 장씩 묶는다
+    n=s.n[0];b_=beat(t,18);bz=beat(t,9);gr,gd=M('#4d8f52'),M('#3b7a47');s.ground(gr,gd);[s.f(lambda X,Y,Z,a=a,b=b,r_=r_:(X-a)**2+(Y-b)**2<=r_*r_,gd,(0,0,0),(n,n,1)) for a,b,r_ in ((5,3,3.4),(33,3,2.6),(20,2,2.2),(12,16,2.4))]
+    path=M('#c99a62');s.f(lambda X,Y,Z:np.abs(Y-(14.5+2.6*np.sin(X*.19+.4)))<=2.7+.4*np.sin(X*.8),path,(14,0,0),(n,n,1))
+    # 갈대 연못과 오리
+    wa,wb=M('#1f7fa6'),M('#7fd3ea',.05,.9);pond=lambda X,Y,g=0.:((X-26.5)/(10.6+g))**2+((Y-31)/(7.4+g))**2<=1+.07*np.sin(X*1.1+Y*.7);s.f(lambda X,Y,Z:pond(X,Y,1.),M('#8f8676'),(12,20,0),(n,n,1.35));s.f(lambda X,Y,Z:pond(X,Y),0,(12,20,1),(n,n,1.4));s.f(lambda X,Y,Z:pond(X,Y),wa,(12,20,0),(n,n,1))
+    for i in range(15,36,3):
+        for j in range(25,36,2):
+            if math.sin(i*.9+j*1.3+2*math.pi*b_)>.62 and pond(i+1,j,-1.4): s.b(i,j,0,i+2,j+.7,1,wb)
+    reeds(s,34.4,30.4,1,8,0,3,1.7,7.2);reeds(s,28.6,35.,1,6,0,5,1.5,6.)
+    choga(s,2.6,20.4,11.4,33.4,9.6,6.2);ginkgo(s,9.2,8.8,1,14.5,7.6,b_)
+    s.b(14.6,16.4,1,15.6,17.4,17,M('#5a3826'));s.seg((15.1,16.9,16.6),(17.,20.,16.8),.5,M('#5a3826'));lantern(s,17.,20.,16.4,.95,.5*S(bz,2));jar(s,17.4,15.4,1,.8,True);duck(s,17,28,t)
+    # 치켜든 방망이가 떨어지는 때는 .5. 멈춘 그림은 그 직전 장면이다
+    HIT=.5;w=ease(t,.26,.4);dn=ease(t,.455,HIT,1.6);bk=ease(t,.74,.9);up=.32+.68*w-1.0*dn+.32*bk*1.0;up=max(0,min(1,up));jump=4*max(0,(t-.43)*(HIT-t))/.0049*2.2 if .43<t<HIT else 0;sq=1-.05*max(0,1-abs(t-HIT-.02)/.03)
+    dokkaebi(s,22.5,8.,1+jump,b_,up,lean=.6*dn*(1-bk)-.3*w*(1-dn),k=1.1*sq,yaw=.42)
+    hx,hy=31.,12.5;q=(t-HIT)/.16
+    if 0<=q<1:                                             # 땅을 친 자리에서 둥근 물결이 퍼진다
+        R_=3+16*(1-(1-q)**1.8);wd=1.5*(1-q)+.4;s.f(lambda X,Y,Z:np.abs(np.hypot(X-hx,Y-hy)-R_)<=wd,M('#ffe08a',1.4,11),(hx-20,hy-20,1),(hx+20,hy+20,1.4+1.2*(1-q)))
+    for i,(x,y) in enumerate(((33.4,8.6),(33.2,16.6),(26.6,19.4),(32.8,23.),(20.4,22.8))):
+        th=HIT+.03+i*.042;rise=ease(t,.82+i*.03,.94+i*.02,1.6)
+        if t<th: egg(s,x,y+.4*S(bz,1,i*.3),1,b_,i*.27,.84,.6,tz=bz)
+        else:
+            puff(s,x,y,1,(t-th)/.2,R_=4.6)
+            if rise>0: egg(s,x,y+.4*S(bz,1,i*.3),1-11*(1-rise),b_,i*.27,.84,.6,tz=bz)
 def fox(s,x,y,t):
     o_,w_,k_=M('#f0752a'),M('#fff4e6'),M('#2a1c18');s.b(x,y,1,x+4,y+3,4,o_);s.b(x+3,y,1,x+4,y+3,3,w_);s.b(x+2,y-0,4,x+5,y+3,7,o_);s.b(x+4,y+1,4,x+6,y+2,5,w_)
     for q in (0,2): s.b(x+2,y+q,7,x+3,y+q+1,8,k_);s.b(x+4,y+q,5,x+5,y+q+1,6,k_)
@@ -409,7 +501,7 @@ def plaza(s,t):
                 if bl>120:
                     lv=min(3,max(0,(g-60)//45));glow=((u*.03+v*.01+.5-t)%1)<.1
                     s.b(i,j,1,i+e,j+e,5,M('#0a3cc2',0,.5));s.b(i,j,5,i+e,j+e,6,M(['#3f97ff','#66b4ff','#93d0ff','#c4e8ff'][lv],.1,1.5) if not glow else M('#ffffff',.25,2.6))
-TILES={(0,0):pocket,(1,0):rune,(0,1):rift,(2,0):workroom,(1,1):autolabel,(0,2):blog,(3,0):apple,(2,1):codex,(1,2):claude,(0,3):pang,(3,1):car,(2,2):portfolio,(1,3):yard,(3,2):coloring,(2,3):pyxis,(3,3):plaza}
+TILES={(0,0):pocket,(1,0):rune,(0,1):hanbatang,(2,0):workroom,(1,1):autolabel,(0,2):blog,(3,0):apple,(2,1):codex,(1,2):claude,(0,3):pang,(3,1):car,(2,2):portfolio,(1,3):yard,(3,2):coloring,(2,3):pyxis,(3,3):plaza}
 def rounded(a,z0,z1,m,r,inset=0):
     n0,n1=[v/FN for v in a.shape[:2]];x,y=np.meshgrid((np.arange(a.shape[0])+.5)/FN,(np.arange(a.shape[1])+.5)/FN,indexing='ij');lo=inset
     dx=np.maximum(np.maximum(lo+r-x,x-(n0-lo-r)),0);dy=np.maximum(np.maximum(lo+r-y,y-(n1-lo-r)),0)

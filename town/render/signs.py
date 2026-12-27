@@ -131,16 +131,18 @@ def rows(x,y,w,t):                                                 # 학습한 �
         o+=''.join(hop(k+i*3,26,r(x+lab+k*bw,yy+1,bw-2.4,17,C['orange'][0],2)) if k<round(v*n) else r(x+lab+k*bw,yy+1,bw-2.4,17,LINE[t],2) for k in range(n))
         o+=text(x+w,yy+15,f'{v:.3f}' if v else '거의 0',15,'x',INK[t],'end')
     return o,76
-PIX=dict(wave=('........','.##...##','#..#.#..','....#...','.##...##','#..#.#..','....#...','........'),rail=('.#....#.','########','.#....#.','.#....#.','########','.#....#.','.#....#.','########'),anchor=('...##...','...##...','.######.','...##...','#..##..#','#..##..#','.######.','...##...'))
-def stage(x,y,w,t):
-    """전장 셋을 철길로 잇는다. 누르는 것으로 보이지 않게 벽돌을 쓰지 않는다."""
-    k=3.5;S=8*k;Q=[(l,NUM[c][t],p,S+9+width(l,18,'x')) for l,c,p in (('해안','yellow','wave'),('철도','orange','rail'),('항구','blue','anchor'))]
-    g=11;gap=(w-sum(q[3] for q in Q)-4*g)/2;X=x;cy=y+13+S/2;o=''
-    for i,(l,c,p,n) in enumerate(Q):
-        o+=hop(i*3,9,pix(X,cy-S/2,PIX[p],k,c)+text(X+S+9,cy+6.5,l,18,'x',INK[t]));X+=n+g
-        if i<2:
-            u=round(gap/11);o+=''.join(r(X+(v+.5)*gap/u-1.5,cy-7,3,14,LINE[t],1) for v in range(u))+r(X,cy-4.5,gap,2.4,SOFT[t],1)+r(X,cy+2.1,gap,2.4,SOFT[t],1);X+=gap+g
-    return o,S+18
+DOK=('..c..c..c..nn.','.cc.cc.cc..nnn','.ccccccccc.nnn','.bbbbbbbbb.nnn','bbyybbbyybbnn.','bbykbbbykbbnn.','.bbbbbbbbb.g..','.bwrrrrrwb.g..','..bbbbbbb.bb..','.wwwbbbwwwbb..','.wwwwwwwww....','.rrrrrrrrr....')
+EGG=('...f....','..ff.f..','..fffff.','.ffffff.','..wwww..','.wwyyww.','.wwyrww.','.wwyrww.','..wyyw..','.vvvvvv.','vvvvvvvv','vvvvvvvv')
+def chain(x,y,w,t):
+    """도깨비가 방망이로 치면 귀신이 앞에서부터 줄줄이 터지는 줄. 한 칸이 게임의 귀신 하나다."""
+    k=3.5;H_=12*k;a=14*k+8;pitch=8*k+(7 if w>380 else 6);n=int((w-a+6)//pitch);pitch=(w-a-8*k)/(n-1);o='<style>@keyframes zd{0%,1%{transform:none}2.6%{transform:rotate(-9deg)}5%{transform:rotate(13deg) translateX(5px);animation-timing-function:ease-out}11%,100%{transform:none}}@keyframes zg{0%,1.4%{transform:none;opacity:1}2.4%{transform:scale(1.14,.8);opacity:1}3.8%{transform:scale(.7,1.2);opacity:0}62%{transform:translateY(12px) scale(.9);opacity:0}67%{transform:translateY(-4px);opacity:1}70%,100%{transform:none;opacity:1}}@keyframes zp{0%,2.4%{transform:scale(.3);opacity:0}3.2%{opacity:1;animation-timing-function:ease-out}10%,100%{transform:scale(1.25);opacity:0}}.zd,.zg,.zp{transform-box:fill-box}.zd{transform-origin:30% 100%;animation:zd 6s infinite}.zg{transform-origin:50% 100%;animation:zg 6s infinite}.zp{transform-origin:50% 50%;opacity:0;animation:zp 6s infinite}@media(prefers-reduced-motion:reduce){.zd,.zg,.zp{animation:none}}</style>'
+    lay=lambda X,rows,c:''.join(pix(X,y,[''.join('#' if v==q else '.' for v in l) for l in rows],k,f) for q,f in c.items())
+    o+=f'<g class="zd" shape-rendering="crispEdges">{lay(x,DOK,dict(b="#2b67d6",c="#4fb4ff",y="#ffd23f",r="#e0402f",w=("#cfc4ae","#f6f0e2")[t],n="#9a5531",k="#16181d",g="#f0a92e"))}</g>'
+    for i in range(n):
+        X=x+a+i*pitch;g=i*3//n;v,f=(('#6a4bd0','#3f9dff'),('#1f8a80','#2fc79b'),('#c0502c','#ff7a2a'))[g];d=f' style="animation-delay:{num(.12+i*.13)}s"';cx,cy=X+4*k,y+H_*.56
+        o+=f'<g class="zg" shape-rendering="crispEdges"{d}>{lay(X,EGG,dict(f=f,w=("#ecd9b4","#fff6e4")[t],y="#f5b52a",r="#c43a2b",v=v))}</g>'
+        o+=f'<g class="zp"{d}>'+''.join(r(cx+math.cos(q*math.pi/4)*15-2.5,cy+math.sin(q*math.pi/4)*15-2.5,5,5,('#ffc21f',f)[q%2],1) for q in range(8))+'</g>'
+    return o,H_
 APPS=[('blue','..####.. .#.##.#. #..##..# ######## #..##..# #..##..# .#.##.#. ..####..'),('gray','.######. .#....#. .######. .#.#.##. .######. .#.#.##. .######. ........'),('dark','..####.. .#..#.#. #...#..# #...#..# #...##.# #......# .#....#. ..####..'),('purple','######## #......# #.#.##.# #......# #.#.##.# #......# #.#.##.# ########'),('yellow','........ .###.... ######## #......# #......# #......# ######## ........'),('red','...##... .#.##.#. ..####.. ######## ######## ..####.. .#.##.#. ...##...'),
  ('sky','.#.#.#.. #######. #.....#. #.###.#. #.....#. #.###.#. #.....#. #######.'),('pink','......## .....### ....###. ...###.. ..##.... .###.... ####.... ##......'),('green','######## #.#....# #......# #...#..# #.#.##.# ######## ........ ........'),('gray','..####.. ######## .#....#. .#.##.#. .#.##.#. .#.##.#. .#....#. .######.'),('orange','###..... ###.###. ....###. ###.###. ###..... ###.###. ....###. ....###.'),('dark','...##... .######. .##..##. ##....## ##....## .##..##. .######. ...##...'),
  ('red','#......# .#....#. ..#..#.. ...##... ..####.. .#.##.#. #.#..#.# .#....#.'),('yellow','#######. #.....#. #.###.#. #.....#. #.##..#. #...###. #...##.. #####...'),('green','........ ......#. ..#...#. ..#.#.#. #.#.#.#. #.#.#.#. #.#.#.#. ########'),('dark','######## #......# #.#....# #..#...# #.#....# #...##.# #......# ########'),('blue','######## #......# #......# #......# ######## ...##... ..####.. ........')]
@@ -179,12 +181,12 @@ def bars(x,y,w,t):
         o+=text(x+10,yy+18.5,lz,14.5,'x',f if width(lz,14.5,'x')<q-14 else INK[t],cls=f' class="{la}"')
     return o,64
 MAIN=[('autolabel','AutoLabel','라벨링은 모델한테 먼저 시키고, 저는~헷갈리는~것만~봐요. 승인한 데이터로 전용~모델까지 학습해요. 기본~기능은 전부 제~컴퓨터에서 돌아가요.','300장으로 0.963','orange','회로 기판에서 결함을 찾는 점수(mAP50)예요. 1점이 만점이고, 학습에 안 쓴 데이터로 쟀어요.',rows,(820,754),['구경하기','측정 방법','코드']),
- ('rift','RIFT','해안에서 장비를 줍고 철도랑 항구 보스까지 뚫는 서바이버 게임이에요. 설치~없이 바로 시작돼요.','보스 무기를 뺏어 써요','red','해안, 철도, 항구에 보스가 하나씩 있어요. 잡으면 분해해서 회복하거나, 챙겨서 제 무기로 써요.',stage,(820,822),['지금 플레이','코드']),
+ ('hanbatang','한바탕','도깨비로 귀신 떼를 때려잡으면서 고을~셋을 넘는 서바이버 게임이에요. 설치~없이 바로 시작돼요.','하나 잡으면 줄줄이','red','처음엔 도망 다니기 바빠요. 보물을 모으면 귀신~하나가 쓰러질 때 옆~귀신도 따라 쓰러져요.',chain,(820,822),['지금 플레이','코드']),
  ('pocket','PocketDesk OS','브라우저 탭 안에 컴퓨터 한~대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.','앱 17개','blue','커밋하기 전에 검사 아홉 개를 돌려요. 하나라도 걸리면 거기서 멈춰요.',apps,(820,826),['켜 보기','검사 목록','코드']),
  ('claude','Claude Agent Kit','제가 매일 쓰는 Claude~Code 설정이에요. 요청에 맞는 스킬과 에이전트를 고르고, 위험한~명령은 실행하기 전에 막아요.','시험 28개 다 통과','purple','제가 만든 한국어 문제예요. 스킬이랑 권한을 맞게 골랐는지 38개 항목으로 채점했어요.',marbles,(820,654),['구경하기','코드']),
  ('codex','Codex Agent Kit','Codex에서 쓰는 설정이에요. 스킬~122개를 담아 두고, 지금~할~일에 맞는 걸 골라요.','105문제 전부 정답','orange','한국어로 시킨 일 105개예요. 이~시험에서 권한이나 안전 판단을 틀린 적은 없었어요.',tickets,(820,642),['티켓 뽑기','코드']),
  ('portfolio','포트폴리오','뭐가 문제였고 왜~그렇게~고쳤는지 하나씩 적어 놨어요.','600ms를 217ms로','blue','관리자 홈 응답 시간이에요. 로컬에서 쟀고, 막대도 딱 그 속도로 차요.',bars,(820,704),['포트폴리오','217ms 이야기'])]
-BTN=dict(autolabel='orange',rift='red',pocket='blue',claude='purple',codex='orange',portfolio='blue')
+BTN=dict(autolabel='orange',hanbatang='red',pocket='blue',claude='purple',codex='orange',portfolio='blue')
 def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
     def fn(t,m):
         w=MW if m else W/2-G/2-OFF-.0;w=MW if m else PW-OFF;x=0 if (m or i%2==0) else OFF
@@ -198,9 +200,9 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
         """그림이 화면 폭을 다 쓰는 저장소. 글은 그 아래 두 단으로 나눈다."""
         x,c=col(2,1);p,y=para(0,75,desc,17,'m',INK[t],c-20,1.62);v,h=viz(x,58,c,t);q,z=para(x,58+h+26,cap,15,'m',SOFT[t],c,1.55)
         return W,max(y,z)+14,text(0,38,name,28,'x',INK[t])+p+text(x,38,big,38,'x',NUM[acc][t])+v+q
-    both('main-'+k,(lambda t,m:fn(t,m) if m else wide(t)) if k=='rift' else fn,name)
+    both('main-'+k,(lambda t,m:fn(t,m) if m else wide(t)) if k=='hanbatang' else fn,name)
     for j,b in enumerate(btn):
-        w=width(b,16,'x')+30;side=i%2 and k!='rift';svg(f'btn-{k}-{j}',w+8+(OFF if side and j==0 else 0),50,brick(OFF if side and j==0 else 0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
+        w=width(b,16,'x')+30;side=i%2 and k!='hanbatang';svg(f'btn-{k}-{j}',w+8+(OFF if side and j==0 else 0),50,brick(OFF if side and j==0 else 0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
         svg(f'btn-{k}-{j}-m',w+8,50,brick(0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
 for i,q in enumerate(MAIN): main(i,*q)
 # ---- 작은 저장소 여덟 개의 이름 ----
