@@ -100,7 +100,7 @@ MAIN=[
   [('포트폴리오',L+'portfolio/'),('217ms 이야기',L+'portfolio/cases/education/')]),
 ]
 MORE=[
- ('rune','잿빛의 숲',L+'rune-drift-survivors/','한 판 5분짜리 숲 서바이버','rune-drift-survivors'),
+ ('rune','잿빛의 숲',L+'ash-and-amber/','한 판 5분짜리 숲 서바이버','ash-and-amber'),
  ('workroom','Workroom Portal',G+'workroom-portal','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal'),
  ('blog','하루의 생활연구소',L+'blog-writing/','블로그 글감 찾고 글 다듬는 곳','blog-writing'),
  ('coloring','오늘의 색칠',L+'today-coloring/','도안 40개짜리 색칠 놀이','today-coloring'),
