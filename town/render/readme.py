@@ -98,6 +98,11 @@ MAIN=[
 
 <sub>로컬에서 잰 값이에요.</sub>''',
   [('포트폴리오',L+'portfolio/'),('217ms 이야기',L+'portfolio/cases/education/')]),
+ ('sorcerer','암흑의 마법사',L+'dark-sorcerer-3d/','초록 망토를 두른 마법사가 지팡이로 바닥을 치면 마법진이 퍼지고 화로가 초록으로 타오르는 건물. 뒤에 가시 돋친 왕좌가 있고, 양옆 석상이 눈을 뜬다',
+  '''브라우저에서 직접 움직이는 3D 마법사예요. 걷고, 날고, 번개를 부르고, 왕좌 옆 석상을 깨워서 싸울 수도 있어요.
+
+**동작이 25가지예요.** 동작마다 느리게 돌려 보거나 한 장씩 넘겨 볼 수 있어요. 몸도 부품 16개로 벌려 볼 수 있어요.''',
+  [('움직여 보기',L+'dark-sorcerer-3d/#play'),('동작 보기',L+'dark-sorcerer-3d/#motion'),('코드',G+'dark-sorcerer-3d')]),
 ]
 MORE=[
  ('rune','잿빛의 숲',L+'ash-and-amber/','한 판 5분짜리 숲 서바이버','ash-and-amber'),
@@ -112,8 +117,8 @@ MORE=[
 HOUSES=[('blue','파란 집'),('orange','주황 이층집'),('green','초록 온실'),('yellow','노란 텐트'),('pink','분홍 탑'),('white','하얀 이글루')]
 issue=lambda t:G+'Seung-Won-Yu/issues/new?title='+quote('입주 신청: '+t)+'&body='+quote('이대로 제출하면 돼요. 제목은 바꾸지 말아 주세요.')
 MAIL='mailto:a98857283@gmail.com'
-INTRO='AI 도구랑 웹 제품, 브라우저 게임을 만들어요. 공개해 둔 저장소 열네 개를 여기 모아 놨어요.'
-URL={k:u for k,_,u,*_ in MAIN+MORE};URL['plaza']=ME;URL['yard']='#user-content-capsule';NAME={k:n for k,n,*_ in MAIN+MORE};NAME['plaza']='광장, 유승원의 GitHub';NAME['yard']='놀이터, 캡슐 뽑으러 가기'
+INTRO='AI 도구랑 웹 제품, 브라우저 게임을 만들어요. 공개해 둔 저장소 열다섯 개를 여기 모아 놨어요.'
+URL={k:u for k,_,u,*_ in MAIN+MORE};URL['plaza']=ME;NAME={k:n for k,n,*_ in MAIN+MORE};NAME['plaza']='광장, 유승원의 GitHub'
 CAP=[('red','빨간 캡슐','apple','사과 팡팡 하러 가기','빨간 캡슐이 굴러와 흔들리다가 열리고, 웃는 사과가 튀어나온다.'),('yellow','노란 캡슐','rune','잿빛의 숲 하러 가기','노란 캡슐이 굴러와 흔들리다가 열리고, 검사가 나와 칼을 휘두른다.'),('blue','파란 캡슐','car','3D 쇼룸 보러 가기','파란 캡슐이 굴러와 흔들리다가 열리고, 자동차가 한 바퀴 돌며 전조등을 켠다.')]
 def town_map():
     """그림 한 장을 조각으로 나눠 조각마다 다른 저장소로 보낸다. README에서는 이미지맵을 쓸 수 없어서다.
@@ -126,7 +131,7 @@ def town_map():
             o+=f'<a href="{URL[k]}" title="{NAME[k]}"><picture><source media="{PH}" srcset="{U}blank.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="{A}map/night-{r}-{c}.webp"><img src="{A}map/day-{r}-{c}.webp" width="{p:.3f}%" align="top" alt="{NAME[k]}"></picture></a>'
     o+=f'<picture><source media="(min-width: 768px)" srcset="{U}blank.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="{A}map-night.webp"><img src="{A}map-day.webp" width="100%" alt="건물마다 번호를 붙인 동네 지도"></picture></p>\n\n'
     keep=lambda n:re.sub(r'(?<=[가-힣])(?=[가-힣])','\u2060',n).replace(' ','&nbsp;')            # 이름이 줄 끝에서 쪼개지지 않게 한다
-    return o+'&emsp; '.join(f'**{i+1}**&nbsp;[{keep(NAME[k])}]({URL[k]})' for i,k in enumerate('autolabel hanbatang pocket claude codex portfolio rune workroom blog coloring car apple pang pyxis'.split()))+'\n<br><br>\n'
+    return o+'&emsp; '.join(f'**{i+1}**&nbsp;[{keep(NAME[k])}]({URL[k]})' for i,k in enumerate('autolabel hanbatang pocket claude codex portfolio sorcerer rune workroom blog coloring car apple pang pyxis'.split()))+'\n<br><br>\n'
 def capsules():
     o=f"""{art('machine','','47%',extra='align="right" ',only='wide').replace('alt=""','alt="빨강, 노랑, 파랑 캡슐이 가득한 뽑기 기계. 손잡이가 돌면 캡슐이 하나 굴러 나온다."')}{art('machine','빨강, 노랑, 파랑 캡슐이 가득한 뽑기 기계','380','100%',only='phone')}
 
@@ -151,11 +156,11 @@ o.append(f"""<h3>{art('title-wide','나의 놀이터','100%','100%',small='title
 
 <p align="center">{words('who','유승원. AI 도구랑 웹 제품, 브라우저 게임을 만들어요.',L+'portfolio/')}</p>
 
-<a href="#user-content-map" title="지도 펼치기">{art('town','공개 저장소 열네 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 방망이를 든 도깨비, 커다란 모니터, 사과나무, 자동차 전시장이 움직이고, 작은 놀이터에서는 아이들이 그네와 미끄럼틀을 탄다. 하늘에는 열기구가 떠 있다. 누르면 건물마다 이름을 붙인 지도가 펼쳐진다.','100%','100%')}</a>
+<a href="#user-content-map" title="지도 펼치기">{art('town','공개 저장소 열다섯 개를 건물로 지은 복셀 동네. 장난감 기차가 바깥 철길을 돌고, 회로 기판 공장과 방망이를 든 도깨비, 커다란 모니터, 사과나무, 자동차 전시장이 움직이고, 초록 망토를 두른 마법사가 지팡이를 내리치면 마법진이 퍼진다. 하늘에는 열기구가 떠 있다. 누르면 건물마다 이름을 붙인 지도가 펼쳐진다.','100%','100%')}</a>
 
 <p align="center">{nav()}</p>
 
-{words('intro','나의 저장소. 공개해 둔 열네 개를 여기 모아 놨어요. 지도를 펼쳐서 아무 데나 들어가 보세요. 다크 모드에서는 밤이 되고 불꽃이 터져요.',ME)}
+{words('intro','나의 저장소. 공개해 둔 열다섯 개를 여기 모아 놨어요. 지도를 펼쳐서 아무 데나 들어가 보세요. 다크 모드에서는 밤이 되고 불꽃이 터져요.',ME)}
 """)
 o.append(fold('map','지도 펼치기','가고 싶은 곳을 누르면 바로 열려요.',town_map(),'play'))
 o.append(fold('find','숨은 그림 찾기','강아지, 풍선, 오리, 여우, 숫자 10',pair('seek-day','seek-night','찾을 것 다섯 가지. 강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10을 가까이에서 본 그림','-m')+'\n<br><br>\n'+fold('answer','정답 보기','정말 못 찾겠으면 누르세요.',pair('find-day','find-night','강아지, 빨간 풍선, 고무 오리, 여우, 숫자 10의 자리를 표시한 정답 그림','-m')),'play'))
@@ -164,11 +169,11 @@ o.append(head('six','자랑 좀 할게요',ME+'?tab=repositories','six')+'\n')
 for k,(key,name,url,alt,text,links) in enumerate(MAIN):
     side='right' if k%2==0 else 'left';bricks=''.join(brick(f'btn-{key}-{j}',a,b) for j,(a,b) in enumerate(links));wide=key=='hanbatang'
     gap=''.join(f'<picture><source media="{BIG} and {TAB}" srcset="{U}blank.svg" width="{v}" height="1"><img src="{U}blank.svg" width="0" height="0" alt=""></picture>' for v in ('47%','20')) if side=='left' else ''      # 이 폭에서는 글이 그림보다 길어 버튼이 그림 밑으로 떨어지므로 그림 폭과 여백만큼 밀어 준다
-    tail=f'<picture><source media="{MID}" srcset="{U}blank.svg" width="0" height="0"><img src="{U}blank.svg" width="1" height="40" alt=""></picture>'      # PC에서는 모니터 받침과 다음 그림이 유난히 가까워 조금 더 띄운다
+    tail=f'<picture><source media="{MID}" srcset="{U}blank.svg" width="0" height="0"><img src="{U}blank.svg" width="1" height="40" alt=""></picture>'      # PC에서는 다음 그림이 위로 솟아 유난히 가까운 두 곳을 조금 더 띄운다
     big=art('pano',PANO,'100%',only='wide') if wide else art(key,alt,'47%',extra=f'align="{side}" ',only='wide')
     o.append(f"""<a href="{url}" title="{name} 열기">{big}</a><a href="{url}" title="{name} 열기">{art(key,alt,'380','100%',only='phone')}</a>{words('main-'+key,name+'. '+plain(text),url,'100%' if wide else '47%',mid='380' if wide else '47%')}<br>{gap}{bricks}
 
-<br clear="both">{tail if key=='pocket' else ''}<br>
+<br clear="both">{tail if key in ('pocket','portfolio') else ''}<br>
 """)
 o.append(head('nine','이것도 만들었어요',ME+'?tab=repositories','nine')+'\n\n<p align="center">'+''.join(
     ''.join(f'<a href="{u}" title="{n}">{art(k,n+". "+d,"25%","50%",tab=True)}</a>' for k,n,u,d,r in MORE[i:i+4])+''.join(words('more-'+k,n+'. '+d,u,'25%',mobile='hide') for k,n,u,d,r in MORE[i:i+4]) for i in (0,4))+'</p>\n')

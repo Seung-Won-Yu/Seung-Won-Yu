@@ -99,7 +99,7 @@ for i,(k,l,c,x,w) in enumerate(NAV):
     if i==0: svg('nav-'+k+'-m',MW,60,brick(0,2,MW,52,c,l,19,press=.8),l);continue
     j=i-1;w=(MW-20)/3;svg('nav-'+k+'-m',MW/3,56,brick(j*(w+10)-j*MW/3,2,w,48,c,l,15.5,press=.8+i*.12),l)
 # ---- 구역 제목 ----
-HEAD=[('six','자랑 좀 할게요','이 여섯 개는 꼭 눌러 보세요.','cup',62,64,40),
+HEAD=[('six','자랑 좀 할게요','이 일곱 개는 꼭 눌러 보세요.','cup',62,64,40),
  ('nine','이것도 만들었어요','작은 게임이랑 일할 때 쓰는 도구예요.','bucket',66,25,0),
  ('capsule','캡슐 뽑기','고르기 귀찮으면 뽑으세요. 셋~다 설치 없이 바로 놀 수 있어요.','capsule',46,0,42),
  ('farm','커밋 농장','커밋을 많이 한 날일수록 크게 자라요. 하루에 한~번 새로 그려요.','tractor',50,47,6),
@@ -117,12 +117,12 @@ def head(k,t_,note,sp,sh,*ups):
         x,c=col(2,1);L=wrap(note,17,'m',c);o+=''.join(text(x,y-2-(len(L)-1-i)*26,l,17,'m',SOFT[t]) for i,l in enumerate(L));return W,y+20,o
     both('head-'+k,fn,t_)
 def intro(t,m):
-    a,b='나의 저장소','공개해 둔 열네 개를 여기 모아 놨어요. 지도를 펼쳐서 아무~데나 들어가 보세요. 다크~모드에서는 밤이 되고 불꽃이 터져요.'
+    a,b='나의 저장소','공개해 둔 열다섯 개를 여기 모아 놨어요. 지도를 펼쳐서 아무~데나 들어가 보세요. 다크~모드에서는 밤이 되고 불꽃이 터져요.'
     if m: p,y=para(0,94+34,b,16,'m',SOFT[t],MW,1.65);return MW,y+14,prop(a,'balloon',74,t,m,34)+p
     x,c=col(2,1);L=wrap(b,17,'m',c);return W,122,prop(a,'balloon',74,t,m,24)+''.join(text(x,100-(len(L)-1-i)*28,l,17,'m',SOFT[t]) for i,l in enumerate(L))
 both('intro',intro,'나의 저장소')
 for q in HEAD: head(*q)
-# ---- 대표 저장소 여섯 개 ----
+# ---- 대표 저장소 일곱 개 ----
 PW=W*.47;OFF=col(2,1)[0]-PW-G                                     # 그림이 왼쪽일 때 글이 두 번째 선에 서도록 미는 폭
 def rows(x,y,w,t):                                                 # 학습한 장수와 점수
     o='';n=20;lab,val=54,54;bw=(w-lab-val)/n
@@ -180,13 +180,25 @@ def bars(x,y,w,t):
         o+=r(x,yy,w,28,LINE[t],4,' opacity=".55"')+f'<g class="{cl}">{r(x,yy,q,28,C[c][1],4)}{r(x,yy,q,25,C[c][0],4)}</g>'
         o+=text(x+10,yy+18.5,lz,14.5,'x',f if width(lz,14.5,'x')<q-14 else INK[t],cls=f' class="{la}"')
     return o,64
+MAGE=('....gg......f.','..gggggg...fff','.gggggggg..fyf','.ggkkkkgg...n.','.gkwwwwkg...n.','.gkewwekg...n.','.gkwwwwkg...n.','.sgkwwkgs...n.','ssbbbbbbssssn.','ssbbyybbs...n.','.gggggggg...n.','ggg.ss.ggg..n.')
+FIRE=('...f...','..ff...','..fff..','.ffyff.','.fyyff.','.fyyyf.','bbbbbbb','.bbbbb.')
+def fires(x,y,w,t):
+    """마법사가 지팡이를 내리치면 화로 25개가 앞에서부터 초록으로 바뀌는 그림. 화로 하나가 동작 하나다."""
+    k=3.5;q=2.45;a=14*k+10;n=13;p=(w-a-7*q)/(n-1);h=12*k;gap=h-16*q;lay=lambda X,Y_,rows,c,k:''.join(pix(X,Y_,[''.join('#' if v==u else '.' for v in l) for l in rows],k,f) for u,f in c.items());cut=lambda f:[''.join(v if f(i) else '.' for i,v in enumerate(l)) for l in MAGE]
+    o='<style>@keyframes zs{0%{transform:none}2%{transform:translateY(-6px);animation-timing-function:cubic-bezier(.7,0,1,.6)}3.6%{transform:translateY(2px)}6%,100%{transform:none}}@keyframes zv{0%,3.4%{opacity:0}4.4%,58%{opacity:1}62%,100%{opacity:0}}.zs{animation:zs 6s infinite}.zv{opacity:0;animation:zv 6s infinite}@media(prefers-reduced-motion:reduce){.zs,.zv{animation:none}}</style>'
+    o+='<defs>'+''.join(f'<g id="{i}">{lay(0,0,FIRE,c,q)}</g>' for i,c in (('zo',dict(f='#ff6a1f',y='#ffc21f',b=('#7d5a3a','#96704c')[t])),('zg',dict(f='#22a565',y='#a9f5c4'))))+'</defs><g shape-rendering="crispEdges">'
+    mg=dict(g=('#1f7d45','#2b9a57')[t],k='#16181d',w=("#e2d3ae","#f3e8cc")[t],e='#35d67c',s=('#a4adbb','#c3cad6')[t],b='#b98a3e',y='#ffd23f');o+=lay(x,y,cut(lambda i:i<11),mg,k)+f'<g class="zs">{lay(x,y,cut(lambda i:i>10),dict(f="#22a565",y="#a9f5c4",n=("#7a5333","#96704c")[t],s=mg["s"]),k)}</g>'
+    for i in range(25):
+        v=i>=n;u=i-n+.5 if v else i;g=f'x="{num(x+a+u*p)}" y="{num(y+(8*q+gap if v else 0))}"';o+=f'<use href="#zo" {g}/><use href="#zg" {g} class="zv" style="animation-delay:{num(u*.11)}s"/>'
+    return o+'</g>',h
 MAIN=[('autolabel','AutoLabel','라벨링은 모델한테 먼저 시키고, 저는~헷갈리는~것만~봐요. 승인한 데이터로 전용~모델까지 학습해요. 기본~기능은 전부 제~컴퓨터에서 돌아가요.','300장으로 0.963','orange','회로 기판에서 결함을 찾는 점수(mAP50)예요. 1점이 만점이고, 학습에 안 쓴 데이터로 쟀어요.',rows,(820,754),['구경하기','측정 방법','코드']),
  ('hanbatang','한바탕','도깨비로 귀신 떼를 때려잡으면서 고을~셋을 넘는 서바이버 게임이에요. 설치~없이 바로 시작돼요.','하나 잡으면 줄줄이','red','처음엔 도망 다니기 바빠요. 보물을 모으면 귀신~하나가 쓰러질 때 옆~귀신도 따라 쓰러져요.',chain,(820,822),['지금 플레이','코드']),
  ('pocket','PocketDesk OS','브라우저 탭 안에 컴퓨터 한~대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.','앱 17개','blue','커밋하기 전에 검사 아홉 개를 돌려요. 하나라도 걸리면 거기서 멈춰요.',apps,(820,826),['켜 보기','검사 목록','코드']),
  ('claude','Claude Agent Kit','제가 매일 쓰는 Claude~Code 설정이에요. 요청에 맞는 스킬과 에이전트를 고르고, 위험한~명령은 실행하기 전에 막아요.','시험 28개 다 통과','purple','제가 만든 한국어 문제예요. 스킬이랑 권한을 맞게 골랐는지 38개 항목으로 채점했어요.',marbles,(820,654),['구경하기','코드']),
  ('codex','Codex Agent Kit','Codex에서 쓰는 설정이에요. 스킬~122개를 담아 두고, 지금~할~일에 맞는 걸 골라요.','105문제 전부 정답','orange','한국어로 시킨 일 105개예요. 이~시험에서 권한이나 안전 판단을 틀린 적은 없었어요.',tickets,(820,642),['티켓 뽑기','코드']),
- ('portfolio','포트폴리오','뭐가 문제였고 왜~그렇게~고쳤는지 하나씩 적어 놨어요.','600ms를 217ms로','blue','관리자 홈 응답 시간이에요. 로컬에서 쟀고, 막대도 딱 그 속도로 차요.',bars,(820,704),['포트폴리오','217ms 이야기'])]
-BTN=dict(autolabel='orange',hanbatang='red',pocket='blue',claude='purple',codex='orange',portfolio='blue')
+ ('portfolio','포트폴리오','뭐가 문제였고 왜~그렇게~고쳤는지 하나씩 적어 놨어요.','600ms를 217ms로','blue','관리자 홈 응답 시간이에요. 로컬에서 쟀고, 막대도 딱 그 속도로 차요.',bars,(820,704),['포트폴리오','217ms 이야기']),
+ ('sorcerer','암흑의 마법사','브라우저에서 직접 움직이는 3D~마법사예요. 걷고, 날고, 번개를~부르고, 왕좌~옆 석상을 깨워서 싸울 수도 있어요.','동작 25가지','green','동작마다 느리게 돌려 보거나 한~장씩 넘겨 볼 수 있어요. 몸도 부품~16개로 벌려 볼 수 있어요.',fires,(820,850),['움직여 보기','동작 보기','코드'])]
+BTN=dict(autolabel='orange',hanbatang='red',pocket='blue',claude='purple',codex='orange',portfolio='blue',sorcerer='green')
 def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
     def fn(t,m):
         w=MW if m else W/2-G/2-OFF-.0;w=MW if m else PW-OFF;x=0 if (m or i%2==0) else OFF
@@ -195,7 +207,7 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
             y+=56 if m else 60;o+=text(x,y,big,zb,'x',NUM[acc][t]);v,h=viz(x,y+17,w,t);o+=v;p,y=para(x,y+17+h+26,cap,15,'m',SOFT[t],w,1.55);return o+p,y+14
         o,y=lay(6)
         if m: return MW,y+(12 if k=='portfolio' else 0),o      # 태블릿에서 버튼이 언제나 그림 아래 줄에 오게 한다
-        q=f'{HERE}/../../assets/town/{k}-day.webp';sz=Image.open(q).size if os.path.exists(q) else sz;pad=max(6,(PW*sz[1]/sz[0]-(y+58))/2);o,y=lay(pad);return PW,y,o
+        q=f'{HERE}/../../assets/town/{k}-day.webp';iw,ih=Image.open(q).size if os.path.exists(q) else sz;pad=max(6,(PW*ih/iw-(y+58))/2);o,y=lay(pad);return PW,y,o
     def wide(t):
         """그림이 화면 폭을 다 쓰는 저장소. 글은 그 아래 두 단으로 나눈다."""
         x,c=col(2,1);p,y=para(0,75,desc,17,'m',INK[t],c-20,1.62);v,h=viz(x,58,c,t);q,z=para(x,58+h+26,cap,15,'m',SOFT[t],c,1.55)

@@ -6,7 +6,7 @@ import render,models as m; from models import T,G,B,H,TILES
 from pack import box,tips,once
 m.FN=2                              # anim.py가 동네를 그릴 때와 같은 배율
 FR,ST='frames','out';KD='font.ttf' if os.path.exists('font.ttf') else 'kd.ttf';N=4*T+5*G;W0,H0,half,TT=1782,1254,122.,.4;E=math.radians(37)
-INK='#14181f';NAME=dict(pocket=('PocketDesk OS','#2f7bff','#ffffff'),rune=('잿빛의 숲','#22a565',INK),hanbatang=('한바탕','#ef3b34','#ffffff'),workroom=('Workroom Portal','#8450e6','#ffffff'),autolabel=('AutoLabel','#ff6a1f',INK),blog=('하루의 생활연구소','#ffc21f',INK),apple=('사과 팡팡','#ef3b34','#ffffff'),codex=('Codex Agent Kit','#ff6a1f',INK),claude=('Claude Agent Kit','#8450e6','#ffffff'),pang=('말랑','#19a7e0',INK),car=('3D 쇼룸','#ff6a1f',INK),portfolio=('포트폴리오','#2f7bff','#ffffff'),coloring=('오늘의 색칠','#ffc21f',INK),pyxis=('Pyxis','#2b313b','#ffffff'),plaza=('유승원','#2b313b','#ffffff'),yard=('놀이터','#2b313b','#ffffff'))
+INK='#14181f';NAME=dict(pocket=('PocketDesk OS','#2f7bff','#ffffff'),rune=('잿빛의 숲','#22a565',INK),hanbatang=('한바탕','#ef3b34','#ffffff'),workroom=('Workroom Portal','#8450e6','#ffffff'),autolabel=('AutoLabel','#ff6a1f',INK),blog=('하루의 생활연구소','#ffc21f',INK),apple=('사과 팡팡','#ef3b34','#ffffff'),codex=('Codex Agent Kit','#ff6a1f',INK),claude=('Claude Agent Kit','#8450e6','#ffffff'),pang=('말랑','#19a7e0',INK),car=('3D 쇼룸','#ff6a1f',INK),portfolio=('포트폴리오','#2f7bff','#ffffff'),coloring=('오늘의 색칠','#ffc21f',INK),pyxis=('Pyxis','#2b313b','#ffffff'),plaza=('유승원','#2b313b','#ffffff'),sorcerer=('암흑의 마법사','#157044','#ffffff'))
 def pj(x,y,z):
     """칸 좌표를 렌더 그림의 픽셀로 옮긴다."""
     sx=(np.asarray(y)-x)/math.sqrt(2);c=(N/2,N/2,12);sy=-((x-c[0])+(y-c[1]))/math.sqrt(2)*math.sin(E)+(z-c[2])*math.cos(E);return (sx/half+1)*W0/2,(1-sy/(half*H0/W0))*H0/2
@@ -63,7 +63,7 @@ def make_map(out):
         for r,C in enumerate(cuts):
             for c,(_,s,e) in enumerate(C): webp(im.crop((s*2,edge[r],e*2,edge[r+1])),f'{out}/map/{t}-{r}-{c}',82)
     json.dump(dict(w=w//2,h=h//2,cuts=cuts,edge=[e//2 for e in edge]),open(out+'/map/cuts.json','w'));print('지도',(w,h),[len(c) for c in cuts],'건물 픽셀 가운데 제 건물로 가는 비율',round(good/alls,3),flush=True)
-ORDER='autolabel hanbatang pocket claude codex portfolio rune workroom blog coloring car apple pang pyxis plaza yard'.split();NB=ORDER.index('plaza')      # 광장과 놀이터는 저장소가 아니라 번호가 없다
+ORDER='autolabel hanbatang pocket claude codex portfolio sorcerer rune workroom blog coloring car apple pang pyxis plaza'.split();NB=ORDER.index('plaza')      # 광장은 저장소가 아니라 번호가 없다
 tri=lambda u:1-abs((u%1)*2-1)
 def items():
     ap=tuple(v-T/2 for v in tilepos('apple'));ap=(ap[0]+15,ap[1]+15);t=TT;walk=lambda seg,ph:seg*(T+G)+G+3+(T-12)*tri(t+ph);c=2*(T+G);f=(t+.3)%1<=.5;tl=lambda i,j,x,y,z:(G+i*(T+G)+x,G+j*(T+G)+y,B-1+z)

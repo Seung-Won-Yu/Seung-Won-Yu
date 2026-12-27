@@ -222,6 +222,99 @@ def hanbatang(s,t):
         else:
             puff(s,x,y,1,(t-th)/.2,R_=4.6)
             if rise>0: egg(s,x,y+.4*S(bz,1,i*.3),1-11*(1-rise),b_,i*.27,.84,.6,tz=bz)
+def dbox(s,o,u0,u1,v0,v1,z0,z1,m,cut=None):
+    """대각선(카메라 쪽)을 보는 상자. o는 바닥 가운데, u는 앞뒤, v는 양옆이다. cut(u,v,z)로 모양을 더 깎는다."""
+    R_=max(abs(u0),abs(u1))+max(abs(v0),abs(v1));q=math.sqrt(.5)
+    def fn(x,y,z):
+        u,v=(x-o[0]+y-o[1])*q,(y-o[1]-x+o[0])*q;k=(u>=u0)&(u<u1)&(v>=v0)&(v<v1);return k if cut is None else k&cut(u,v,z)
+    s.f(fn,m,(o[0]-R_,o[1]-R_,z0),(o[0]+R_,o[1]+R_,z1))
+def robed(s,x,y,z,t,k=1.,yaw=math.pi/4,up=0.,puff_=0.,stone=False,eye=None,glow=None,sw=0.):
+    """두건과 가면, 은빛 갑옷, 긴 망토를 두른 마법사. stone이면 같은 모습의 석상이다. up은 지팡이를 치켜든 정도, puff_는 망토가 부푼 정도."""
+    co,si=math.cos(yaw),math.sin(yaw);P=lambda a,b,c:(x+(a*co-b*si)*k,y+(a*si+b*co)*k,z+c*k);E_=lambda c,r,m,sq=(1,1,1):ell(s,P(*c),r*k,m,sq,yaw);T_=lambda p,q,r0,r1,m:taper(s,P(*p),P(*q),r0*k,r1*k,m)
+    if stone: gn=gd=M('#8d8778');sv=M('#a39c8b');br=bd=M('#968f7f');mk=M('#b3ab98');dk=M('#4a463d')
+    else: gn,gd,sv,br,bd,mk,dk=M('#23894a'),M('#17653a'),M('#c3cad6',f=.1,r=.3),M('#c79a4c'),M('#8a6430'),M('#eadfc2',.05,.5),M('#141a18')
+    # 망토: 등 뒤로 넓게 퍼지고, 떠오르면 부푼다
+    for i in range(9):
+        b=(i-4)/4;w=sw*(1-abs(b)*.4);T_((-1.7,b*4.6,12.8),(-2.6-2.4*puff_-1.1*(i%2)+w,b*(7.6+3.*puff_),1.+2.*puff_),1.4,1.8,gd if i%2 else gn)
+    # 다리와 장화
+    for b in (-1.9,1.9): T_((0,b,5.6),(.2,b,1.4),1.6,1.45,sv);E_((.9,b,1.),1.55,sv,(1.3,.95,.7));E_((1.1,b,3.9),1.1,br,(.8,1,1))
+    # 치마와 가슴 갑옷
+    s.f(lambda X,Y,Z:np.hypot(X-x,Y-y)<=(4.1-(Z-z-4.6*k)/k*.32)*k+.35*k*np.sin(np.arctan2(Y-y,X-x)*9),gn,(x-6*k,y-6*k,z+4.4*k),(x+6*k,y+6*k,z+8.4*k))
+    E_((0,0,10.6),4.,br,(.84,1.06,.98))
+    for c in (9.2,10.9,12.6):
+        for b in (-2.2,-.75,.75,2.2): E_((3.2-abs(b)*.26-abs(c-10.6)*.2,b,c),.62,bd if not stone else mk)
+    E_((0,0,8.1),3.75,bd,(.95,1.06,.24));E_((3.5,0,8.1),1.05,mk if stone else M('#ffcf6a',.12,1.4),(.6,1,1))
+    # 두건과 가면
+    H_=lambda a,b,c:(a,b,c+17.6);E_(H_(-.6,0,.1),4.75,gn,(1.,1.,1.03));T_(H_(-1.9,0,2.9),H_(-5.4,0,3.4),2.7,.8,gn);T_(H_(3.,0,4.2),H_(-1.,0,4.95),.85,.7,gd);E_(H_(-.5,0,-4.3),5.,gd,(.86,1.2,.36));[T_(H_(1.8,b*4.1,1.6),H_(2.6,b*2.7,-4.2),1.,1.2,gd) for b in (-1,1)]
+    E_(H_(2.2,0,-.2),3.75,dk,(.72,.95,1.06));E_(H_(3.,0,-.5),3.1,mk,(.72,.86,1.12))
+    for b in (-1,1): E_(H_(4.75,b*1.18,.35),.98,dk,(.7,.95,.72));e_=eye or M('#6dff9a',.8,9);E_(H_(5.25,b*1.16,.32),.56,e_,(.8,1.05,.75))
+    for b in (-.8,0,.8): T_(H_(4.95-abs(b)*.25,b,-1.7),H_(4.7-abs(b)*.25,b,-3.1),.2,.2,dk)
+    # 어깨 갑옷과 팔
+    for b in (-1,1): E_((.3,b*5.5,13.),2.6,sv,(1,1,.9));E_((.4,b*5.9,11.7),2.25,br if stone else M('#98a1b1'),(1,1,.5))
+    hr=np.array([2.6-.6*up,6.9,8.6+5.6*up]);T_((.3,5.9,12.),tuple(hr),1.6,1.3,sv);E_(tuple(hr),1.45,bd)
+    hl=np.array([1.4+1.6*up,-7.-1.2*up,8.2+3.4*up]);T_((.3,-5.9,12.),tuple(hl),1.5,1.25,sv);E_(tuple(hl),1.45,bd)
+    # 지팡이: 끝의 불씨는 새장 같은 쇠 안에서 탄다
+    q=P(*hr);z0,z1=q[2]-8.2*k,q[2]+9.4*k;wd=M('#7d7565') if stone else M('#5a3d26');s.seg((q[0],q[1],max(z0,1.)),(q[0],q[1],z1),.62*k,wd);s.sph(q[0],q[1],z1,1.05*k,bd)
+    if stone: s.sph(q[0],q[1],z1+2.2*k,1.7*k,mk,(1,1,1.5))
+    else:
+        c,e=glow or (('#ff7a1f','#ffb648','#fff0bf'),(.5,.9,1.2));flame(s,(q[0],q[1],z1+.6*k),(q[0],q[1],z1+6.4*k),1.75*k,t,.2,c,e,(6,10,14))
+        for g in range(4): a=g*math.pi/2+math.pi/4;s.seg((q[0]+.8*k*math.cos(a),q[1]+.8*k*math.sin(a),z1),(q[0]+1.9*k*math.cos(a),q[1]+1.9*k*math.sin(a),z1+3.2*k),.3*k,bd)
+    return q[0],q[1],z1+4*k
+def brazier(s,x,y,t,ph,g,k=1.):
+    """세 발 화로. g가 참이면 초록 불이 탄다."""
+    ir=M('#2b2622')
+    for i in range(3): a=i*2.094+.5;taper(s,(x+2.6*k*math.cos(a),y+2.6*k*math.sin(a),1),(x+1.2*k*math.cos(a),y+1.2*k*math.sin(a),6.4*k),.55*k,.45*k,ir)
+    s.f(lambda X,Y,Z:np.hypot(X-x,Y-y)<=(1.8+(Z-5.8*k)/k*.75)*k,M('#6a4a30'),(x-4.6*k,y-4.6*k,5.8*k),(x+4.6*k,y+4.6*k,8.6*k));s.cyl(x,y,8.2*k,8.9*k,3.3*k,M('#ffd08a' if not g else '#b8ffcf',.6,8))
+    c,e=(('#1fae55','#5cf08e','#d9ffe4'),(.45,.8,1.1)) if g else (('#ff5a1f','#ff9d2e','#ffe08a'),(.45,.8,1.1))
+    for i,(a,b,h) in enumerate(((0,0,8.),(1.5,-.9,5.),(-1.,1.5,5.6),(-.9,-1.4,4.6))): flame(s,(x+a*.7*k,y+b*.7*k,8.4*k),(x+a*k,y+b*k,(8.8+h)*k),(1.9 if i==0 else 1.3)*k,t,ph+i*.3,c,e,(5,8,11))
+def sorcerer(s,t):
+    """암흑의 마법사: 지팡이를 내리치면 마법진이 퍼지고, 화로가 하나씩 초록으로 바뀌고, 석상이 눈을 뜬다."""
+    HIT=.36
+    if not .33<t<.46: t=beat(t,36)                           # 내리치고 퍼지는 때만 매 장 바꾼다
+    n=s.n[0];b_=beat(t,18);bz=beat(t,9);A_,B_,C_=M('#4a5267'),M('#3f475b'),M('#2c3244');s.ground(A_,M('#5a6379'))
+    s.f(lambda X,Y,Z:((X//6+Y//6)%2<1),B_,(1,1,0),(n-1,n-1,1));s.f(lambda X,Y,Z:(X%6<.34)|(Y%6<.34),C_,(1,1,0),(n-1,n-1,1))
+    cp=M('#a5322f');ce=M('#d99a3a');q=math.sqrt(.5);w_=lambda X,Y:np.abs(Y-X)*q                   # 왕좌에서 앞 모서리까지 붉은 융단
+    s.f(lambda X,Y,Z:(w_(X,Y)<4.6)&(X+Y>18)&(X+Y<62),ce,(0,0,0),(n,n,1.3));s.f(lambda X,Y,Z:(w_(X,Y)<3.9)&(X+Y>18)&(X+Y<61),cp,(0,0,0),(n,n,1.34))
+    # 왕좌: 계단 둘 위에 뾰족한 등받이, 뒤로 가시가 부챗살처럼 뻗는다
+    o=(7.4,7.4);st,sd,ir=M('#8b7355'),M('#6c5840'),M('#262b38',f=.06);red=M('#b03a34')
+    dbox(s,o,-5,7.4,-8.6,8.6,1,2.2,M('#6b7489'));dbox(s,o,-5,5.6,-7.4,7.4,2.2,3.4,M('#59627a'))
+    for i,a in enumerate((-63,-31,31,63,0)):
+        g=math.radians(a);r1=15.5;v0,v1=math.sin(g)*4,math.sin(g)*r1;h0,h1=17+math.cos(g)*3,17+math.cos(g)*r1*.82;u=-2.9;pt=lambda v,h:(o[0]+(u-v)*q,o[1]+(u+v)*q,h);mid=lambda f:pt(v0+(v1-v0)*f,h0+(h1-h0)*f);taper(s,mid(0),mid(.62),.5,1.15,ir);taper(s,mid(.62),mid(1.18),1.15,.12,ir)
+    dbox(s,o,-3.6,-1.,-5.2,5.2,3.4,27,st,lambda u,v,z:z<26-np.abs(v)**1.55*.62);dbox(s,o,-1.3,-.5,-3.7,3.7,8,24,M('#171b26'),lambda u,v,z:z<22.6-np.abs(v)**1.6*.72)
+    for e in (-5.6,5.6): dbox(s,o,-3.8,-.2,e-1.2,e+1.2,3.4,19.5,sd);dbox(s,o,-3.8,-.2,e-1.2,e+1.2,19.5,23.5,st,lambda u,v,z,e=e:np.maximum(np.abs(u+2)*.7,np.abs(v-e))<1.3-(z-19.5)*.32);dbox(s,o,-.6,4.2,e-1.1,e+1.1,3.4,9.2,st);dbox(s,o,3.,4.6,e-1.3,e+1.3,8.,10.,sd)
+    dbox(s,o,-1,4,-4.5,4.5,3.4,6.6,sd);dbox(s,o,-1,4.3,-4.2,4.2,6.6,7.5,red)
+    on=HIT+.02<=t<.84;em=M('#6dffa0',1.,9) if on else M('#ff8a3a',.8,7)
+    for g in range(8):                                     # 등받이의 여덟 갈래 별
+        a=g*math.pi/4;L=2.9 if g%2==0 else 1.9;pt=lambda r_:(o[0]+(-.35-r_*math.sin(a))*q,o[1]+(-.35+r_*math.sin(a))*q,18+r_*math.cos(a));taper(s,pt(.2),pt(L),.55,.2,em)
+    # 석상 둘: 받침 위에서 졸다가 마법진이 켜지면 눈을 뜬다
+    for i,(x,y) in enumerate(((27.6,5.6),(5.6,27.6))):
+        dbox(s,(x,y),-4.2,4.2,-4.6,4.6,1,3,M('#6f6a5e'));dbox(s,(x,y),-3.7,3.7,-4.,4.,3,4.6,M('#857f71'));wk=HIT+.12+i*.05<=t<.88+i*.02
+        robed(s,x,y,4.6,0,.86,stone=True,eye=M('#7dffa8',1.,11) if wk else M('#3a372f'))
+    # 화로는 하나씩 초록으로 바뀌고, 끝나면 거꾸로 돌아온다
+    for i,(x,y,k) in enumerate(((33.2,15.4,.86),(15.4,33.2,.86))): brazier(s,x,y,b_,i*.37,HIT+.05+i*.045<=t<.9-i*.03,k)
+    # 초
+    for i,(x,y,h) in enumerate(((33.8,24.6,3.2),(32.2,26.4,4.4),(34.2,27.2,2.4),(24.6,33.8,3.4),(26.6,32.4,2.6),(26.9,34.4,4.2),(34,9.4,2.8),(9.4,34,2.8))): s.cyl(x,y,1,1+h,.78,M('#f3ead2'));s.sph(x,y,1.9+h,.62,M('#ffd27a',1.,11),(1,1,1.5))
+    # 마법진: 땅을 친 자리에서 고리가 퍼지고, 안쪽 별이 천천히 돈다
+    c=(21.6,21.6);R1=11.2*ease(t,HIT,HIT+.09,1.3);off=ease(t,.8,.9)
+    if t>=HIT and off<1:
+        g1,g2=M('#3ddc7c',.9,5),M('#b6ffd0',1.2,9);rot=bz*math.pi/2;R1*=1-.0*off;th=.62*(1-off)
+        def star(X,Y):
+            r_=np.hypot(X-c[0],Y-c[1]);a=np.arctan2(Y-c[1],X-c[0])-rot;p=np.pi/3;l=lambda f:np.abs(((X-c[0])*np.cos(f)+(Y-c[1])*np.sin(f))-R1*.43)<th*.8
+            k=np.zeros(np.broadcast(X,Y).shape,bool)
+            for i in range(6): k=k|l(rot+i*p)
+            return k&(r_<R1*.86)
+        s.f(lambda X,Y,Z:(np.abs(np.hypot(X-c[0],Y-c[1])-R1)<th)|(np.abs(np.hypot(X-c[0],Y-c[1])-R1*.86)<th*.6),g2,(c[0]-13,c[1]-13,1),(c[0]+13,c[1]+13,1.7));s.f(lambda X,Y,Z:star(X,Y),g1,(c[0]-13,c[1]-13,1),(c[0]+13,c[1]+13,1.7))
+        if t<HIT+.13:
+            u=(t-HIT)/.13;s.f(lambda X,Y,Z:np.abs(np.hypot(X-c[0],Y-c[1])-(4+13*u))<=1.3*(1-u)+.2,g2,(1,1,1),(n-1,n-1,1.5+2.*(1-u)))
+    up=ease(t,.16,.3)*(1-ease(t,.325,HIT,1.6))+ease(t,.42,.54)*(1-ease(t,.8,.92));fl=ease(t,.44,.58)*(1-ease(t,.78,.9));fz=4.2*fl+(.5*S(bz,3) if fl>.9 else 0)
+    g_=(('#1fae55','#5cf08e','#d9ffe4'),(.6,1.,1.4)) if on else None;tip=robed(s,c[0],c[1],1+fz,b_,1.12,up=max(0,up),puff_=.75*fl,glow=g_,sw=.7*S(bz,2))
+    if .35<=t<.47:                                         # 치는 순간 지팡이 끝에서 번개가 튄다
+        rs=np.random.RandomState(int(t*72)//2);lt=M('#d9ffe6',1.6,14)
+        for i in range(5):
+            p=np.array(tip);a=i*1.26+rs.rand();d=np.array([math.cos(a),math.sin(a),.35+rs.rand()*.5])
+            for _ in range(4): e=p+d*1.9+(rs.rand(3)-.5)*2.4;s.seg(p,e,.34,lt);p=e
+    if fl>.05:                                             # 떠 있는 동안 빛 알갱이가 올라온다
+        for i in range(10): h=(bz*2+i*.37)%1;a=i*2.4;s.sph(c[0]+8.6*math.cos(a),c[1]+8.6*math.sin(a),2+15*h,.62*(1-h)*fl+.12,M('#8dffb4',1.2,9))
 def fox(s,x,y,t):
     o_,w_,k_=M('#f0752a'),M('#fff4e6'),M('#2a1c18');s.b(x,y,1,x+4,y+3,4,o_);s.b(x+3,y,1,x+4,y+3,3,w_);s.b(x+2,y-0,4,x+5,y+3,7,o_);s.b(x+4,y+1,4,x+6,y+2,5,w_)
     for q in (0,2): s.b(x+2,y+q,7,x+3,y+q+1,8,k_);s.b(x+4,y+q,5,x+5,y+q+1,6,k_)
@@ -408,52 +501,6 @@ def portfolio(s,t):
     if .66<t<.88: p=p+np.array([1.1*S(t*22),0,0])          # 지우개는 비비며 간다
     d=np.array([-.42,.5,.76]);n=np.array([.766,.643,0]);ph=math.pi*flip;v=d*math.cos(ph)+n*math.sin(ph);v/=np.linalg.norm(v);c=p+d*14+np.array([0,0,3.5*math.sin(ph)]);e=lambda k:c+v*(k-14)
     s.seg(e(0),e(2.5),.7,nv);s.seg(e(2.5),e(5),1.3,M('#efcf9f'));s.seg(e(5),e(24),1.9,og);s.seg(e(24),e(26),1.9,M('#c9ced6',f=.3,r=.2));s.seg(e(26),e(28),1.8,M('#ff9fb0'))
-def yard(s,t):
-    """동네 안의 작은 놀이터. 그네 둘, 미끄럼틀, 모래밭이 있다."""
-    s.ground(M('#8fd3b8'),M('#76c2a4'));rd,yl,bl=M('#ef3b34',0,.45,f=.08),M('#ffc21f',0,.5,f=.08),M('#2f7bff',0,.5,f=.08);wh=M('#fbf7ee');rope=M('#f1e6cf');sk=M('#f0c09a')
-    # 그네. 둘이 엇갈려 흔들린다
-    X,Z,L=9,20.5,14
-    bar=lambda x0,x1,y,z0,z1,w,m:s.f(lambda x,q,z:(np.abs(x-x0-(x1-x0)*(z-z0)/(z1-z0))<=w)&(np.abs(q-y)<=w),m,(min(x0,x1)-w-1,y-w,z0),(max(x0,x1)+w+1,y+w+.4,z1))      # 비스듬한 네모 막대
-    for y in (1.9,17.9):
-        for e in (-5.2,5.2): bar(X+e,X,y,1,Z,.85,rd)
-    s.b(X-1,1,Z-.6,X+1,18.8,Z+1,rd)
-    for k in range(4): s.b(X-.7,2.8+k*4.3,Z+1,X+.7,4.2+k*4.3,Z+2.3,M(('#ffe2a0','#ff9d4d')[k%2],.25,9))
-    for y,ph,top,hair,seat in ((5.8,0,'#19a7e0','#2a2020',yl),(12.9,.5,'#ff6fae','#6b3a1c',bl)):
-        th=math.radians(30)*math.sin(2*math.pi*(3*t+ph));x,z=X+L*math.sin(th),Z-L*math.cos(th)
-        for e in (-2.1,2.1): bar(x,X,y+e,z,Z,.36,rope)
-        s.b(x-1.5,y-2.4,z-.7,x+1.7,y+2.4,z+.2,seat);h=M(hair)
-        s.b(x-1,y-1.5,z,x+1,y+1.5,z+4,M(top));s.b(x+1,y-1.5,z,x+3.6,y-.4,z+1.1,M('#2b3345'));s.b(x+1,y+.4,z,x+3.6,y+1.5,z+1.1,M('#2b3345'))
-        s.b(x-1,y-1.5,z+4,x+1.8,y+1.5,z+7,sk);s.b(x-1.3,y-1.6,z+6,x+1.8,y+1.6,z+8,h);s.b(x-1.3,y-1.6,z+4.6,x,y+1.6,z+7,h)
-    # 미끄럼틀. 오른쪽 사다리로 올라가 앞으로 내려온다
-    h=14;slope=lambda p:(11+20.5*p,2.2+(h-2.2)*(1-ease(p,-.12,1.02,1.7)))
-    for x in (5,10):
-        for y in (25.5,31): s.b(x,y,1,x+1.3,y+1.3,h+8,rd)
-    s.b(5,25.5,h-1,11.3,32.3,h+.3,yl);s.f(lambda x,y,z:(z-h-8)<=(4.6-np.maximum(np.abs(x-8.1),np.abs(y-28.9)))*1.25,bl,(3.5,24,h+8),(13,34,h+14))
-    s.b(7.4,28.2,h+13.3,8.8,29.6,h+14.8,M('#ffe2a0',.25,10))
-    for x in (6.4,9.6): s.b(x,33,1,x+.8,33.8,h+3,rd)
-    for z in range(3,h,2): s.b(6.4,33,z,10.4,33.8,z+.7,wh)
-    n=round(20.5*FN)
-    for k in range(n):
-        x,z=slope(k/n);d=1/FN;s.b(x,26.4,z-1.4,x+d,31.4,z,yl)
-        for y in (25.7,31.1): s.b(x,y,z-1.4,x+d,y+1,z+1.7,rd)
-    for ph,top,hair in ((.05,'#ff6a1f','#2a2020'),(.55,'#8450e6','#e8c15a')):
-        q=(t+ph)%1
-        if q<.3: s.man(7.4,33,1+(h-1)*q/.3,top,hair=hair,step=int(q*40)%2)
-        elif q<.38: s.man(7.4,33-5.6*(q-.3)/.08,h,top,hair=hair)
-        elif q<.54:
-            x,z=slope(((q-.38)/.16)**1.5);y=28.9;H_=M(hair);s.b(x-1,y-1.5,z,x+1,y+1.5,z+4,M(top));s.b(x+1,y-1.4,z,x+3.4,y+1.4,z+1.1,M('#2b3345'));s.b(x-1,y-1.5,z+4,x+1.8,y+1.5,z+7,sk);s.b(x-1.3,y-1.6,z+6,x+1.8,y+1.6,z+8,H_);s.b(x-1.3,y-1.6,z+4.6,x,y+1.6,z+7,H_)
-        elif q<.6: s.man(32,28+5*(q-.54)/.06,1,top,hair=hair,step=int(q*50)%2)
-        else: s.man(32-24.6*(q-.6)/.4,33,1+int(q*36)%2*.7,top,hair=hair,step=int(q*36)%2)
-    # 모래밭. 양동이를 엎을 때마다 성이 한 채씩 서고, 끝에는 평평해진다
-    wd=M('#c98a4e');sd=M('#f7dfa2');cs=M('#efc877');s.b(19,3.5,1,34,20,3.4,wd);s.b(20.2,4.7,1,32.8,18.8,3.4,0);s.b(20.2,4.7,1,32.8,18.8,2.6,sd);down=ease(t,.88,.98)
-    for k,(x,y) in enumerate(((26,8),(26,14.6),(30,11.3))):
-        u=ease(t,.1+k*.24,.16+k*.24)*(1-down)
-        if u<=.03: continue
-        z=2.6+5.2*u;s.cyl(x,y,2.6,z,2.35,cs)
-        if u>.9:
-            for a in range(4): s.b(x+(-2,.66,-2,.66)[a],y+(-2,-2,.66,.66)[a],z,x+(-.66,2,-.66,2)[a],y+(-.66,-.66,2,2)[a],z+1.2,cs)
-            if k==2: s.b(x-.2,y-.2,z,x+.2,y+.2,z+5,wh);s.b(x-.2,y,z+3,x+.2,y+2.6+.4*S(t*4),z+5,rd)
-    pat=.5+.5*S(t,10);s.man(21,10,2.6,'#22a565',hair='#2a2020');s.b(23,12.6,4.8+pat,25,13.6,5.8+pat,sk);s.cyl(22.2,16.8,2.6,5.6,1.6,bl);s.seg((31.5,16.5,2.8),(29,17.6,3.6),.5,rd)
 def coloring(s,t):
     s.ground(M('#fff0c9'),M('#f1dca6'));s.b(6,3,1,33,24,2,M('#d9b98c'));s.b(7,4,2,32,23,3,M('#ffffff'))
     # 크레용이 지그재그로 지나간 칸만 색이 드러난다
@@ -501,7 +548,7 @@ def plaza(s,t):
                 if bl>120:
                     lv=min(3,max(0,(g-60)//45));glow=((u*.03+v*.01+.5-t)%1)<.1
                     s.b(i,j,1,i+e,j+e,5,M('#0a3cc2',0,.5));s.b(i,j,5,i+e,j+e,6,M(['#3f97ff','#66b4ff','#93d0ff','#c4e8ff'][lv],.1,1.5) if not glow else M('#ffffff',.25,2.6))
-TILES={(0,0):pocket,(1,0):rune,(0,1):hanbatang,(2,0):workroom,(1,1):autolabel,(0,2):blog,(3,0):apple,(2,1):codex,(1,2):claude,(0,3):pang,(3,1):car,(2,2):portfolio,(1,3):yard,(3,2):coloring,(2,3):pyxis,(3,3):plaza}
+TILES={(0,0):pocket,(1,0):rune,(0,1):hanbatang,(2,0):workroom,(1,1):autolabel,(0,2):blog,(3,0):apple,(2,1):codex,(1,2):claude,(0,3):pang,(3,1):car,(2,2):portfolio,(1,3):sorcerer,(3,2):coloring,(2,3):pyxis,(3,3):plaza}
 def rounded(a,z0,z1,m,r,inset=0):
     n0,n1=[v/FN for v in a.shape[:2]];x,y=np.meshgrid((np.arange(a.shape[0])+.5)/FN,(np.arange(a.shape[1])+.5)/FN,indexing='ij');lo=inset
     dx=np.maximum(np.maximum(lo+r-x,x-(n0-lo-r)),0);dy=np.maximum(np.maximum(lo+r-y,y-(n1-lo-r)),0)
