@@ -65,12 +65,12 @@ def svg(name,alt,to,title):
 PANO='왼쪽부터 은행나무와 초가집이 있는 장터골, 나룻배가 뜬 갈대나루, 땅이 말라 갈라진 가문 산성. 파란 도깨비가 방망이를 들고 달리며 귀신 떼를 차례로 터뜨리고, 산성 위로 머리를 내민 강철이까지 쓰러뜨리면 비가 내린다.'
 MAIN=[
  ('autolabel','AutoLabel',L+'autolabel/','회로 기판 위를 스캐너가 오가며 부품에 색 상자를 씌우는 건물',
-  '''라벨링은 모델한테 먼저 시키고, 저는 헷갈리는 것만 봐요. 승인한 데이터로 전용 모델까지 학습해요. 기본 기능은 전부 제 컴퓨터에서 돌아가요.
+  '''라벨링은 모델한테 먼저 시키고, 저는 고쳐서 승인만 해요. 모델이 못 찾는 건 승인한 사진으로 따로 가르쳐요. 기본 기능은 전부 제 컴퓨터에서 돌아가요.
 
-**회로 기판에서 결함을 찾는 점수가 거의 0에서 0.963까지 올랐어요.** 42장을 승인했을 때 0.571, 300장에서 0.963이에요.
+**문서 사진에서 서명 15개 중 14개를 찾았어요.** 이름만 알려 주고 찾게 했고, 엉뚱한 데 친 박스는 없었어요.
 
-<sub>mAP50 기준이고 1점이 만점이에요. 학습에 안 쓴 데이터로 M4 Pro 한 대에서 쟀어요.</sub>''',
-  [('구경하기',L+'autolabel/'),('측정 방법',G+'autolabel#얼마나-잘-되나'),('코드',G+'autolabel')]),
+<sub>회로 기판 결함처럼 이름만으로는 못 찾는 것도 있어요. 자세한 숫자는 측정 방법에 있어요.</sub>''',
+  [('구경하기',L+'autolabel/'),('측정 방법',G+'autolabel/blob/main/RESEARCH.md#1-이름만으로-찾기'),('코드',G+'autolabel')]),
  ('hanbatang','한바탕',L+'hanbatang/','파란 도깨비가 방망이로 땅을 치면 달걀귀신들이 줄줄이 터지는 건물. 뒤에 은행나무와 초가집이 있고, 연못에 고무 오리가 떠 있다',
   '''도깨비로 귀신 떼를 때려잡으면서 고을 셋을 넘는 서바이버 게임이에요. 설치 없이 바로 시작돼요.
 
@@ -107,11 +107,11 @@ MAIN=[
 MORE=[
  ('rune','잿빛의 숲',L+'ash-and-amber/','한 판 5분짜리 숲 서바이버','ash-and-amber'),
  ('workroom','Workroom Portal',G+'workroom-portal','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal'),
- ('blog','하루의 생활연구소',L+'blog-writing/','블로그 글감 찾고 글 다듬는 곳','blog-writing'),
+ ('blog','하루의 생활연구소','https://won0322.tistory.com/','새벽에 글을 준비해 두는 블로그 자동화','blog-writing'),
  ('coloring','오늘의 색칠',L+'today-coloring/','도안 40개짜리 색칠 놀이','today-coloring'),
- ('car','3D 쇼룸',L+'car-3d-showroom/','빙글빙글 돌려 보는 자동차','car-3d-showroom'),
+ ('car','3D 쇼룸',L+'car-3d-showroom/','돌려 보고, 직접 몰아 보는 차 네 대','car-3d-showroom'),
  ('apple','사과 팡팡',L+'apple-burst/','합이 10이면 터지는 사과 퍼즐','apple-burst'),
- ('pang','말랑',L+'pangpang-anipang/','동물 인형 맞추기','pangpang-anipang'),
+ ('pang','말랑',L+'pangpang-anipang/','60초 동안 인형을 맞춰 뽑는 퍼즐','pangpang-anipang'),
  ('pyxis','Pyxis',G+'crawl','기업 정보를 모아서 찾아보는 도구','crawl'),
 ]
 HOUSES=[('blue','파란 집'),('orange','주황 이층집'),('green','초록 온실'),('yellow','노란 텐트'),('pink','분홍 탑'),('white','하얀 이글루')]
@@ -191,7 +191,7 @@ body=f"""
 
 #### 이것도 만들었어요
 
-"""+'\n'.join(f'- **[{n}]({u})** {d}'+(f' ([코드]({G}{r}))' if u.startswith(L) else '') for k,n,u,d,r in MORE)+f"""
+"""+'\n'.join(f'- **[{n}]({u})** {d}'+(f' ([코드]({G}{r}))' if not u.startswith(G) else '') for k,n,u,d,r in MORE)+f"""
 
 #### 캡슐 뽑기
 

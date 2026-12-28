@@ -124,13 +124,15 @@ both('intro',intro,'나의 저장소')
 for q in HEAD: head(*q)
 # ---- 대표 저장소 일곱 개 ----
 PW=W*.47;OFF=col(2,1)[0]-PW-G                                     # 그림이 왼쪽일 때 글이 두 번째 선에 서도록 미는 폭
-def rows(x,y,w,t):                                                 # 학습한 장수와 점수
-    o='';n=20;lab,val=54,54;bw=(w-lab-val)/n
-    for i,(a,v) in enumerate((('0장',0),('42장',.571),('300장',.963))):
-        yy=y+i*27;o+=text(x,yy+15,a,15,'s',SOFT[t])
-        o+=''.join(hop(k+i*3,26,r(x+lab+k*bw,yy+1,bw-2.4,17,C['orange'][0],2)) if k<round(v*n) else r(x+lab+k*bw,yy+1,bw-2.4,17,LINE[t],2) for k in range(n))
-        o+=text(x+w,yy+15,f'{v:.3f}' if v else '거의 0',15,'x',INK[t],'end')
-    return o,76
+SIGN=('M4 15C7 3 12 3 10 12S7 20 10 13 17 6 18 11 15 18 20 14 25 9 27 11 25 16 29 15 34 11 37 12','M4 8C9 4 13 6 9 12S4 19 10 16 17 7 20 7 17 16 21 15 25 8 28 9 26 16 30 14L37 9','M5 17C8 8 10 4 12 5S9 17 13 15 17 9 20 10 18 16 23 14 28 6 30 7 27 17 37 13','M4 12C8 6 12 6 12 10S7 17 5 14 13 9 17 10 19 15 23 12 26 7 29 9 29 15 37 11')
+def found(x,y,w,t):
+    """문서에 있는 서명 15개에 모델이 박스를 치는 그림. 하나는 끝까지 못 찾는다."""
+    x+=2.3;w-=4.6;n=8;g=7;s=(w-(n-1)*g)/n;h=min(s*.72,34);a='#ff6a1f';o='<style>@keyframes zb{0%,3%{opacity:0;transform:scale(1.35)}6%{opacity:1;transform:scale(.95);animation-timing-function:ease-out}8%,88%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}.zb{transform-box:fill-box;transform-origin:50% 50%;animation:zb 7s infinite}@media(prefers-reduced-motion:reduce){.zb{animation:none}}</style>'
+    for i in range(15):
+        v,u=divmod(i,n);X=x+u*(s+g)+(v*(s+g)/2);Y_=y+v*(h+10);k=min(s/42,h/23)
+        o+=r(X,Y_,s,h,('#f3f0e8','#ece7da')[t],3)+f'<path d="{SIGN[(i*3+v)%4]}" transform="translate({num(X+(s-41*k)/2)} {num(Y_+(h-23*k)/2)}) scale({num(k*100)[:5]}e-2)" fill="none" stroke="#27324a" stroke-width="1.9" stroke-linecap="round"/>'
+        if i!=10: o+=f'<g class="zb" style="animation-delay:{num((i-(i>10))*.16)}s"><rect x="{num(X-1)}" y="{num(Y_-1)}" width="{num(s+2)}" height="{num(h+2)}" rx="3" fill="none" stroke="{a}" stroke-width="2.6"/>{r(X-2.3,Y_-5,s*.36,7,a,1.5)}</g>'
+    return o,2*h+10
 DOK=('..c..c..c..nn.','.cc.cc.cc..nnn','.ccccccccc.nnn','.bbbbbbbbb.nnn','bbyybbbyybbnn.','bbykbbbykbbnn.','.bbbbbbbbb.g..','.bwrrrrrwb.g..','..bbbbbbb.bb..','.wwwbbbwwwbb..','.wwwwwwwww....','.rrrrrrrrr....')
 EGG=('...f....','..ff.f..','..fffff.','.ffffff.','..wwww..','.wwyyww.','.wwyrww.','.wwyrww.','..wyyw..','.vvvvvv.','vvvvvvvv','vvvvvvvv')
 def chain(x,y,w,t):
@@ -191,7 +193,7 @@ def fires(x,y,w,t):
     for i in range(25):
         v=i>=n;u=i-n+.5 if v else i;g=f'x="{num(x+a+u*p)}" y="{num(y+(8*q+gap if v else 0))}"';o+=f'<use href="#zo" {g}/><use href="#zg" {g} class="zv" style="animation-delay:{num(u*.11)}s"/>'
     return o+'</g>',h
-MAIN=[('autolabel','AutoLabel','라벨링은 모델한테 먼저 시키고, 저는~헷갈리는~것만~봐요. 승인한 데이터로 전용~모델까지 학습해요. 기본~기능은 전부 제~컴퓨터에서 돌아가요.','300장으로 0.963','orange','회로 기판에서 결함을 찾는 점수(mAP50)예요. 1점이 만점이고, 학습에 안 쓴 데이터로 쟀어요.',rows,(820,754),['구경하기','측정 방법','코드']),
+MAIN=[('autolabel','AutoLabel','라벨링은 모델한테 먼저 시키고, 저는 고쳐서 승인만~해요. 모델이 못 찾는 건 승인한 사진으로 따로 가르쳐요. 기본~기능은 전부 제~컴퓨터에서 돌아가요.','서명 15개 중 14개','orange','문서 사진에서 이름만 알려 주고 찾게 한 결과예요. 엉뚱한 데 친 박스는 없었어요.',found,(820,754),['구경하기','측정 방법','코드']),
  ('hanbatang','한바탕','도깨비로 귀신 떼를 때려잡으면서 고을~셋을 넘는 서바이버 게임이에요. 설치~없이 바로 시작돼요.','하나 잡으면 줄줄이','red','처음엔 도망 다니기 바빠요. 보물을 모으면 귀신~하나가 쓰러질 때 옆~귀신도 따라 쓰러져요.',chain,(820,822),['지금 플레이','코드']),
  ('pocket','PocketDesk OS','브라우저 탭 안에 컴퓨터 한~대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.','앱 17개','blue','커밋하기 전에 검사 아홉 개를 돌려요. 하나라도 걸리면 거기서 멈춰요.',apps,(820,826),['켜 보기','검사 목록','코드']),
  ('claude','Claude Agent Kit','제가 매일 쓰는 Claude~Code 설정이에요. 요청에 맞는 스킬과 에이전트를 고르고, 위험한~명령은 실행하기 전에 막아요.','시험 28개 다 통과','purple','제가 만든 한국어 문제예요. 스킬이랑 권한을 맞게 골랐는지 38개 항목으로 채점했어요.',marbles,(820,654),['구경하기','코드']),
@@ -218,7 +220,7 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
         svg(f'btn-{k}-{j}-m',w+8,50,brick(0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
 for i,q in enumerate(MAIN): main(i,*q)
 # ---- 작은 저장소 여덟 개의 이름 ----
-MORE=[('rune','잿빛의 숲','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','블로그 글감 찾고 글 다듬는 곳'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('car','3D 쇼룸','빙글빙글 돌려 보는 자동차'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','말랑','동물 인형 맞추기'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
+MORE=[('rune','잿빛의 숲','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','새벽에 글을 준비해 두는 블로그 자동화'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('car','3D 쇼룸','돌려 보고, 직접 몰아 보는 차 네 대'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','말랑','60초 동안 인형을 맞춰 뽑는 퍼즐'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
 for i,(k,n,d) in enumerate(MORE):
     s=W/4;x,c=col(4,i%4);cx=x+c/2-(i%4)*s
     for t in (0,1): p,y=para(cx,51,d,15,'m',SOFT[t],c-16,1.5,'middle');svg(f'more-{k}-{("day","night")[t]}',s,102,text(cx,26,n,20,'x',INK[t],'middle')+p,n)
