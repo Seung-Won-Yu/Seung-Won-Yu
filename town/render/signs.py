@@ -220,7 +220,7 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
         svg(f'btn-{k}-{j}-m',w+8,50,brick(0,2,w,44,BTN[k] if j==0 else 'gray',b,16,press=1.6 if j==0 else None),b)
 for i,q in enumerate(MAIN): main(i,*q)
 # ---- 작은 저장소 여덟 개의 이름 ----
-MORE=[('rune','잿빛의 숲','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','새벽에 글을 준비해 두는 블로그 자동화'),('coloring','오늘의 색칠','도안 40개짜리 색칠 놀이'),('car','3D 쇼룸','돌려 보고, 직접~몰아~보는 차~다섯~대'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','말랑','60초 동안 인형을 맞춰 뽑는 퍼즐'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
+MORE=[('rune','잿빛의 숲','한 판 5분짜리 숲 서바이버'),('workroom','Workroom Portal','AI가 해 온 일을 팀이랑 나눠 보는 곳'),('blog','하루의 생활연구소','새벽에 글을 준비해 두는 블로그 자동화'),('coloring','오늘의 색칠','도안 112장짜리 색칠 놀이'),('car','3D 쇼룸','돌려 보고, 직접~몰아~보는 차~다섯~대'),('apple','사과 팡팡','합이 10이면 터지는 사과 퍼즐'),('pang','말랑','60초 동안 인형을 맞춰 뽑는 퍼즐'),('pyxis','Pyxis','기업 정보를 모아서 찾아보는 도구')]
 for i,(k,n,d) in enumerate(MORE):
     s=W/4;x,c=col(4,i%4);cx=x+c/2-(i%4)*s
     for t in (0,1): p,y=para(cx,51,d,15,'m',SOFT[t],c-16,1.5,'middle');svg(f'more-{k}-{("day","night")[t]}',s,102,text(cx,26,n,20,'x',INK[t],'middle')+p,n)
