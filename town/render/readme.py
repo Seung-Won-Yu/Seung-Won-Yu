@@ -108,7 +108,7 @@ MORE=[
  ('rune','잿빛의 숲',L+'ash-and-amber/','한 판 5분짜리 숲 서바이버','ash-and-amber'),
  ('workroom','Workroom Portal',G+'workroom-portal','AI가 해 온 일을 팀이랑 나눠 보는 곳','workroom-portal'),
  ('blog','하루의 생활연구소','https://won0322.tistory.com/','새벽에 글을 준비해 두는 블로그 자동화','blog-writing'),
- ('coloring','오늘의 색칠',L+'today-coloring/','도안 112장짜리 색칠 놀이','today-coloring'),
+ ('coloring','오늘의 색칠',L+'today-coloring/','문질러 칠하는 색칠 놀이','today-coloring'),
  ('car','3D 쇼룸',L+'car-3d-showroom/','돌려 보고, 직접 몰아 보는 차 다섯 대','car-3d-showroom'),
  ('apple','사과 팡팡',L+'apple-burst/','합이 10이면 터지는 사과 퍼즐','apple-burst'),
  ('pang','말랑',L+'pangpang-anipang/','60초 동안 인형을 맞춰 뽑는 퍼즐','pangpang-anipang'),
