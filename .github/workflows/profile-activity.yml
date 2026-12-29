@@ -30,6 +30,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          # 그림 원본 48MB는 받지 않는다. 거리와 농장을 그리는 데는 이 둘이면 된다
+          sparse-checkout: |
+            scripts
+            town/sprites
       # 신청 내용은 스크립트가 API로 직접 읽고 검사한다. 여기로는 이슈 번호만 넘긴다.
       - name: 농장과 입주민 거리 그리기
         env:

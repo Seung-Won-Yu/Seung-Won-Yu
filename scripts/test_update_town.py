@@ -1,4 +1,5 @@
 """python3 -m unittest scripts/test_update_town.py"""
+import base64
 import json, os, subprocess, sys, tempfile, unittest
 from datetime import date, timedelta
 from pathlib import Path
@@ -142,6 +143,7 @@ class Save(unittest.TestCase):
             hub, work = Path(folder) / 'hub.git', Path(folder) / 'work'
             run = lambda *a, cwd=folder: subprocess.run(['git', '-c', 'init.defaultBranch=main', *a], cwd=cwd, check=True, capture_output=True, text=True).stdout
             run('init', '--bare', str(hub)); run('init', str(work)); run('remote', 'add', 'origin', str(hub), cwd=work)
+            run('sparse-checkout', 'set', 'scripts', 'town/sprites', cwd=work)                       # Actions처럼 일부 폴더만 받은 상태
             path = work / town.STATE; path.parent.mkdir(parents=True)
             with mock.patch.object(town, 'ROOT', work):
                 self.assertEqual(town.load_residents(['git']), ([OWNER], None))                      # 아직 브랜치가 없을 때
@@ -150,10 +152,11 @@ class Save(unittest.TestCase):
                 town.publish(['git'], [town.STATE, 'assets/activity/farm-light.svg'], None)
                 saved, first = town.load_residents(['git']); self.assertEqual(saved, people)
                 people = town.move_in(people, [('b', 'green')], '2026-12-25'); path.write_text(json.dumps(people))
-                town.publish(['git'], [town.STATE], first)                                   # 거리만 저장해도 농장은 남는다
+                newest = town.publish(['git'], [town.STATE], first)                          # 거리만 저장해도 농장은 남는다
                 self.assertEqual(run('show', town.BRANCH + ':assets/activity/farm-light.svg', cwd=hub), '농장')
                 saved, second = town.load_residents(['git']); self.assertEqual(saved, people)
-                town.publish(['git'], [town.STATE], second)                                  # 바뀐 것이 없으면 커밋하지 않는다
+                self.assertEqual([newest, second], [run('rev-parse', town.BRANCH, cwd=hub).strip()] * 2)
+                self.assertEqual(town.publish(['git'], [town.STATE], second), second)        # 바뀐 것이 없으면 커밋하지 않는다
                 self.assertEqual(run('rev-list', '--count', town.BRANCH, cwd=hub).strip(), '2')
                 path.write_text(json.dumps(town.move_in([OWNER], [('late', 'white')], '2026-12-26')))
                 for stale in (first, None):                                                  # 그사이에 다른 실행이 저장했으면 덮어쓰지 않는다
@@ -182,9 +185,13 @@ class Letters(unittest.TestCase):
             self.assertEqual(sorted(c for c in drawn if ord(c) not in held), [], name)
 
 
+RAW = f'https://raw.githubusercontent.com/{town.REPOSITORY}/'
+README = f'<img src="{RAW}{town.BRANCH}/assets/activity/street-dark.svg"> <img src="{RAW}{town.BRANCH}/assets/activity/farm-dark.svg"> <img src="{RAW}main/assets/ui/head-street-m-day.svg">'
+
+
 class Run(unittest.TestCase):
     """gh와 git을 흉내 내어 신청부터 답글까지 한 번에 돌린다."""
-    def run_main(self, issues, publish=None, broken=lambda args: False, event='', single=None, away=''):
+    def run_main(self, issues, publish=None, broken=lambda args: False, event='', single=None, away='', readme=README):
         calls = []
 
         def fake(args, *, env=None, input=None):
@@ -195,6 +202,10 @@ class Run(unittest.TestCase):
                 days = [{'date': d, 'contributionCount': c, 'contributionLevel': list(town.LEVELS)[lv]} for d, c, lv in calendar()['days']]
                 return json.dumps({'data': {'user': {'contributionsCollection': {'contributionCalendar': {
                     'totalContributions': 5, 'weeks': [{'contributionDays': days}]}}}}})
+            if args[-1].endswith('/contents/README.md?ref=main'):
+                return json.dumps({'sha': 'old', 'content': base64.encodebytes(readme.encode()).decode()})
+            if '/contents/README.md' in ' '.join(args):
+                calls.append(['readme', json.loads(input)])
             if '--paginate' in args:
                 return json.dumps(issues)
             if args[:2] == ['gh', 'api'] and args[-1] == f'repos/{town.REPOSITORY}/issues/{event}':
@@ -230,6 +241,30 @@ class Run(unittest.TestCase):
         self.assertFalse(self.closed(calls[:saved])); self.assertEqual(self.closed(calls), [7, 9]); self.assertEqual(set(self.said(calls)), {7, 9})
         self.assertEqual(calls[-1], ['ok'])
 
+    def written(self, calls):
+        return [base64.b64decode(c[1]['content']).decode() for c in calls if c[0] == 'readme']
+
+    def test_shows_the_new_street_right_away(self):
+        """브랜치 주소의 그림은 몇 분 동안 옛것일 수 있어, 신청이 있으면 프로필과 답글이 방금 저장한 커밋의 그림을 가리킨다."""
+        sha = 'a1' * 20
+        calls, _ = self.run_main([issue(), issue('입주 신청: 이사 나가기', 'lee', number=8), issue('입주 신청: 성', 'kim', number=9)], lambda *_: sha)
+        said = self.said(calls)
+        for tail in ('dark', 'light'):
+            self.assertIn(f'/{sha}/assets/activity/street-{tail}.svg', said[7])
+        self.assertNotIn('10분', said[7]); self.assertNotIn('<img', said[8] + said[9]); self.assertEqual(calls[-1], ['ok'])
+        self.assertEqual(self.written(calls), [README.replace(town.BRANCH + '/assets/activity/street-', sha + '/assets/activity/street-')])
+        pinned = self.written(calls)[0]
+        calls, _ = self.run_main([issue()], lambda *_: 'b2' * 20, readme=pinned)                  # 다음 신청은 앞 커밋을 새 커밋으로 바꾼다
+        self.assertEqual(self.written(calls), [pinned.replace(sha, 'b2' * 20)])
+        calls, _ = self.run_main([], lambda *_: 'c3' * 20, readme=pinned)                         # 신청이 없는 날에는 브랜치 주소로 돌아간다
+        self.assertEqual(self.written(calls), [README])
+        calls, _ = self.run_main([], lambda *_: 'c3' * 20)                                        # 이미 돌아가 있으면 main에 커밋하지 않는다
+        self.assertFalse(self.written(calls)); self.assertEqual(calls[-1], ['ok'])
+
+    def test_answers_even_if_the_profile_cannot_be_changed(self):
+        calls, state = self.run_main([issue()], lambda *_: 'a1' * 20, broken=lambda a: 'PUT' in a)
+        self.assertEqual(len(state), 2); self.assertEqual(self.closed(calls), [7]); self.assertIn('10분', self.said(calls)[7]); self.assertEqual(calls[-1], ['red'])
+
     def test_leaves_issue_open_when_saving_fails(self):
         def reject(git, files, parent):
             raise RuntimeError('push rejected')
@@ -258,6 +293,12 @@ class Run(unittest.TestCase):
         calls, state = self.run_main([issue()], broken=lambda a: 'graphql' in a)
         files = next(c for c in calls if c[0] == 'published')
         self.assertEqual(len(state), 2); self.assertFalse([f for f in files if 'farm' in f or 'stats' in f]); self.assertEqual(self.closed(calls), [7]); self.assertEqual(calls[-1], ['red'])
+
+    def test_an_application_redraws_only_the_street(self):
+        calls, _ = self.run_main([issue()], event='7', broken=lambda a: 'graphql' in a)
+        files = next(c for c in calls if c[0] == 'published')
+        self.assertFalse([c for c in calls if 'graphql' in c]); self.assertFalse([f for f in files if 'farm' in f or 'stats' in f])
+        self.assertEqual(self.closed(calls), [7]); self.assertEqual(calls[-1], ['ok'])
 
     def test_reads_the_issue_that_started_the_run(self):
         calls, state = self.run_main([], event='7', single=issue(state='open'))

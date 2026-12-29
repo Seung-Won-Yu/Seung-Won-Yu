@@ -1,7 +1,8 @@
 """커밋 농장과 입주민 거리를 다시 그린다. 표준 라이브러리와 gh만 쓴다.
 
 매일 한 번, 그리고 누군가 입주 신청 이슈를 열 때 GitHub Actions가 실행한다.
-결과는 main이 아니라 profile-stats 브랜치에만 저장한다.
+그림은 main이 아니라 profile-stats 브랜치에 저장한다. main에서는 신청이 있을 때
+README의 거리 그림 주소만 바꾼다. 이유는 point()에 적었다.
 
 이슈에서 읽는 값은 신청자 아이디와 집 종류 두 가지뿐이다. 집 종류는 아래 목록에
 있어야 하고, 이슈 본문은 읽지 않는다. 아이디는 형식을 확인한 뒤에만 쓴다.
@@ -30,6 +31,7 @@ HOUSES = {'파란 집': 'blue', '주황 이층집': 'orange', '초록 온실': '
 LOGIN = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}')
 LOTS, BATCH, KEEP = 16, 50, 5000
 FIRST = {'login': OWNER, 'house': 'blue', 'since': '2026-12-23'}
+STREET = re.compile(r'(raw\.githubusercontent\.com/' + REPOSITORY + r'/)(?:' + BRANCH + r'|[0-9a-f]{40})(?=/assets/activity/street-)')
 HIDDEN = ROOT / 'town' / 'hidden.txt'   # 거리에서 뺄 아이디. 한 줄에 하나씩
 SIN, COS, R2 = math.sin(math.radians(37)), math.cos(math.radians(37)), math.sqrt(2)
 WEEKS = 28
@@ -178,10 +180,38 @@ def sorry(number, queue):
         print(f'{number}번 신청에 답하지 못했습니다: {error}', file=sys.stderr)
 
 
-def answer(queue, away=()):
+def point(ref):
+    """프로필의 거리 그림이 ref의 그림을 가리키게 README를 고친다.
+
+    브랜치 이름이 든 주소는 늘 같아서 GitHub 서버와 브라우저가 옛 그림을 5분씩 들고 있다. 커밋이 든 주소는 매번 새것이라 바로 보인다.
+    신청이 없는 날에는 브랜치 주소로 되돌린다. 그래야 날마다 바뀌는 날씨가 main 커밋 없이 따라온다."""
+    path = f'repos/{REPOSITORY}/contents/README.md'
+    now = json.loads(command(['gh', 'api', path + '?ref=main']))
+    text = base64.b64decode(now['content']).decode('utf-8')
+    fresh, count = STREET.subn(lambda m: m[1] + ref, text)
+    if not count:
+        raise ValueError('README에 거리 그림이 없습니다')
+    if fresh != text:
+        command(['gh', 'api', '-X', 'PUT', path, '--input', '-', '--silent'], input=json.dumps({
+            'message': '입주민 거리 새 그림으로 바꾸기' if ref != BRANCH else '입주민 거리 그림 주소 되돌리기', 'branch': 'main', 'sha': now['sha'],
+            'content': base64.b64encode(fresh.encode('utf-8')).decode()}))
+
+
+def snapshot(commit):
+    """답글에 붙이는, 방금 저장한 거리 그림."""
+    if not commit:
+        return ''
+    base = f'https://raw.githubusercontent.com/{REPOSITORY}/{commit}/assets/activity/street-'
+    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{base}dark.svg">'
+            f'<img src="{base}light.svg" width="100%" alt="방금 새로 그린 입주민 거리"></picture>\n\n')
+
+
+def answer(queue, away=(), commit=None, pointed=False):
     """신청마다 답하고 닫는다. 답이 먼저여야 중간에 실패해도 다음에 다시 답할 수 있다. 하나가 실패해도 나머지는 계속하고, 실패한 번호를 돌려준다."""
     link = lambda name: f'[{name}](https://github.com/{REPOSITORY}/issues/new?title={quote(PREFIX + name)})'
-    built = f'집이 다 지어졌어요. 몇 분 뒤에 [입주민 거리](https://github.com/{OWNER}#user-content-street)에서 볼 수 있어요.\n\n다시 신청하면 집이 바뀌고, {link(LEAVE)}를 제출하면 지워져요.'
+    street = f'[프로필의 입주민 거리](https://github.com/{OWNER}#user-content-street)'
+    where = f'{street}에도 들어섰어요. 열어 둔 화면은 새로고침해 주세요.' if pointed else f'{street}에는 길면 10분 뒤에 나타나요.'
+    built = f'집이 다 지어졌어요.\n\n{snapshot(commit)}{where}\n\n다시 신청하면 집이 바뀌고, {link(LEAVE)}를 제출하면 지워져요.'
     left = '거리에서 집을 치웠어요. 놀러 와 주셔서 고마워요.'
     wrong = '그런 집은 아직 없어요. 아래에서 하나를 골라 그대로 제출해 주세요.\n\n' + '\n'.join('- ' + link(n) for n in HOUSES)
     failed = []
@@ -403,7 +433,7 @@ def street(residents, night, mobile, today='2026-12-23'):
 
 
 def render(calendar, residents, today):
-    """기여 기록을 읽지 못한 날에는 농장을 그대로 두고 거리만 새로 그린다."""
+    """기여 기록이 없으면 농장을 그대로 두고 거리만 새로 그린다."""
     files = {'residents.json': json.dumps(residents, ensure_ascii=False, indent=1) + '\n'}
     if calendar:
         files['stats.json'] = json.dumps(summarize(calendar), ensure_ascii=False, indent=1) + '\n'
@@ -422,19 +452,20 @@ def render(calendar, residents, today):
 # ── 저장 ──────────────────────────────────────────────────────────────
 
 def publish(git, files, parent):
-    """임시 인덱스로 결과 파일만 커밋한다. 작업 브랜치는 건드리지 않는다. 그사이에 다른 실행이 먼저 저장했으면 push가 거절된다."""
+    """임시 인덱스로 결과 파일만 커밋한다. 작업 브랜치는 건드리지 않는다. 그사이에 다른 실행이 먼저 저장했으면 push가 거절된다. 결과가 담긴 커밋을 돌려준다."""
     with tempfile.TemporaryDirectory(prefix='town-index-') as folder:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(folder) / 'index'))
         for role in ('AUTHOR', 'COMMITTER'):
             env[f'GIT_{role}_NAME'] = 'github-actions[bot]'
             env[f'GIT_{role}_EMAIL'] = '41898282+github-actions[bot]@users.noreply.github.com'
         command(['git', 'read-tree', parent or '--empty'], env=env)   # 브랜치에 있던 다른 파일은 그대로 둔다
-        command(['git', 'add', '-f', '--', *files], env=env)
+        command(['git', 'add', '-f', '--sparse', '--', *files], env=env)        # Actions는 일부 폴더만 받아서 --sparse가 없으면 거절한다
         tree = command(['git', 'write-tree'], env=env)
         if parent and tree == command(['git', 'rev-parse', parent + '^{tree}']):
-            return
+            return parent
         commit = command(['git', 'commit-tree', tree, *(['-p', parent] if parent else [])], env=env, input='동네 새로 그리기\n')
         command(git + ['push', 'origin', commit + ':refs/heads/' + BRANCH])
+        return commit
 
 
 def main():
@@ -445,25 +476,34 @@ def main():
         raise SystemExit('--publish는 이 저장소의 GitHub Actions에서만 실행합니다')
     git = ['git', '-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential']
     today, now, calendar = datetime.now(timezone(timedelta(hours=9))).date().isoformat(), os.environ.get('ISSUE', ''), None
-    try:
-        calendar = fetch_calendar()
-    except (RuntimeError, ValueError, KeyError, TypeError) as error:
-        print(f'기여 기록을 읽지 못해 농장은 그대로 둡니다: {error}', file=sys.stderr)
-    queue = None
+    farming = not now.isdigit()                                 # 신청이 부른 실행은 거리만 그린다. 농장은 날마다 도는 실행이 맡는다
+    if farming:
+        try:
+            calendar = fetch_calendar()
+        except (RuntimeError, ValueError, KeyError, TypeError) as error:
+            print(f'기여 기록을 읽지 못해 농장은 그대로 둡니다: {error}', file=sys.stderr)
+    queue = commit = None
     try:
         (residents, parent), queue, away = load_residents(git), pending(), hidden()
         residents = move_in(residents, [who for _, who in queue if who[0].casefold() not in away], today)
         residents = residents[:1] + [r for r in residents[1:] if r['login'].casefold() not in away]
         files = render(calendar, residents, today)
         if args.publish:
-            publish(git, files, parent)
+            commit = publish(git, files, parent)
     except Exception:
         if args.publish and now.isdigit():
             sorry(now, queue)
         raise
-    failed = answer(queue, away) if args.publish else []        # 저장에 성공한 뒤에만 닫는다
+    pointed = False
+    if args.publish:
+        try:
+            point(commit if commit and queue else BRANCH)
+            pointed = True
+        except (RuntimeError, ValueError, KeyError, TypeError) as error:            # 집은 이미 저장됐다. 답은 하고, 주소는 다음 실행에서 다시 맞춘다
+            print(f'README의 거리 그림 주소를 바꾸지 못했습니다: {error}', file=sys.stderr)
+    failed = answer(queue, away, commit, pointed) if args.publish else []           # 저장에 성공한 뒤에만 닫는다
     print(json.dumps({'total': calendar and calendar['total'], 'residents': len(residents), 'applications': len(queue), 'failed': failed}))
-    if failed or not calendar:
+    if failed or (farming and not calendar) or (args.publish and not pointed):
         raise SystemExit(1)                                     # 일부라도 실패하면 Actions에 빨간불을 남긴다
 
 
