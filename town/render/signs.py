@@ -99,7 +99,7 @@ for i,(k,l,c,x,w) in enumerate(NAV):
     if i==0: svg('nav-'+k+'-m',MW,60,brick(0,2,MW,52,c,l,19,press=.8),l);continue
     j=i-1;w=(MW-20)/3;svg('nav-'+k+'-m',MW/3,56,brick(j*(w+10)-j*MW/3,2,w,48,c,l,15.5,press=.8+i*.12),l)
 # ---- 구역 제목 ----
-HEAD=[('six','자랑 좀 할게요','이 일곱 개는 꼭 눌러 보세요.','cup',62,64,40),
+HEAD=[('six','자랑 좀 할게요','이 여섯 개는 꼭 눌러 보세요.','cup',62,64,40),
  ('nine','이것도 만들었어요','작은 게임이랑 일할 때 쓰는 도구예요.','bucket',66,25,0),
  ('capsule','캡슐 뽑기','고르기 귀찮으면 뽑으세요. 셋~다 설치 없이 바로 놀 수 있어요.','capsule',46,0,42),
  ('farm','커밋 농장','커밋을 많이 한 날일수록 크게 자라요. 하루에 한~번 새로 그려요.','tractor',50,47,6),
@@ -122,7 +122,7 @@ def intro(t,m):
     x,c=col(2,1);L=wrap(b,17,'m',c);return W,122,prop(a,'balloon',74,t,m,24)+''.join(text(x,100-(len(L)-1-i)*28,l,17,'m',SOFT[t]) for i,l in enumerate(L))
 both('intro',intro,'나의 저장소')
 for q in HEAD: head(*q)
-# ---- 대표 저장소 일곱 개 ----
+# ---- 대표 저장소 여섯 개 ----
 PW=W*.47;OFF=col(2,1)[0]-PW-G                                     # 그림이 왼쪽일 때 글이 두 번째 선에 서도록 미는 폭
 SIGN=('M4 15C7 3 12 3 10 12S7 20 10 13 17 6 18 11 15 18 20 14 25 9 27 11 25 16 29 15 34 11 37 12','M4 8C9 4 13 6 9 12S4 19 10 16 17 7 20 7 17 16 21 15 25 8 28 9 26 16 30 14L37 9','M5 17C8 8 10 4 12 5S9 17 13 15 17 9 20 10 18 16 23 14 28 6 30 7 27 17 37 13','M4 12C8 6 12 6 12 10S7 17 5 14 13 9 17 10 19 15 23 12 26 7 29 9 29 15 37 11')
 def found(x,y,w,t):
@@ -175,13 +175,6 @@ def tickets(x,y,w,t):
     n=35;s=(w+3)/n;o=''
     for i in range(n): o+=hop(i,n,''.join(r(x+i*s,y+v*19,s-3,15,C['orange'][0],1.5) for v in range(3)),2.8,8)
     return o,53
-def bars(x,y,w,t):
-    """두 막대가 같은 속도로 찬다. 5초마다 실제 600ms와 217ms 길이로 다시 재생한다."""
-    b=w*217/600;o=''
-    for yy,q,c,cl,la,lz,f in ((y,w,'gray','a','d','고치기 전 600ms','#14181f'),(y+36,b,'blue','b','c','고친 뒤 217ms','#ffffff')):
-        o+=r(x,yy,w,28,LINE[t],4,' opacity=".55"')+f'<g class="{cl}">{r(x,yy,q,28,C[c][1],4)}{r(x,yy,q,25,C[c][0],4)}</g>'
-        o+=text(x+10,yy+18.5,lz,14.5,'x',f if width(lz,14.5,'x')<q-14 else INK[t],cls=f' class="{la}"')
-    return o,64
 MAGE=('....gg......f.','..gggggg...fff','.gggggggg..fyf','.ggkkkkgg...n.','.gkwwwwkg...n.','.gkewwekg...n.','.gkwwwwkg...n.','.sgkwwkgs...n.','ssbbbbbbssssn.','ssbbyybbs...n.','.gggggggg...n.','ggg.ss.ggg..n.')
 FIRE=('...f...','..ff...','..fff..','.ffyff.','.fyyff.','.fyyyf.','bbbbbbb','.bbbbb.')
 def fires(x,y,w,t):
@@ -198,9 +191,8 @@ MAIN=[('autolabel','AutoLabel','라벨링은 모델한테 먼저 시키고, 저�
  ('pocket','PocketDesk OS','브라우저 탭 안에 컴퓨터 한~대를 넣었어요. 새로고침해도 창이랑 파일이 그대로 있어요.','앱 17개','blue','커밋하기 전에 검사 아홉 개를 돌려요. 하나라도 걸리면 거기서 멈춰요.',apps,(820,826),['켜 보기','검사 목록','코드']),
  ('claude','Claude Agent Kit','제가 매일 쓰는 Claude~Code 설정이에요. 요청에 맞는 스킬과 에이전트를 고르고, 위험한~명령은 실행하기 전에 막아요.','시험 28개 다 통과','purple','제가 만든 한국어 문제예요. 스킬이랑 권한을 맞게 골랐는지 38개 항목으로 채점했어요.',marbles,(820,654),['구경하기','코드']),
  ('codex','Codex Agent Kit','Codex에서 쓰는 설정이에요. 스킬~122개를 담아 두고, 지금~할~일에 맞는 걸 골라요.','105문제 전부 정답','orange','한국어로 시킨 일 105개예요. 이~시험에서 권한이나 안전 판단을 틀린 적은 없었어요.',tickets,(820,642),['티켓 뽑기','코드']),
- ('portfolio','포트폴리오','뭐가 문제였고 왜~그렇게~고쳤는지 하나씩 적어 놨어요.','600ms를 217ms로','blue','관리자 홈 응답 시간이에요. 로컬에서 쟀고, 막대도 딱 그 속도로 차요.',bars,(820,704),['포트폴리오','217ms 이야기']),
  ('sorcerer','암흑의 마법사','브라우저에서 직접 움직이는 3D~마법사예요. 걷고, 날고, 번개를~부르고, 왕좌~옆 석상을 깨워서 싸울 수도 있어요.','동작 25가지','green','동작마다 느리게 돌려 보거나 한~장씩 넘겨 볼 수 있어요. 몸도 부품~16개로 벌려 볼 수 있어요.',fires,(820,850),['움직여 보기','동작 보기','코드'])]
-BTN=dict(autolabel='orange',hanbatang='red',pocket='blue',claude='purple',codex='orange',portfolio='blue',sorcerer='green')
+BTN=dict(autolabel='orange',hanbatang='red',pocket='blue',claude='purple',codex='orange',sorcerer='green')
 def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
     def fn(t,m):
         w=MW if m else W/2-G/2-OFF-.0;w=MW if m else PW-OFF;x=0 if (m or i%2==0) else OFF
@@ -208,7 +200,7 @@ def main(i,k,name,desc,big,acc,cap,viz,sz,btn):
             z,zb,zd=(26,33,16) if m else (28,38,17);y=y0+z*.8;o=text(x,y,name,z,'x',INK[t]);p,y=para(x,y+(32 if m else 35),desc,zd,'m',INK[t],w,1.62);o+=p
             y+=56 if m else 60;o+=text(x,y,big,zb,'x',NUM[acc][t]);v,h=viz(x,y+17,w,t);o+=v;p,y=para(x,y+17+h+26,cap,15,'m',SOFT[t],w,1.55);return o+p,y+14
         o,y=lay(6)
-        if m: return MW,y+(12 if k=='portfolio' else 0),o      # 태블릿에서 버튼이 언제나 그림 아래 줄에 오게 한다
+        if m: return MW,y,o
         q=f'{HERE}/../../assets/town/{k}-day.webp';iw,ih=Image.open(q).size if os.path.exists(q) else sz;pad=max(6,(PW*ih/iw-(y+58))/2);o,y=lay(pad);return PW,y,o
     def wide(t):
         """그림이 화면 폭을 다 쓰는 저장소. 글은 그 아래 두 단으로 나눈다."""
@@ -260,7 +252,9 @@ both('how',how,'어떻게 만들었냐면')
 def small_fonts():
     """농장과 거리는 매일 다시 그리므로 글자를 윤곽선으로 바꾸지 않고, 쓰는 글자만 남긴 글꼴을 SVG에 넣는다."""
     from fontTools import subset
-    ch={chr(c) for c in range(32,127)}|{c for c in open(HERE+'/../../scripts/update_town.py').read() if '가'<=c<='힣' or c in '·…–'}
+    import ast
+    draw=[f for f in ast.parse(open(HERE+'/../../scripts/update_town.py').read()).body if isinstance(f,ast.FunctionDef) and f.name in('label','short','korean','farm','street')]      # 그림에 글자를 쓰는 함수만 본다. 설명과 답글에 쓰는 글자까지 넣으면 글꼴이 두 배가 된다
+    ch={chr(c) for c in range(32,127)}|{c for f in draw for n in ast.walk(f) if isinstance(n,ast.Constant) and isinstance(n.value,str) and n.value!=ast.get_docstring(f,False) for c in n.value if '가'<=c<='힣' or c in '·…–'}
     for out,src in (('display','8ExtraBold'),('text','5Medium')):
         o=subset.Options();o.flavor='woff2';o.layout_features=['kern'];o.legacy_kern=True;f=subset.load_font(f'{FD}/Paperlogy-{src}.woff2',o);q=subset.Subsetter(o);q.populate(text=''.join(sorted(ch)));q.subset(f);subset.save_font(f,SPR+out+'.woff2',o)
 small_fonts()

@@ -1,11 +1,14 @@
 """README.md를 만든다. 저장소 맨 위 폴더에서 python3 town/render/readme.py. 그림 태그가 길어 손으로 쓰지 않는다."""
-import re,json
+import re,json,os
 from urllib.parse import quote
 RAW='https://raw.githubusercontent.com/Seung-Won-Yu/Seung-Won-Yu/'
 A=RAW+'main/assets/town/';U=RAW+'main/assets/ui/';S=RAW+'profile-stats/assets/activity/'
 G='https://github.com/Seung-Won-Yu/';L='https://seung-won-yu.github.io/';ME='https://github.com/Seung-Won-Yu'
 TAB='(max-width: 1199px)';MID='(max-width: 1011px)';BIG='(min-width: 1012px)';PH='(max-width: 767px)';NAR='(max-width: 899px)'      # 본문 폭: 1280px 이상 846, 1024에서 590, 768에서 398, 390에서 308
 def plain(t): return re.sub(r'\s+',' ',re.sub(r'</?sub>|[*][*]','',t)).strip()
+def once_x(n):
+    """배율 1인 모니터에는 표시 폭과 픽셀이 1:1인 그림을 보낸다. 반드시 어두운 테마 줄 뒤에 둔다. GitHub은 두 조건을 한 줄에 섞으면 배율 조건까지 지우고, srcset에 여럿을 적으면 첫째만 남긴다."""
+    return f'<source type="image/avif" media="(max-resolution: 1dppx)" srcset="{A}{n}-1x.avif">' if os.path.exists(f'assets/town/{n}-1x.avif') else ''
 def pc(w): return f'{w/8.46:.3f}%'                                   # 846px 격자에서의 폭
 def view(px): return re.search(r'viewBox="0 0 ([\d.]+) (\d+)"',open('assets/ui/'+px+'.svg').read()).groups()
 def art(name,alt,width,phone=None,tab=False,extra='',small='-s',only=None):
@@ -29,7 +32,7 @@ def art(name,alt,width,phone=None,tab=False,extra='',small='-s',only=None):
     if phone and small is not None:
         q+=[f'<source type="image/avif" media="{P}" srcset="{A}{name if small=="-s" else small}-day{"-s" if small=="-s" else ""}.avif" width="{phone}">']
     if tab: q+=[f'<source media="{P}" srcset="{d}-s.webp"{w}>']
-    q+=[f'<source type="image/avif" srcset="{d}.avif">',f'<img {extra}src="{d}.webp" width="{width}" alt="{alt}">']
+    q+=[once_x(name+'-day'),f'<source type="image/avif" srcset="{d}.avif">',f'<img {extra}src="{d}.webp" width="{width}" alt="{alt}">']
     return '<picture>'+''.join(q)+'</picture>'
 def words(name,alt,to,width='100%',tab=380,mid=None,phone='100%',base=U,mobile=True,title='',big=''):
     """글자 그림. 바탕과 색이 어긋나면 읽을 수 없으므로 기기 설정이 아니라 GitHub 테마를 따라야 한다.
@@ -57,7 +60,7 @@ def pair(light,dark,alt,m='',avif=False):
     if avif: q+=f'<source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme:dark)" srcset="{A}{dark}.webp"><source media="(prefers-reduced-motion: reduce)" srcset="{A}{light}.webp"><source type="image/avif" media="{D}" srcset="{A}{dark}.avif">'
     q+=f'<source media="{D}" srcset="{A}{dark}.webp">'
     if m: q+=f'<source media="{PH}" srcset="{A}{a}.webp">'
-    if avif: q+=f'<source type="image/avif" srcset="{A}{light}.avif">'
+    if avif: q+=once_x(light)+f'<source type="image/avif" srcset="{A}{light}.avif">'
     return f'<picture>{q}<img src="{A}{light}.webp" width="100%" alt="{alt}"></picture>'
 def svg(name,alt,to,title):
     one=lambda t:f'<a href="{to}#gh-{t}-mode-only" title="{title}"><picture><source media="{PH}" srcset="{S}{name}-mobile-{t}.svg" width="100%"><source media="{TAB}" srcset="{S}{name}-mobile-{t}.svg" width="420"><img width="100%" src="{S}{name}-{t}.svg" alt="{alt}"></picture></a>'
@@ -91,13 +94,6 @@ MAIN=[
 
 **105문제 전부 정답이었어요.** 한국어로 시킨 일 105개예요. 이 시험에서 권한이나 안전 판단을 틀린 적은 없었어요.''',
   [('티켓 뽑기',L+'codex-agent-kit/'),('코드',G+'codex-agent-kit')]),
- ('portfolio','포트폴리오',L+'portfolio/','펼친 책 위에서 큰 연필이 그림을 그리는 건물',
-  '''뭐가 문제였고 왜 그렇게 고쳤는지 하나씩 적어 놨어요.
-
-**관리자 홈 응답 시간을 600ms에서 217ms로 줄인 이야기**부터 보세요.
-
-<sub>로컬에서 잰 값이에요.</sub>''',
-  [('포트폴리오',L+'portfolio/'),('217ms 이야기',L+'portfolio/cases/education/')]),
  ('sorcerer','암흑의 마법사',L+'dark-sorcerer-3d/','초록 망토를 두른 마법사가 지팡이로 바닥을 치면 마법진이 퍼지고 화로가 초록으로 타오르는 건물. 뒤에 가시 돋친 왕좌가 있고, 양옆 석상이 눈을 뜬다',
   '''브라우저에서 직접 움직이는 3D 마법사예요. 걷고, 날고, 번개를 부르고, 왕좌 옆 석상을 깨워서 싸울 수도 있어요.
 
@@ -118,7 +114,7 @@ HOUSES=[('blue','파란 집'),('orange','주황 이층집'),('green','초록 온
 issue=lambda t:G+'Seung-Won-Yu/issues/new?title='+quote('입주 신청: '+t)+'&body='+quote('이대로 제출하면 돼요. 제목은 바꾸지 말아 주세요.')
 MAIL='mailto:a98857283@gmail.com'
 INTRO='AI 도구랑 웹 제품, 브라우저 게임을 만들어요. 공개해 둔 저장소 열다섯 개를 여기 모아 놨어요.'
-URL={k:u for k,_,u,*_ in MAIN+MORE};URL['plaza']=ME;NAME={k:n for k,n,*_ in MAIN+MORE};NAME['plaza']='광장, 유승원의 GitHub'
+URL={k:u for k,_,u,*_ in MAIN+MORE};URL.update(plaza=ME,portfolio=L+'portfolio/');NAME={k:n for k,n,*_ in MAIN+MORE};NAME.update(plaza='광장, 유승원의 GitHub',portfolio='포트폴리오')      # 포트폴리오는 맨 위 버튼과 지도에만 둔다
 CAP=[('red','빨간 캡슐','apple','사과 팡팡 하러 가기','빨간 캡슐이 굴러와 흔들리다가 열리고, 웃는 사과가 튀어나온다.'),('yellow','노란 캡슐','rune','잿빛의 숲 하러 가기','노란 캡슐이 굴러와 흔들리다가 열리고, 검사가 나와 칼을 휘두른다.'),('blue','파란 캡슐','car','3D 쇼룸 보러 가기','파란 캡슐이 굴러와 흔들리다가 열리고, 자동차가 한 바퀴 돌며 전조등을 켠다.')]
 def town_map():
     """그림 한 장을 조각으로 나눠 조각마다 다른 저장소로 보낸다. README에서는 이미지맵을 쓸 수 없어서다.
@@ -173,7 +169,7 @@ for k,(key,name,url,alt,text,links) in enumerate(MAIN):
     big=art('pano',PANO,'100%',only='wide') if wide else art(key,alt,'47%',extra=f'align="{side}" ',only='wide')
     o.append(f"""<a href="{url}" title="{name} 열기">{big}</a><a href="{url}" title="{name} 열기">{art(key,alt,'380','100%',only='phone')}</a>{words('main-'+key,name+'. '+plain(text),url,'100%' if wide else '47%',mid='380' if wide else '47%')}<br>{gap}{bricks}
 
-<br clear="both">{tail if key in ('pocket','portfolio') else ''}<br>
+<br clear="both">{tail if key in ('pocket','codex') else ''}<br>
 """)
 o.append(head('nine','이것도 만들었어요',ME+'?tab=repositories','nine')+'\n\n<p align="center">'+''.join(
     ''.join(f'<a href="{u}" title="{n}">{art(k,n+". "+d,"25%","50%",tab=True)}</a>' for k,n,u,d,r in MORE[i:i+4])+''.join(words('more-'+k,n+'. '+d,u,'25%',mobile='hide') for k,n,u,d,r in MORE[i:i+4]) for i in (0,4))+'</p>\n')
@@ -183,7 +179,7 @@ o.append(head('street','집 짓고 가세요',ME,'street')+'\n\n'+''.join(
     words(f'house-{k}',n+' 짓기',issue(n),'16.666%',tab=126,mid='16.666%',phone='33.333%',title=n+' 짓기',big=True) for k,n in HOUSES)+'\n\n'+svg('street','프로필에 놀러 온 사람들의 집이 늘어선 거리.',G+'Seung-Won-Yu/issues?q=is%3Aissue','지금까지 온 입주 신청 보기')+'\n')
 o.append(head('how','어떻게 만들었냐면',G+'Seung-Won-Yu/tree/main/town/render','how')+'\n\n'+words('how','파이썬으로 블록을 쌓고, 직접 짠 경로 추적 렌더러로 빛을 계산하고, 투명한 그림 한 장으로 묶었어요. 농장과 거리는 GitHub Actions가 다시 그려요.',G+'Seung-Won-Yu/tree/main/town/render')+'\n')
 body=f"""
-안녕하세요, 유승원이에요. {INTRO}
+안녕하세요, 유승원이에요. {INTRO} [포트폴리오]({URL['portfolio']})에는 뭐가 문제였고 왜 그렇게 고쳤는지 하나씩 적어 놨어요.
 
 #### 자랑 좀 할게요
 
