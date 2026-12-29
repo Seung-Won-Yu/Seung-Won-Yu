@@ -3,7 +3,7 @@ import shutil,os,subprocess
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw
 O='out/';D='../../assets/town/';os.makedirs(D,exist_ok=True)
-SMALL='rune workroom blog coloring car apple pang pyxis'.split();N='town autolabel hanbatang pocket claude codex portfolio sorcerer pano machine cap-red cap-yellow cap-blue'.split()+SMALL
+SMALL='rune workroom blog coloring car apple pang pyxis'.split();N='town autolabel hanbatang pocket claude codex sorcerer pano machine cap-red cap-yellow cap-blue'.split()+SMALL
 def web(src,dst,q): subprocess.run(['cwebp','-quiet','-q',str(q),'-alpha_q','90','-m','6',src,'-o',dst],check=True)
 def go(a):
     n,k=a;t=('day','night')[k];f=f'{O}{n}{k}'

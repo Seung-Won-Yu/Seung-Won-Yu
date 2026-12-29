@@ -5,7 +5,7 @@ macOS와 Chrome에서 확인했습니다. `pip install numpy pillow opencv-pytho
 ```bash
 python3 anim.py town 0,1 1782 1254 0 90 90 26 frames   # 이름, 낮·밤, 크기, 첫·끝 장면, 한 바퀴 장면 수, 빛 계산 횟수, 폴더
 python3 anim.py autolabel 0,1 960 940 0 72 72 22 frames                          # 큰 건물
-python3 anim.py portfolio,claude,codex 0,1 960 830 0 72 72 22 frames
+python3 anim.py claude,codex 0,1 960 830 0 72 72 22 frames
 python3 anim.py hanbatang,pocket,sorcerer 0,1 960 960 0 72 72 22 frames
 python3 anim.py rune,workroom,blog,coloring,car,apple,pang,pyxis 0,1 640 700 0 72 72 22 frames      # 작은 건물
 python3 title.py wide 0,1 5 0 90 90 26 frames          # 입체 글자 제목. 모형 한 칸이 5픽셀
